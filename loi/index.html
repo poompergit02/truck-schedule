@@ -358,8 +358,7 @@ tr:hover td{background:var(--cream)}
 .cal-daynum{font-size:.72rem;color:var(--text-dim);font-family:'IBM Plex Mono',monospace}
 .cal-dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .sc-blue-note{display:none}
-#specialCalGrid .cal-dot:not(.cal-dot-pending),.ls-dots .cal-dot:not(.cal-dot-pending){--sh:transparent;background:var(--dc);box-shadow:0 1px 2px rgba(0,0,0,.35)}   /* สีเรียบเฉดเดียวตามประเภทการลา */
-#specialCalGrid .cal-dot.cal-dot-pending,.ls-dots .cal-dot.cal-dot-pending{background:transparent;box-shadow:inset 0 0 0 2.5px var(--dc)}   /* ปฏิทินลาพิเศษ: สีตามประเภทการลา แต่ไม่ไล่เฉดมืด/สว่างตามลำดับ */
+#specialCalGrid .cal-dot{--sh:transparent}   /* ปฏิทินลาพิเศษ: จุดมีแสงเงาเหมือนปฏิทินของฉัน สีเฉดเดียวตามประเภทการลา ไม่ไล่เฉดตามลำดับ */   /* ปฏิทินลาพิเศษ: สีตามประเภทการลา แต่ไม่ไล่เฉดมืด/สว่างตามลำดับ */
 .cal-ev{position:absolute;top:3px;right:4px;font-size:.78rem;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));cursor:help}
 .cal-dot{--dc:var(--plum-600);--sh:transparent;width:11px;height:11px;border-radius:50%;cursor:default;
   background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.85) 0,rgba(255,255,255,.35) 22%,rgba(255,255,255,0) 46%),linear-gradient(var(--sh),var(--sh)),radial-gradient(circle at 68% 82%,rgba(0,0,0,.38) 0,rgba(0,0,0,0) 62%),var(--dc);
@@ -1143,6 +1142,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
       <!-- SECTION: bar chart -->
       <div class="card">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between"><h3 data-i18n="sc_chart_title" style="margin:0">📊 Employees on leave per day</h3>
+          <select id="scChartType" class="exp-select" onchange="setSpecialChartType(this.value)" style="margin-left:auto"><option value="line" data-i18n="sc_ct_line">📈 Line</option><option value="bar" data-i18n="sc_ct_bar">📊 Bars</option><option value="area" data-i18n="sc_ct_area">🏔️ Area</option><option value="donut" data-i18n="sc_ct_donut">🍩 By leave type</option><option value="wday" data-i18n="sc_ct_wday">📅 By weekday</option></select>
           <div class="seg" id="scChartMode"><button type="button" class="btn btn-sm btn-primary" data-mode="month" onclick="setSpecialChartMode('month')" data-i18n="sc_mode_month">Month</button><button type="button" class="btn btn-sm btn-outline" data-mode="year" onclick="setSpecialChartMode('year')" data-i18n="sc_mode_year">Year</button></div></div>
         <p class="hint" style="margin-bottom:6px"><span data-i18n="sc_chart_hint">Follows the month and filters selected above</span> · <span class="mono" id="specialChartMonth"></span></p>
         <div class="sc-summary" id="specialCalSummary"></div>
@@ -2848,7 +2848,7 @@ const I18N = {
     exp_scope_all:'All requests', exp_scope_month:'By month', exp_scope_year:'By year',
     emp_all_depts:'All departments', emp_all_positions:'All branches', emp_all_roles:'All roles', btn_emp_reset:'Clear filters', ph_emp_search:'Search code, name or email', th_position:'Branch', emp_count:'Showing {n} of {m}', tk_none2:'No employees match the filters',
     exp_entitle:'Entitlement: ', exp_sfx_used:' — used', exp_sfx_remaining:' — remaining',
-    exp_tot_annual:'Entitlement: Annual leave this year', exp_tot_prev:'Annual leave carried over from last year', exp_pick_move:'Reorder with ▲▼', tab_events:'🎉 Company Events', pg_events_title:'🎉 Company Events', pg_events_sub:'Announce an event on everyone\'s calendar — it is NOT a holiday, people can still take leave. Choose which branch sees it.', h3_add_event:'➕ Add an Event', btn_add_event:'Add Event', th_scope:'Visible to', scope_all:'All', ph_event_label:'e.g. New Year party / Company trip', ev_none:'No events yet', ev_fill:'Please fill in the date and label', ev_added:'✅ Event added', ev_deleted:'✅ Event deleted', ev_del_confirm:'Delete event "{x}"?', ev_upcoming:'📣 Upcoming company events', ev_note:'Announcements only — you can still request leave on these days.', bridge_title:'⚠️ Please avoid taking leave right before/after the company holiday', bridge_body:'Your leave is adjacent to a long company holiday ({h} holiday days: {from} – {to}). We kindly ask you not to take leave at the start or end of the holiday, as it affects our work.', bridge_confirm:'Confirm leave', bridge_cancel:'Understood — I will not take leave', set_tab_events:'🎉 Event บริษัท', pg_events_title:'🎉 Event บริษัท', pg_events_sub:'ประกาศกิจกรรมบนปฏิทินของทุกคน ไม่ใช่วันหยุด ยังลาได้ตามปกติ เลือกได้ว่าสาขาไหนเห็น', h3_add_event:'➕ เพิ่ม Event', btn_add_event:'เพิ่ม Event', th_scope:'ใครเห็น', scope_all:'ทั้งหมด', ph_event_label:'เช่น งานเลี้ยงปีใหม่ / เที่ยวบริษัท', ev_none:'ยังไม่มี Event', ev_fill:'กรุณากรอกวันที่และชื่อ Event', ev_added:'✅ เพิ่ม Event แล้ว', ev_deleted:'✅ ลบ Event แล้ว', ev_del_confirm:'ลบ Event "{x}" ?', ev_upcoming:'📣 Event บริษัทที่กำลังจะมาถึง', ev_note:'เป็นการแจ้งให้ทราบเท่านั้น วันเหล่านี้ยังขอลาได้ตามปกติ', bridge_title:'Warn when leave is adjacent to a long company holiday', set_bridge_desc:'When ON, a confirmation window appears if the leave date is right before/after 3+ consecutive company holiday days (weekends in between count as part of the break). If the employee confirms, admins are also emailed.', appr_title:'Your approvers', appr_none:'No approver assigned — requests go to the administrator', appr_admin_note:'Annual leave over 3 days is finally approved by the administrator', appr_change_photo:'📷 Change photo', btn_multi_pick:'📅 Pick non-consecutive dates (calendar)', rp_hint_multi:'Click each leave date (turns red). Click again to remove it.', rp_title_multi:'Select specific dates', exp_scope_range:'Date range', btn_range_export:'📅 Select date range', btn_range_pick:'📅 Pick date range (2 months)', rp_title:'Select leave period', rp_hint:'Click the start date, then the end date', rp_apply:'Apply', rp_cancel:'Cancel', rp_days:'{n} day(s) selected', btn_ny_import_plan:'⬆ Import prepared quotas (Excel)', msg_ny_import_done:'Imported {n} employees into the table — review, then press Save quotas', msg_ny_import_bad:'File format not recognised — use the file from "Export prepared quotas"', msg_ny_import_skip:' ({n} skipped: unknown code or negative value)', exp_pick_pat01:'Annual leave 01 (preset: 5 columns)',
+    exp_tot_annual:'Entitlement: Annual leave this year', exp_tot_prev:'Annual leave carried over from last year', exp_pick_move:'Reorder with ▲▼', tab_events:'🎉 Company Events', pg_events_title:'🎉 Company Events', pg_events_sub:'Announce an event on everyone\'s calendar — it is NOT a holiday, people can still take leave. Choose which branch sees it.', h3_add_event:'➕ Add an Event', btn_add_event:'Add Event', th_scope:'Visible to', scope_all:'All', ph_event_label:'e.g. New Year party / Company trip', ev_none:'No events yet', ev_fill:'Please fill in the date and label', ev_added:'✅ Event added', ev_deleted:'✅ Event deleted', ev_del_confirm:'Delete event "{x}"?', ev_upcoming:'📣 Upcoming company events', ev_note:'Announcements only — you can still request leave on these days.', bridge_title:'⚠️ Please avoid taking leave right before/after the company holiday', bridge_body:'Your leave is adjacent to a long company holiday ({h} holiday days: {from} – {to}). We kindly ask you not to take leave at the start or end of the holiday, as it affects our work.', bridge_confirm:'Confirm leave', bridge_cancel:'Understood — I will not take leave', set_tab_events:'🎉 Event บริษัท', pg_events_title:'🎉 Event บริษัท', pg_events_sub:'ประกาศกิจกรรมบนปฏิทินของทุกคน ไม่ใช่วันหยุด ยังลาได้ตามปกติ เลือกได้ว่าสาขาไหนเห็น', h3_add_event:'➕ เพิ่ม Event', btn_add_event:'เพิ่ม Event', th_scope:'ใครเห็น', scope_all:'ทั้งหมด', ph_event_label:'เช่น งานเลี้ยงปีใหม่ / เที่ยวบริษัท', ev_none:'ยังไม่มี Event', ev_fill:'กรุณากรอกวันที่และชื่อ Event', ev_added:'✅ เพิ่ม Event แล้ว', ev_deleted:'✅ ลบ Event แล้ว', ev_del_confirm:'ลบ Event "{x}" ?', ev_upcoming:'📣 Event บริษัทที่กำลังจะมาถึง', ev_note:'เป็นการแจ้งให้ทราบเท่านั้น วันเหล่านี้ยังขอลาได้ตามปกติ', bridge_title:'Warn when leave is adjacent to a long company holiday', set_bridge_desc:'When ON, a confirmation window appears if the leave date is right before/after 3+ consecutive company holiday days (weekends in between count as part of the break). If the employee confirms, admins are also emailed.', appr_title:'Your approvers', appr_none:'No approver assigned — requests go to the administrator', appr_admin_note:'Annual leave over 2 days is finally approved by the administrator', appr_change_photo:'📷 Change photo', btn_multi_pick:'📅 Pick non-consecutive dates (calendar)', rp_hint_multi:'Click each leave date (turns red). Click again to remove it.', rp_title_multi:'Select specific dates', exp_scope_range:'Date range', btn_range_export:'📅 Select date range', btn_range_pick:'📅 Pick date range (2 months)', rp_title:'Select leave period', rp_hint:'Click the start date, then the end date', rp_apply:'Apply', rp_cancel:'Cancel', rp_days:'{n} day(s) selected', btn_ny_import_plan:'⬆ Import prepared quotas (Excel)', msg_ny_import_done:'Imported {n} employees into the table — review, then press Save quotas', msg_ny_import_bad:'File format not recognised — use the file from "Export prepared quotas"', msg_ny_import_skip:' ({n} skipped: unknown code or negative value)', exp_pick_pat01:'Annual leave 01 (preset: 5 columns)',
     exp_pick_all:'All leave types', exp_pick_n:'{n} selected', exp_pick_others:'Other types', exp_pick_none:'Select at least one leave type',
     ls_show_pending:'Show pending leave', ls_yesterday:'Yesterday', ls_today:'Today', ls_tomorrow:'Tomorrow', ls_people:'on leave', ls_pending:'pending', ls_none:'No one',
     exr_code:'Code', exr_name:'Name', exr_dept:'Department', exr_type:'Leave type', exr_unit:'Unit', exr_start:'Start date', exr_end:'End date', exr_stime:'Start time', exr_etime:'End time', exr_days:'Days', exr_hours:'Hours', exr_status:'Status', exr_reason:'Reason', exr_sub:'Submitted at', exr_unit_day:'Day', exr_unit_hour:'Hour',
@@ -2953,7 +2953,7 @@ const I18N = {
     lbl_doc_recurring:'Repeat every month (e.g. send on day 30 of every month)', lbl_doc_day:'Day of month',
     btn_send_document:'📤 Send Now',
     h3_senddoc_cleanup:'📤 Documents Sent by Admin', hint_senddoc_cleanup:'Documents sent via "Send Document". Tick any to delete, or delete one at a time.',
-    h3_mydocs:'📄 Documents from the Company', btn_manual:'Guide', tip_annual:'Annual leave: submit the request at least 1 working day in advance. If an employee requests annual leave of 2 days or more, Admin (HR) gives the final approval.', tip_annual_prev:'Carry-over from last year: up to 3 days can be carried over, usable until 31 March.', tip_personal:'Paid personal leave, used in these cases:\n1.1 Receiving a degree or certificate\n1.2 Renewing an ID card or driving licence, or official business with a government office\n1.3 Death of a family member (father / mother / spouse / child, legally recognised)', man_types_h:'What each leave type means', man_types_b:'Hover over a balance card on the "My Leave" page to see the rule. Annual leave: submit at least 1 working day in advance; 2 days or more needs final approval from Admin (HR). Carry-over from last year: up to 3 days, usable until 31 March. Paid personal leave: (1) receiving a degree or certificate, (2) renewing an ID card / driving licence or official government business, (3) death of a family member (father, mother, spouse or child, legally recognised).', doc_untitled:'Document', c_view:'View',
+    h3_mydocs:'📄 Documents from the Company', btn_manual:'Guide', sc_ct_line:'📈 Line', sc_ct_bar:'📊 Bars', sc_ct_area:'🏔️ Area', sc_ct_donut:'🍩 By leave type', sc_ct_wday:'📅 By weekday', sc_ct_total:'Total', sc_ct_wd:['Mon','Tue','Wed','Thu','Fri'], tip_annual:'Annual leave: submit the request at least 1 working day in advance. If an employee requests annual leave of 2 days or more, Admin (HR) gives the final approval.', tip_annual_prev:'Carry-over from last year: up to 3 days can be carried over, usable until 31 March.', tip_personal:'Paid personal leave, used in these cases:\n1.1 Receiving a degree or certificate\n1.2 Renewing an ID card or driving licence, or official business with a government office\n1.3 Death of a family member (father / mother / spouse / child, legally recognised)', man_types_h:'What each leave type means', man_types_b:'Hover over a balance card on the "My Leave" page to see the rule. Annual leave: submit at least 1 working day in advance; 2 days or more needs final approval from Admin (HR). Carry-over from last year: up to 3 days, usable until 31 March. Paid personal leave: (1) receiving a degree or certificate, (2) renewing an ID card / driving licence or official government business, (3) death of a family member (father, mother, spouse or child, legally recognised).', doc_untitled:'Document', c_view:'View',
     doc_emp_not_found:'No matching employee', lbl_doc_recipients:'Recipients (tick one or more)', ph_doc_search:'Search name or code', btn_doc_select_all:'Select all shown', btn_doc_clear:'Clear', doc_selected_n:'{n} selected', doc_pick_none:'Please tick at least one recipient', doc_people_unit:'people', doc_no_file:'Please choose a file', doc_bad_type:'File must be an image or PDF',
     doc_bad_day:'Day of month must be between 1 and 31', doc_sending:'Sending...', doc_sent_ok:'✅ Document sent',
     doc_scheduled_ok:'✅ Monthly schedule saved', doc_no_schedules:'No monthly schedules yet',
@@ -3046,7 +3046,7 @@ const I18N = {
     exp_scope_all:'ทุกคำขอ', exp_scope_month:'รายเดือน', exp_scope_year:'รายปี',
     emp_all_depts:'ทุกแผนก', emp_all_positions:'ทุกสาขา', emp_all_roles:'ทุกบทบาท', btn_emp_reset:'ล้างตัวกรอง', ph_emp_search:'ค้นหารหัส ชื่อ หรืออีเมล', th_position:'สาขา', emp_count:'แสดง {n} จาก {m} คน', tk_none2:'ไม่พบพนักงานตามตัวกรอง',
     exp_entitle:'สิทธิ์', exp_sfx_used:'ใช้ไป', exp_sfx_remaining:'คงเหลือ',
-    exp_tot_annual:'สิทธิ์วันลาพักร้อนปีนี้', exp_tot_prev:'วันลาพักร้อนสะสมจากปีที่แล้ว', exp_pick_move:'ใช้ ▲▼ เพื่อสลับลำดับ', bridge_title:'⚠️ ขอความร่วมือไม่ลาหัวท้ายวันหยุดบริษัท', bridge_body:'วันที่คุณลาอยู่ติดกับช่วงวันหยุดบริษัทที่ต่อเนื่อง ({h} วันหยุด: {from} – {to}) ขอความร่วมือไม่ลาหัวท้ายวันหยุด เนื่องจากมีผลกระทบต่องาน', bridge_confirm:'ยืนยันลา', bridge_cancel:'รับทราบ ไม่ลาแล้ว', set_bridge_title:'เตือนเมื่อลาติดหัวท้ายวันหยุดบริษัทที่ยาว', set_bridge_desc:'เมื่อเปิด จะขึ้นหน้าต่างให้ยืนยันเมื่อวันลาอยู่ติดก่อน/หลังวันหยุดบริษัทต่อเนื่อง 3 วันขึ้นไป (นับเสาร์-อาทิตย์ที่คั่นเป็นส่วนของช่วงหยุด) ถ้าพนักงานกดยืนยัน ระบบจะส่งอีเมลแจ้ง admin เพิ่มด้วย', appr_title:'ผู้อนุมัติของคุณ', appr_none:'ยังไม่ได้กำหนดผู้อนุมัติ — คำขอจะส่งถึงผู้ดูแลระบบ', appr_admin_note:'ลาพักร้อนเกิน 3 วัน ผู้ดูแลระบบอนุมัติขั้นสุดท้าย', appr_change_photo:'📷 เปลี่ยนรูป', btn_multi_pick:'📅 เลือกหลายวันไม่ติดกัน (ปฏิทิน)', rp_hint_multi:'คลิกวันที่ลา (จะเป็นปุ่มสีแดง) คลิกซ้ำเพื่อเอาออก', rp_title_multi:'เลือกวันลาแบบไม่ติดกัน', exp_scope_range:'เลือกช่วงวัน', btn_range_export:'📅 เลือกช่วงวันที่', btn_range_pick:'📅 เลือกช่วงวัน (ดู 2 เดือน)', rp_title:'เลือกช่วงวันลา', rp_hint:'คลิกวันเริ่มต้น แล้วคลิกวันสิ้นสุด', rp_apply:'ตกลง', rp_cancel:'ยกเลิก', rp_days:'เลือก {n} วัน', btn_ny_import_plan:'⬆ Import โควตาที่เตรียมไว้ (Excel)', msg_ny_import_done:'นำเข้า {n} คนลงตารางแล้ว — ตรวจสอบ แล้วกด "บันทึกโควตา"', msg_ny_import_bad:'รูปแบบไฟล์ไม่ถูกต้อง — ใช้ไฟล์จากปุ่ม Export โควตาที่เตรียมไว้', msg_ny_import_skip:' (ข้าม {n} รายการ: ไม่พบรหัส หรือค่าติดลบ)', exp_pick_pat01:'ลาพักร้อน01 (ชุดสำเร็จรูป 5 คอลัมน์)',
+    exp_tot_annual:'สิทธิ์วันลาพักร้อนปีนี้', exp_tot_prev:'วันลาพักร้อนสะสมจากปีที่แล้ว', exp_pick_move:'ใช้ ▲▼ เพื่อสลับลำดับ', bridge_title:'⚠️ ขอความร่วมือไม่ลาหัวท้ายวันหยุดบริษัท', bridge_body:'วันที่คุณลาอยู่ติดกับช่วงวันหยุดบริษัทที่ต่อเนื่อง ({h} วันหยุด: {from} – {to}) ขอความร่วมือไม่ลาหัวท้ายวันหยุด เนื่องจากมีผลกระทบต่องาน', bridge_confirm:'ยืนยันลา', bridge_cancel:'รับทราบ ไม่ลาแล้ว', set_bridge_title:'เตือนเมื่อลาติดหัวท้ายวันหยุดบริษัทที่ยาว', set_bridge_desc:'เมื่อเปิด จะขึ้นหน้าต่างให้ยืนยันเมื่อวันลาอยู่ติดก่อน/หลังวันหยุดบริษัทต่อเนื่อง 3 วันขึ้นไป (นับเสาร์-อาทิตย์ที่คั่นเป็นส่วนของช่วงหยุด) ถ้าพนักงานกดยืนยัน ระบบจะส่งอีเมลแจ้ง admin เพิ่มด้วย', appr_title:'ผู้อนุมัติของคุณ', appr_none:'ยังไม่ได้กำหนดผู้อนุมัติ — คำขอจะส่งถึงผู้ดูแลระบบ', appr_admin_note:'ลาพักร้อนเกิน 2 วัน ผู้ดูแลระบบอนุมัติขั้นสุดท้าย', appr_change_photo:'📷 เปลี่ยนรูป', btn_multi_pick:'📅 เลือกหลายวันไม่ติดกัน (ปฏิทิน)', rp_hint_multi:'คลิกวันที่ลา (จะเป็นปุ่มสีแดง) คลิกซ้ำเพื่อเอาออก', rp_title_multi:'เลือกวันลาแบบไม่ติดกัน', exp_scope_range:'เลือกช่วงวัน', btn_range_export:'📅 เลือกช่วงวันที่', btn_range_pick:'📅 เลือกช่วงวัน (ดู 2 เดือน)', rp_title:'เลือกช่วงวันลา', rp_hint:'คลิกวันเริ่มต้น แล้วคลิกวันสิ้นสุด', rp_apply:'ตกลง', rp_cancel:'ยกเลิก', rp_days:'เลือก {n} วัน', btn_ny_import_plan:'⬆ Import โควตาที่เตรียมไว้ (Excel)', msg_ny_import_done:'นำเข้า {n} คนลงตารางแล้ว — ตรวจสอบ แล้วกด "บันทึกโควตา"', msg_ny_import_bad:'รูปแบบไฟล์ไม่ถูกต้อง — ใช้ไฟล์จากปุ่ม Export โควตาที่เตรียมไว้', msg_ny_import_skip:' (ข้าม {n} รายการ: ไม่พบรหัส หรือค่าติดลบ)', exp_pick_pat01:'ลาพักร้อน01 (ชุดสำเร็จรูป 5 คอลัมน์)',
     exp_pick_all:'ทุกประเภทการลา', exp_pick_n:'เลือก {n} รายการ', exp_pick_others:'ประเภทอื่นๆ', exp_pick_none:'กรุณาเลือกประเภทการลาอย่างน้อย 1 รายการ',
     ls_show_pending:'แสดงวันลาที่ยังไม่อนุมัติ', ls_yesterday:'เมื่อวาน', ls_today:'วันนี้', ls_tomorrow:'พรุ่งนี้', ls_people:'คนลา', ls_pending:'รออนุมัติ', ls_none:'ไม่มีผู้ลา',
     exr_code:'รหัสพนักงาน', exr_name:'ชื่อ', exr_dept:'แผนก', exr_type:'ประเภทการลา', exr_unit:'หน่วย', exr_start:'วันที่เริ่มลา', exr_end:'วันที่สิ้นสุด', exr_stime:'เวลาเริ่ม', exr_etime:'เวลาสิ้นสุด', exr_days:'จำนวนวัน', exr_hours:'จำนวนชั่วโมง', exr_status:'สถานะ', exr_reason:'เหตุผล', exr_sub:'วันเวลาที่ยื่น', exr_unit_day:'วัน', exr_unit_hour:'ชั่วโมง',
@@ -3151,7 +3151,7 @@ const I18N = {
     lbl_doc_recurring:'ส่งซ้ำทุกเดือน (เช่น ส่งวันที่ 30 ของทุกเดือน)', lbl_doc_day:'วันที่ของเดือน',
     btn_send_document:'📤 ส่งทันที',
     h3_senddoc_cleanup:'📤 เอกสารที่ Admin ส่งไป', hint_senddoc_cleanup:'เอกสารที่ส่งผ่านเมนู "ส่งไฟล์เอกสาร" ติ๊กเพื่อลบทีละหลายไฟล์ หรือลบทีละไฟล์ก็ได้',
-    h3_mydocs:'📄 เอกสารจากบริษัท', btn_manual:'คู่มือ', tip_annual:'ลาหยุดพักผ่อนประจำปี ให้ยื่นใบลาล่วงหน้าเป็นเวลาอย่างน้อย 1 วันทำงาน กรณีพนักงานมีความประสงค์จะขอใช้สิทธิลาหยุดพักผ่อนประจำปีตั้งแต่ 2 วันขึ้นไป Admin(HR) จะเป็นคนอนุมัติลำดับสุดท้าย', tip_annual_prev:'ยกยอดได้สูงสุด 3 วัน ใช้ได้ถึงวันที่ 31 มีนาคม', tip_personal:'ลากิจโดยรับค่าจ้าง ใช้ในกรณี\n1.1 ลารับปริญญา หรือประกาศนียบัตร\n1.2 ลาทำบัตรประชาชน ใบขับขี่ หรือลาเพื่อไปติดต่อราชการ\n1.3 ลาเมื่อบุคคลในครอบครัวถึงแก่กรรม (บิดา/มารดา/สามี/ภรรยา/บุตร ที่ถูกต้องตามกฎหมาย)', man_types_h:'ความหมายของประเภทการลา', man_types_b:'เอาเมาส์ชี้ที่การ์ดวันลาในหน้า "วันลาของฉัน" จะมีกล่องอธิบายกติกาของแต่ละประเภท ลาพักร้อน: ยื่นล่วงหน้าอย่างน้อย 1 วันทำงาน ถ้าลาตั้งแต่ 2 วันขึ้นไป Admin(HR) อนุมัติลำดับสุดท้าย / ลาพักร้อนจากปีที่แล้ว: ยกยอดได้สูงสุด 3 วัน ใช้ได้ถึงวันที่ 31 มีนาคม / ลากิจ (รับค่าจ้าง): (1) ลารับปริญญาหรือประกาศนียบัตร (2) ลาทำบัตรประชาชน ใบขับขี่ หรือติดต่อราชการ (3) บุคคลในครอบครัวถึงแก่กรรม (บิดา/มารดา/สามี/ภรรยา/บุตร ที่ถูกต้องตามกฎหมาย)', doc_untitled:'เอกสาร', c_view:'ดู',
+    h3_mydocs:'📄 เอกสารจากบริษัท', btn_manual:'คู่มือ', sc_ct_line:'📈 เส้น', sc_ct_bar:'📊 แท่ง', sc_ct_area:'🏔️ พื้นที่', sc_ct_donut:'🍩 ตามประเภทการลา', sc_ct_wday:'📅 ตามวันในสัปดาห์', sc_ct_total:'รวม', sc_ct_wd:['จ.','อ.','พ.','พฤ.','ศ.'], tip_annual:'ลาหยุดพักผ่อนประจำปี ให้ยื่นใบลาล่วงหน้าเป็นเวลาอย่างน้อย 1 วันทำงาน กรณีพนักงานมีความประสงค์จะขอใช้สิทธิลาหยุดพักผ่อนประจำปีตั้งแต่ 2 วันขึ้นไป Admin(HR) จะเป็นคนอนุมัติลำดับสุดท้าย', tip_annual_prev:'ยกยอดได้สูงสุด 3 วัน ใช้ได้ถึงวันที่ 31 มีนาคม', tip_personal:'ลากิจโดยรับค่าจ้าง ใช้ในกรณี\n1.1 ลารับปริญญา หรือประกาศนียบัตร\n1.2 ลาทำบัตรประชาชน ใบขับขี่ หรือลาเพื่อไปติดต่อราชการ\n1.3 ลาเมื่อบุคคลในครอบครัวถึงแก่กรรม (บิดา/มารดา/สามี/ภรรยา/บุตร ที่ถูกต้องตามกฎหมาย)', man_types_h:'ความหมายของประเภทการลา', man_types_b:'เอาเมาส์ชี้ที่การ์ดวันลาในหน้า "วันลาของฉัน" จะมีกล่องอธิบายกติกาของแต่ละประเภท ลาพักร้อน: ยื่นล่วงหน้าอย่างน้อย 1 วันทำงาน ถ้าลาตั้งแต่ 2 วันขึ้นไป Admin(HR) อนุมัติลำดับสุดท้าย / ลาพักร้อนจากปีที่แล้ว: ยกยอดได้สูงสุด 3 วัน ใช้ได้ถึงวันที่ 31 มีนาคม / ลากิจ (รับค่าจ้าง): (1) ลารับปริญญาหรือประกาศนียบัตร (2) ลาทำบัตรประชาชน ใบขับขี่ หรือติดต่อราชการ (3) บุคคลในครอบครัวถึงแก่กรรม (บิดา/มารดา/สามี/ภรรยา/บุตร ที่ถูกต้องตามกฎหมาย)', doc_untitled:'เอกสาร', c_view:'ดู',
     doc_emp_not_found:'ไม่พบพนักงานที่ตรงกัน', lbl_doc_recipients:'ผู้รับ (ติ๊กเลือกได้หลายคน)', ph_doc_search:'ค้นหาชื่อหรือรหัสพนักงาน', btn_doc_select_all:'เลือกทั้งหมดที่แสดง', btn_doc_clear:'ล้างที่เลือก', doc_selected_n:'เลือกแล้ว {n} คน', doc_pick_none:'กรุณาติ๊กเลือกผู้รับอย่างน้อย 1 คน', doc_people_unit:'คน', doc_no_file:'กรุณาเลือกไฟล์', doc_bad_type:'ไฟล์ต้องเป็นรูปภาพหรือ PDF เท่านั้น',
     doc_bad_day:'วันที่ต้องอยู่ระหว่าง 1-31', doc_sending:'กำลังส่ง...', doc_sent_ok:'✅ ส่งเอกสารแล้ว',
     doc_scheduled_ok:'✅ บันทึกกำหนดการส่งซ้ำแล้ว', doc_no_schedules:'ยังไม่มีกำหนดการส่งซ้ำ',
@@ -4743,6 +4743,66 @@ let specialCalDeptPopulated = false;
 
 let specialLoadKey = '';
 let specialChartMode = 'month';
+let specialChartType = 'line';
+try{ const v = localStorage.getItem('loi_sc_ctype'); if(['line','bar','area','donut','wday'].includes(v)) specialChartType = v; }catch(e){}
+function setSpecialChartType(v){
+  specialChartType = v;
+  try{ localStorage.setItem('loi_sc_ctype', v); }catch(e){}
+  applySpecialCalFilters();
+}
+// กราฟจำนวนคนลาต่อวัน แบบอื่นๆ (ใช้ได้ทั้งโหมดเดือนและปี) daily = [{date,count}]
+function scAltChartHtml(type, daily, requests, yearMode){
+  const W = 680, H = 200, padL = 34, padR = 14, padT = 14, padB = 26, innerW = W - padL - padR, innerH = H - padT - padB, n = daily.length;
+  const max = Math.max(1, ...daily.map(d=>d.count));
+  const y = v => padT + innerH - (v/max)*innerH;
+  const grid = [0,0.5,1].map(f=>{ const val = Math.round(max*f), yy = y(val); return `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W-padR}" y2="${yy.toFixed(1)}" stroke="var(--line-soft)"/><text x="4" y="${(yy+3).toFixed(1)}" font-size="9" fill="var(--text-dim)">${val}</text>`; }).join('');
+  const xl = i => daily[i].date.slice(8);
+  const wrap = svg => `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${svg}</svg>`;
+  const xLabels = (xf) => daily.map((d,i)=>{
+    const lab = yearMode ? (d.date.slice(8)==='01' ? MONTH_NAMES_EN[Number(d.date.slice(5,7))-1].slice(0,3) : '') : (n > 20 && i%2 ? '' : String(Number(xl(i))));
+    return lab ? `<text x="${xf(i).toFixed(1)}" y="${H-8}" font-size="9" text-anchor="middle" fill="var(--text-dim)">${escHtml(lab)}</text>` : '';
+  }).join('');
+  if(type === 'bar'){
+    const bw = innerW/n, xf = i => padL + bw*(i + 0.5);
+    const bars = daily.map((d,i)=> d.count ? `<rect x="${(padL + bw*i + bw*0.15).toFixed(1)}" y="${y(d.count).toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${(padT + innerH - y(d.count)).toFixed(1)}" rx="${bw > 6 ? 2 : 0}" fill="var(--plum-600)" opacity=".85"><title>${escAttr(formatDMY(d.date))}: ${d.count}</title></rect>` : '').join('');
+    return wrap(grid + bars + xLabels(xf));
+  }
+  if(type === 'area'){
+    const xf = i => n<=1 ? padL : padL + innerW*i/(n-1);
+    const pts = daily.map((d,i)=>[xf(i), y(d.count)]);
+    // เส้นต่อเนื่องแบบเสต็ป (ค่าคงที่จนถึงวันถัดไป) ให้เห็นช่วงที่มีคนลาชัดเจน
+    let line = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for(let i = 1; i < n; i++) line += ` L${pts[i][0].toFixed(1)},${pts[i-1][1].toFixed(1)} L${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)}`;
+    const area = line + ` L${xf(n-1).toFixed(1)},${(padT+innerH).toFixed(1)} L${xf(0).toFixed(1)},${(padT+innerH).toFixed(1)} Z`;
+    return wrap(`<defs><linearGradient id="scAG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--plum-600)" stop-opacity=".55"/><stop offset="100%" stop-color="var(--plum-600)" stop-opacity=".05"/></linearGradient></defs>` + grid + `<path d="${area}" fill="url(#scAG)"/><path d="${line}" fill="none" stroke="var(--plum-600)" stroke-width="1.8" stroke-linejoin="round"/>` + xLabels(xf));
+  }
+  if(type === 'wday'){
+    const sums = [0,0,0,0,0], days = [0,0,0,0,0];
+    daily.forEach(d=>{ const dw = new Date(d.date+'T00:00:00Z').getUTCDay(); if(dw>=1 && dw<=5){ sums[dw-1] += d.count; days[dw-1]++; } });
+    const mx = Math.max(1, ...sums), names = t('sc_ct_wd'), bw = innerW/5;
+    const yy = v => padT + innerH - (v/mx)*innerH;
+    const bars = sums.map((v,i)=>`<rect x="${(padL + bw*i + bw*0.2).toFixed(1)}" y="${yy(v).toFixed(1)}" width="${(bw*0.6).toFixed(1)}" height="${(padT + innerH - yy(v)).toFixed(1)}" rx="4" fill="var(--plum-600)" opacity=".85"/><text x="${(padL + bw*(i+0.5)).toFixed(1)}" y="${(yy(v) - 4).toFixed(1)}" font-size="10" text-anchor="middle" fill="var(--plum-700)" font-weight="700">${v}</text><text x="${(padL + bw*(i+0.5)).toFixed(1)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--text-dim)">${escHtml(names[i])}</text>`).join('');
+    return wrap(`<line x1="${padL}" y1="${padT+innerH}" x2="${W-padR}" y2="${padT+innerH}" stroke="var(--line)"/>` + bars);
+  }
+  // donut: สัดส่วนวันลา (คน-วัน, ไม่นับเสาร์-อาทิตย์) ตามประเภทการลา
+  const from = daily[0].date, to = daily[n-1].date, byType = {};
+  requests.forEach(r=>{
+    const a = r.start_date < from ? from : r.start_date, b = r.end_date > to ? to : r.end_date;
+    for(let c = new Date(a+'T00:00:00Z'), e = new Date(b+'T00:00:00Z'); c <= e; c.setUTCDate(c.getUTCDate()+1)){ const dw = c.getUTCDay(); if(dw!==0 && dw!==6) byType[r.leave_type] = (byType[r.leave_type]||0) + 1; }
+  });
+  const colorOf = k => { const sp = document.createElement('span'); sp.className = 'cal-dot cal-dot-'+k; sp.style.display = 'none'; document.body.appendChild(sp); const c = getComputedStyle(sp).getPropertyValue('--dc').trim() || '#888'; sp.remove(); return c; };
+  const items = Object.entries(byType).sort((a,b)=>b[1]-a[1]), total = items.reduce((q,x)=>q+x[1],0) || 1;
+  const R = 78, r = 46, cx = 110, cy = 100; let acc = -Math.PI/2;
+  const arcs = items.map(([k,v])=>{
+    const a1 = acc, a2 = acc + v/total*Math.PI*2 - (items.length>1 ? 0.02 : 0); acc += v/total*Math.PI*2;
+    const lg = a2 - a1 > Math.PI ? 1 : 0, pt = (rad,a)=>[(cx+Math.cos(a)*rad).toFixed(1), (cy+Math.sin(a)*rad).toFixed(1)];
+    const A = pt(R,a1), B = pt(R,a2), C = pt(r,a2), D = pt(r,a1);
+    const d = items.length===1 ? `M${cx-R},${cy} a${R},${R} 0 1,0 ${R*2},0 a${R},${R} 0 1,0 ${-R*2},0 M${cx-r},${cy} a${r},${r} 0 1,1 ${r*2},0 a${r},${r} 0 1,1 ${-r*2},0` : `M${A} A${R},${R} 0 ${lg} 1 ${B} L${C} A${r},${r} 0 ${lg} 0 ${D} Z`;
+    return `<path d="${d}" fill="${colorOf(k)}" fill-rule="evenodd"><title>${escAttr(stripLeadingSymbols(getLeaveTypeLabel(k)))}: ${v}</title></path>`;
+  }).join('');
+  const legend = items.map(([k,v])=>`<span style="display:flex;align-items:center;gap:6px;font-size:.8rem"><span style="width:11px;height:11px;border-radius:50%;background:${colorOf(k)}"></span>${escHtml(stripLeadingSymbols(getLeaveTypeLabel(k)))} <b class="mono">${v}</b> <span style="color:var(--text-dim)">(${Math.round(v/total*100)}%)</span></span>`).join('');
+  return `<div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center;padding:6px 0 12px"><svg viewBox="0 0 220 200" style="width:200px;height:auto">${arcs}<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--plum-700)">${total}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="9" fill="var(--text-dim)">${escHtml(t('sc_ct_total'))}</text></svg><div style="display:flex;flex-direction:column;gap:6px">${legend}</div></div>`;
+}
 function shiftSpecialCalendarMonth(delta){
   specialCalMonth += delta;
   if(specialCalMonth<1){ specialCalMonth=12; specialCalYear--; }
@@ -4877,7 +4937,7 @@ function renderSpecialChart(requests){
   }
   const daily = [];
   for(let d=1; d<=daysInMonth; d++) daily.push({ date: `${specialCalYear}-${pad(specialCalMonth)}-${pad(d)}`, count: perDay[d].size });
-  chart.innerHTML = renderLoginLineSvg(daily);
+  chart.innerHTML = specialChartType==='line' ? renderLoginLineSvg(daily) : scAltChartHtml(specialChartType, daily, requests, false);
   summary.innerHTML =
     `<span>${escHtml(t('sc_sum_people'))}: <b>${everyone.size}</b></span>` +
     `<span>${escHtml(t('sc_sum_total'))}: <b>${totalDays}</b></span>` +
@@ -4901,6 +4961,11 @@ function renderSpecialYearChart(requests, ys, ye){
     daily.push({ date:k, count:n }); totalDays += n; if(n>max){ max=n; peak=k; }
   }
   if(!max){ chart.innerHTML = `<div class="empty-msg" style="width:100%;align-self:center">${escHtml(t('sc_chart_empty'))}</div>`; summary.innerHTML=''; return; }
+  if(specialChartType !== 'line'){
+    chart.innerHTML = scAltChartHtml(specialChartType, daily, requests, true);
+    summary.innerHTML = `<span>${escHtml(t('sc_sum_people'))}: <b>${everyone.size}</b></span><span>${escHtml(t('sc_sum_total'))}: <b>${totalDays}</b></span><span>${escHtml(t('sc_sum_peak'))}: <b>${escHtml(formatDMY(peak))} (${max})</b></span>`;
+    return;
+  }
   const W=680,H=200,padL=34,padR=14,padT=14,padB=26, innerW=W-padL-padR, innerH=H-padT-padB, n=daily.length;
   const x = i => padL + innerW*i/(n-1), y = v => padT + innerH - (v/max)*innerH;
   const pts = daily.map((d,i)=>[x(i),y(d.count)]);
@@ -6883,24 +6948,10 @@ function bgSym(g, sx, sy, segs){
 })();
 
 // ─── 02 · วาฬนาร์วาล ผิว/สีการกะพริบแบบหอยเชลล์ (ส้มทองไล่เฉด) ───
-BG_ANIMALS['narwhal2'] = Object.assign({}, BG_ANIMALS['narwhal'], { th: '02', en: '02', colors: BG_ANIMALS['scallop'].colors.slice(), edgeDepth: 2, edgeKeep: 0.35 });
+BG_ANIMALS['narwhal2'] = Object.assign({}, BG_ANIMALS['narwhal'], { th: 'วาฬนาร์วาล 2', en: 'Narwhal 2', colors: BG_ANIMALS['scallop'].colors.slice(), edgeDepth: 2, edgeKeep: 0.35 });
 
 
 // ═══ สัตว์ทะเลชุดใหม่ 10 ตัว (เคลื่อนไหวช้าๆ ระดับเดียวกับแมงกะพรุน) ═══
-// ─── 1) กระเบนราหู · น้ำเงินเข้ม ปีกกว้างกระพือช้า ───
-(function(){
-  BG_ANIMALS['manta'] = { th: 'กระเบนราหู', en: 'Manta Ray', colors: ['#0E1E3A', '#3B5F96', '#D8E6F8'], sz: 1, speed: 0.55, wob: 0.8,
-    wave: { amp: 10, exp: 1.5, base: 0.15 }, tb: 0.3,
-    parts: bgFlat([
-      bgP(1, g=>bgSym(g, 965, 300, [[930, 262, 780, 150, 600, 50], [520, 30, 440, 120, 380, 205], [350, 250, 320, 285, 300, 300]]), { t:'flap', py: 300, lo: 0.55, spd: 0.55, ph: 0 }, { spine: [650, 40] }),
-      bgPM(1, g=>{ g.beginPath(); bgEll(g, 930, 262, 28, 14, -0.5); g.fill(); }),
-      bgP(1, g=>{ g.beginPath(); bgChain(g, [[300, 300], [200, 300], [110, 300], [20, 300]], 12, 2, 24); g.fill(); }, { t:'swing', px: 300, py: 300, amp: 0.1, spd: 1, ph: 0 }),
-      bgP(4, g=>{ g.beginPath(); bgEll(g, 640, 300, 190, 46); g.fill(); }),
-      bgP(2, g=>{ g.beginPath(); [[700,230],[610,200],[540,250],[640,150],[560,120]].forEach(s=>{ bgEll(g, s[0], s[1], 12, 8); bgEll(g, s[0], 600 - s[1], 12, 8); }); g.fill(); }, { t:'flap', py: 300, lo: 0.55, spd: 0.55, ph: 0 }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 880, 276, 7, 7); g.fill(); }),
-    ]) };
-})();
-
 // ─── 2) เต่าทะเล · เขียวมะกอก ───
 (function(){
   const fl = (pts, amp, ph)=> bgPM(1, g=>{ g.beginPath(); bgPoly(g, pts); g.fill(); }, { t:'swing', px: pts[0][0], py: pts[0][1], amp: amp, spd: 1, ph: ph, alt: true });
@@ -6915,80 +6966,6 @@ BG_ANIMALS['narwhal2'] = Object.assign({}, BG_ANIMALS['narwhal'], { th: '02', en
       bgP(2, g=>{ g.beginPath(); [[540,300,70,52],[430,250,44,36],[430,350,44,36],[650,250,44,36],[650,350,44,36],[540,210,50,28],[540,390,50,28]].forEach(s=> bgEll(g, s[0], s[1], s[2], s[3])); g.fill(); }),
       bgP(4, g=>{ g.beginPath(); bgEll(g, 540, 300, 28, 20); g.fill(); }),
       bgPM(3, g=>{ g.beginPath(); bgEll(g, 880, 270, 7, 7); g.fill(); }),
-    ]) };
-})();
-
-// ─── 3) ปลาดาว · ส้มแดง ───
-(function(){
-  const CX = 500, CY = 300, N = 5;
-  const spin = { t:'swing', px: CX, py: CY, amp: 0.12, spd: 0.5, ph: 0 };
-  const arm = k=>{ const a = k*BG_TAU/N, c = Math.cos(a), s = Math.sin(a), L = 280, W = 44; return [[CX - s*W, CY + c*W], [CX + c*L, CY + s*L], [CX + s*W, CY - c*W]]; };
-  BG_ANIMALS['starfish'] = { th: 'ปลาดาว', en: 'Starfish', colors: ['#5C1A10', '#E5683C', '#FFE0B8'], sz: 0.8, speed: 0.35, wob: 1.2,
-    wave: { amp: 0, exp: 1, base: 1 }, tb: 0.32,
-    parts: bgFlat([
-      bgP(1, g=>{ g.beginPath(); for(let k = 0; k < N; k++){ bgPoly(g, arm(k)); } bgEll(g, CX, CY, 70, 70); g.fill(); }, spin),
-      bgP(4, g=>{ g.beginPath(); for(let k = 0; k < N; k++){ const a = k*BG_TAU/N; for(let j = 1; j <= 5; j++){ const d = 40 + j*36; bgEll(g, CX + Math.cos(a)*d, CY + Math.sin(a)*d, 8, 8); } } g.fill(); }, spin),
-      bgP(2, g=>{ g.beginPath(); bgEll(g, CX, CY, 24, 24); g.fill(); }, spin),
-    ]) };
-})();
-
-// ─── 4) ปลาหมึกยักษ์ · ม่วงแดง ───
-(function(){
-  const arm = (y, ey, bend, ph)=> bgP(1, g=>{ g.beginPath(); bgChain(g, [[560, y], [440, y + bend], [320, ey - bend], [150, ey]], 22, 4, 26); g.fill(); }, { t:'swing', px: 560, py: 300, amp: 0.14, spd: 1, ph: ph });
-  BG_ANIMALS['octopus'] = { th: 'ปลาหมึกยักษ์', en: 'Octopus', colors: ['#3A0F3A', '#B04A8A', '#FFD6EC'], sz: 1, speed: 0.5, wob: 1.2,
-    wave: { amp: 16, exp: 1.2, base: 0.3 }, tb: 0.3,
-    parts: bgFlat([
-      arm(262, 210, 30, 0), arm(278, 260, -24, 0.8), arm(292, 330, 26, 1.6), arm(308, 280, -30, 2.4),
-      arm(322, 350, 24, 3.2), arm(338, 400, -26, 4), arm(250, 150, -20, 4.8), arm(350, 460, 20, 5.6),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 690, 300, 210, 160); bgEll(g, 870, 300, 80, 70); g.fill(); }, { t:'flap', py: 300, lo: 0.9, spd: 0.5, ph: 0 }, { spine: [760, 40] }),
-      bgP(2, g=>{ g.beginPath(); [[700,240],[640,330],[760,330],[720,270],[820,260]].forEach(s=> bgEll(g, s[0], s[1], 14, 10)); g.fill(); }),
-      bgP(4, g=>{ g.beginPath(); bgEll(g, 640, 300, 60, 30); g.fill(); }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 880, 250, 11, 11); g.fill(); }),
-    ]) };
-})();
-
-// ─── 5) ปลาหมึกกล้วย · ชมพูอมขาว ───
-(function(){
-  const arm = (y, ey, ph)=> bgP(1, g=>{ g.beginPath(); bgChain(g, [[700, y], [790, (y + ey)/2], [880, ey], [980, ey + (ey - y)*0.6]], 10, 3, 18); g.fill(); }, { t:'swing', px: 700, py: 300, amp: 0.08, spd: 1, ph: ph });
-  BG_ANIMALS['squid'] = { th: 'ปลาหมึกกล้วย', en: 'Squid', colors: ['#2A1A3F', '#C56E9E', '#FFE9F3'], sz: 1, speed: 0.55, wob: 0.8,
-    wave: { amp: 12, exp: 1.6, base: 0.2 }, tb: 0.28,
-    parts: bgFlat([
-      arm(280, 240, 0), arm(290, 270, 0.7), arm(310, 330, 1.4), arm(320, 360, 2.1), arm(300, 300, 2.8),
-      bgP(1, g=>bgSym(g, 720, 300, [[720, 258, 660, 224, 560, 216], [420, 206, 270, 240, 140, 300]]), null, { spine: [560, 60] }),
-      bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[300, 262], [220, 190], [110, 236], [160, 284]]); g.fill(); }, { t:'swing', px: 300, py: 280, amp: 0.1, spd: 1.2, ph: 0, alt: true }),
-      bgP(2, g=>{ g.beginPath(); for(let k = 0; k < 10; k++){ const x = 320 + k*34; bgEll(g, x, 270 + (k%2)*10, 6, 5); bgEll(g, x, 330 - (k%2)*10, 6, 5); } g.fill(); }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 690, 270, 10, 10); g.fill(); }),
-    ]) };
-})();
-
-// ─── 6) ปลาโลมา · เทาฟ้า ───
-(function(){
-  BG_ANIMALS['dolphin'] = { th: 'ปลาโลมา', en: 'Dolphin', colors: ['#1F3345', '#6F94B2', '#EAF4FA'], sz: 1, speed: 0.6, wob: 1,
-    wave: { amp: 40, exp: 2, base: 0.04 }, tb: 0.2,
-    parts: bgFlat([
-      bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[170, 296], [120, 270], [50, 200], [34, 156], [96, 190], [140, 236], [176, 284]]); g.fill(); }),
-      bgP(1, g=>bgSym(g, 995, 300, [[990, 288, 960, 278, 925, 272], [880, 268, 850, 232, 760, 224], [630, 214, 440, 226, 320, 256], [250, 274, 200, 292, 170, 300]]), null, { spine: [850, 80] }),
-      bgPM(1, g=>{ g.beginPath(); bgEll(g, 700, 190, 66, 13, 0.75); g.fill(); }, { t:'swing', px: 750, py: 230, amp: 0.1, spd: 1, ph: 0 }),
-      bgP(4, g=>{ g.beginPath(); bgEll(g, 640, 300, 280, 14); g.fill(); }),
-      bgP(2, g=>{ g.beginPath(); bgEll(g, 520, 300, 170, 8); g.fill(); }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 842, 262, 7, 7); g.fill(); }),
-    ]) };
-})();
-
-// ─── 7) ปลาปักเป้า · เหลืองส้ม ───
-(function(){
-  const spikes = []; for(let k = 0; k < 22; k++){ const a = k*BG_TAU/22; spikes.push([600 + Math.cos(a)*212, 300 + Math.sin(a)*202]); }
-  BG_ANIMALS['puffer'] = { th: 'ปลาปักเป้า', en: 'Pufferfish', colors: ['#5A3410', '#E3A63C', '#FFF4C8'], sz: 1, speed: 0.5, wob: 1.2,
-    wave: { amp: 8, exp: 1.3, base: 0.3 }, tb: 0.3,
-    parts: bgFlat([
-      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[420, 300], [300, 226], [250, 300], [300, 374]]); g.fill(); }, { t:'swing', px: 420, py: 300, amp: 0.2, spd: 1, ph: 0 }),
-      bgPM(1, g=>{ g.beginPath(); bgEll(g, 590, 96, 54, 16, 0.3); g.fill(); }, { t:'swing', px: 600, py: 160, amp: 0.4, spd: 1.6, ph: 0, alt: false }),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 600, 300, 200, 190); g.fill(); }, null, { spine: [700, 40] }),
-      bgP(4, g=>{ g.beginPath(); spikes.forEach(s=> bgEll(g, s[0], s[1], 9, 9)); g.fill(); }),
-      bgP(4, g=>{ g.beginPath(); bgEll(g, 640, 360, 150, 50); g.fill(); }),
-      bgP(2, g=>{ g.beginPath(); [[560,230],[640,210],[700,260],[500,280],[760,300]].forEach(s=>{ bgEll(g, s[0], s[1], 12, 12); bgEll(g, s[0], 600 - s[1], 12, 12); }); g.fill(); }),
-      bgP(2, g=>{ g.beginPath(); bgEll(g, 800, 304, 16, 8); g.fill(); }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 730, 244, 16, 16); g.fill(); }),
     ]) };
 })();
 
@@ -7021,22 +6998,89 @@ BG_ANIMALS['narwhal2'] = Object.assign({}, BG_ANIMALS['narwhal'], { th: '02', en
     ]) };
 })();
 
-// ─── 10) ปลาจันทร์ (ปลาโมล่า) · เทาเงิน ตัวกลมแบน ครีบบนล่างยาว ───
+// ─── ออร์ก้า (วาฬเพชฌฆาต) · ดำขาว ───
 (function(){
-  BG_ANIMALS['sunfish'] = { th: 'ปลาจันทร์', en: 'Sunfish', colors: ['#2B3340', '#8E9CB0', '#F3F6FA'], sz: 1, speed: 0.5, wob: 1.1,
-    wave: { amp: 8, exp: 1.2, base: 0.4 }, tb: 0.3,
+  BG_ANIMALS['orca'] = { th: 'วาฬเพชฌฆาต', en: 'Orca', colors: ['#1E2C45', '#506A90', '#F4F8FC'], sz: 1, speed: 0.6, wob: 0.9,
+    wave: { amp: 44, exp: 2, base: 0.04 }, tb: 0.22,
     parts: bgFlat([
-      bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[560, 150], [500, 50], [400, 20], [390, 110], [440, 180]]); g.fill(); }, { t:'swing', px: 520, py: 150, amp: 0.2, spd: 1, ph: 0, alt: true }),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 600, 300, 340, 190); g.fill(); bgPoly(g, [[300, 150], [210, 190], [200, 410], [300, 450]]); g.fill(); }, null, { spine: [700, 40] }),
-      bgPM(1, g=>{ g.beginPath(); bgEll(g, 740, 420, 60, 14, 0.8); g.fill(); }, { t:'swing', px: 770, py: 380, amp: 0.2, spd: 1.3, ph: 0 }),
-      bgP(4, g=>{ g.beginPath(); bgEll(g, 640, 320, 240, 70); g.fill(); }),
-      bgP(2, g=>{ g.beginPath(); [[500,250],[600,230],[700,250],[560,330],[660,350]].forEach(s=> bgEll(g, s[0], s[1], 14, 10)); g.fill(); }),
-      bgP(2, g=>{ g.beginPath(); bgEll(g, 925, 318, 14, 8); g.fill(); }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 850, 260, 12, 12); g.fill(); }),
+      bgPM(2, g=>{ g.beginPath(); bgPoly(g, [[214, 300], [176, 268], [104, 226], [34, 160], [98, 170], [150, 200], [192, 250], [220, 282]]); g.fill(); }),
+      bgP(2, g=>bgSym(g, 988, 300, [[988, 262, 960, 224, 880, 214], [780, 202, 640, 196, 520, 206], [400, 218, 300, 248, 226, 286], [206, 294, 190, 298, 172, 300]]), null, { spine: [900, 90] }),
+      bgPM(2, g=>{ g.beginPath(); bgEll(g, 730, 176, 74, 20, 0.7); g.fill(); }, { t:'swing', px: 790, py: 222, amp: 0.12, spd: 1, ph: 0 }),
+      bgPM(4, g=>{ g.beginPath(); bgEll(g, 872, 238, 42, 13, -0.35); g.fill(); }),
+      bgPM(4, g=>{ g.beginPath(); bgEll(g, 470, 276, 190, 16, 0.07); g.fill(); }),
+      bgP(1, g=>{ g.beginPath(); bgEll(g, 600, 300, 120, 18); g.fill(); }),
+      bgPM(3, g=>{ g.beginPath(); bgEll(g, 920, 252, 6, 6); g.fill(); }),
     ]) };
 })();
 
-const BG_ORDER = ['shark','jellyfish','whale','crab','narwhal','scallop','narwhal2','manta','turtle','starfish','octopus','squid','dolphin','puffer','eel','lionfish','sunfish'];  // ลำดับในรายการเลือก (dropdown)
+// ─── ปลาการ์ตูน · ส้มลายขาว ───
+(function(){
+  BG_ANIMALS['clownfish'] = { th: 'ปลาการ์ตูน', en: 'Clownfish', colors: ['#6A2208', '#F2701F', '#FFF0DC'], sz: 1, speed: 0.55, wob: 1.1,
+    wave: { amp: 22, exp: 1.8, base: 0.1 }, tb: 0.26,
+    parts: bgFlat([
+      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[350, 300], [250, 220], [190, 240], [214, 300], [190, 360], [250, 380]]); g.fill(); }, { t:'swing', px: 350, py: 300, amp: 0.16, spd: 1, ph: 0 }),
+      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[760, 210], [700, 130], [560, 110], [470, 170], [430, 224]]); g.fill(); }, { t:'swing', px: 600, py: 210, amp: 0.05, spd: 1, ph: 0 }),
+      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[640, 390], [600, 450], [520, 430], [500, 380]]); g.fill(); }),
+      bgP(1, g=>bgSym(g, 900, 300, [[900, 250, 850, 204, 750, 196], [640, 188, 500, 206, 420, 244], [380, 266, 360, 288, 346, 300]]), null, { spine: [750, 70] }),
+      bgP(4, g=>{ g.beginPath(); bgEll(g, 770, 300, 17, 100); bgEll(g, 590, 300, 20, 112); bgEll(g, 430, 300, 12, 56); g.fill(); }),
+      bgP(2, g=>{ g.lineWidth = 4; g.lineCap = 'round'; [[752,300,100],[608,300,112],[444,300,58]].forEach(s=>{ [-1, 1].forEach(sd=>{ g.beginPath(); g.arc(s[0] + sd*17, s[1], s[2], -1.5, 1.5); g.stroke(); }); }); }),
+      bgPM(1, g=>{ g.beginPath(); bgEll(g, 700, 340, 44, 14, 0.5); g.fill(); }, { t:'swing', px: 740, py: 330, amp: 0.25, spd: 1.4, ph: 0 }),
+      bgP(3, g=>{ g.beginPath(); bgEll(g, 836, 268, 10, 10); g.fill(); }),
+    ]) };
+})();
+
+// ─── กุ้งมังกร · แดงส้ม ───
+(function(){
+  const leg = (x, ph)=> bgPM(1, g=>{ bgLine(g, [[x, 250], [x + 10, 190], [x - 20, 150]], 14); }, { t:'swing', px: x, py: 250, amp: 0.15, spd: 1, ph: ph, alt: true });
+  const claw = ()=> bgPM(1, g=>{ bgLine(g, [[760, 252], [850, 190], [930, 176]], 28); g.beginPath(); bgEll(g, 956, 176, 36, 22, -0.1); g.fill(); }, { t:'swing', px: 760, py: 260, amp: 0.06, spd: 1, ph: 1 });
+  const ant = ()=> bgPM(4, g=>{ bgLine(g, [[830, 286], [920, 250], [995, 200]], 6); }, { t:'swing', px: 830, py: 290, amp: 0.1, spd: 0.8, ph: 0.5 });
+  BG_ANIMALS['lobster'] = { th: 'กุ้งมังกร', en: 'Lobster', colors: ['#4A0C0C', '#C23A22', '#FFD2B0'], sz: 1, speed: 0.5, wob: 0.8,
+    wave: { amp: 8, exp: 1.2, base: 0.5 }, tb: 0.24,
+    parts: bgFlat([
+      leg(700, 0), leg(630, Math.PI), leg(560, 0), leg(490, Math.PI),
+      claw(), ant(),
+      bgP(1, g=>{ g.beginPath(); bgEll(g, 660, 300, 150, 62); bgEll(g, 800, 300, 70, 46); g.fill(); }, null, { spine: [800, 50] }),
+      bgP(1, g=>{ g.beginPath(); for(let k = 0; k < 5; k++){ bgEll(g, 460 - k*58, 300, 36 - k*3, 52 - k*7); } g.fill(); }, { t:'swing', px: 520, py: 300, amp: 0.05, spd: 1, ph: 0 }),
+      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[190, 300], [120, 240], [60, 270], [90, 300], [60, 330], [120, 360]]); g.fill(); }, { t:'swing', px: 200, py: 300, amp: 0.12, spd: 1, ph: 1 }),
+      bgP(2, g=>{ g.beginPath(); bgPoly(g, [[820, 282], [880, 300], [820, 318]]); g.fill(); }),
+      bgP(4, g=>{ g.beginPath(); for(let k = 0; k < 5; k++){ bgEll(g, 460 - k*58, 300, 8, 28 - k*4); } g.fill(); }),
+      bgPM(3, g=>{ g.beginPath(); bgEll(g, 836, 270, 7, 7); g.fill(); }),
+    ]) };
+})();
+
+// ─── ปลาตกเบ็ด · ม่วงเข้ม มีเหยื่อเรืองแสง ───
+(function(){
+  BG_ANIMALS['angler'] = { th: 'ปลาตกเบ็ด', en: 'Anglerfish', colors: ['#150C26', '#5A4686', '#FFE9A8'], sz: 1, speed: 0.5, wob: 1.1,
+    wave: { amp: 12, exp: 1.4, base: 0.3 }, tb: 0.3,
+    parts: bgFlat([
+      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[330, 300], [230, 220], [150, 250], [190, 300], [150, 350], [230, 380]]); g.fill(); }, { t:'swing', px: 330, py: 300, amp: 0.16, spd: 1, ph: 0 }),
+      bgP(1, g=>{ g.beginPath(); bgEll(g, 560, 310, 270, 210); bgEll(g, 780, 320, 130, 120); g.fill(); }, null, { spine: [700, 50] }),
+      bgP(2, g=>{ g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); g.moveTo(900, 330); g.quadraticCurveTo(760, 440, 600, 380); g.stroke(); }),
+      bgP(4, g=>{ g.beginPath(); for(let k = 0; k < 9; k++){ const t = k/8, x = 880 - t*250, y = 346 + Math.sin(t*3.0)*40 + t*30; bgPoly(g, [[x - 8, y - 4], [x + 8, y - 4], [x, y - 28]]); } g.fill(); }),
+      bgP(2, g=>{ g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(760, 140); g.quadraticCurveTo(800, 40, 900, 62); g.stroke(); }, { t:'swing', px: 760, py: 150, amp: 0.1, spd: 0.8, ph: 0 }),
+      bgP(4, g=>{ g.beginPath(); bgEll(g, 912, 66, 30, 30); g.fill(); }, { t:'swing', px: 760, py: 150, amp: 0.1, spd: 0.8, ph: 0 }),
+      bgP(1, g=>{ g.beginPath(); bgEll(g, 600, 450, 70, 20, 0.5); g.fill(); }, { t:'swing', px: 600, py: 440, amp: 0.2, spd: 1.3, ph: 0 }),
+      bgP(4, g=>{ g.beginPath(); bgEll(g, 780, 250, 24, 24); g.fill(); }),
+      bgP(3, g=>{ g.beginPath(); bgEll(g, 780, 250, 11, 11); g.fill(); }),
+    ]) };
+})();
+
+// ─── หอยงวงช้าง (นอติลุส) · ครีมส้ม ───
+(function(){
+  const tent = (y, ey, ph)=> bgP(4, g=>{ g.beginPath(); bgChain(g, [[860, y], [920, (y + ey)/2], [960, ey], [995, ey + (ey - y)*0.4]], 7, 2, 18); g.fill(); }, { t:'swing', px: 860, py: 330, amp: 0.1, spd: 1, ph: ph });
+  BG_ANIMALS['nautilus'] = { th: 'หอยงวงช้าง', en: 'Nautilus', colors: ['#5C2410', '#E2A66E', '#FFF6E6'], sz: 1, speed: 0.5, wob: 1.2,
+    wave: { amp: 6, exp: 1, base: 1 }, tb: 0.3,
+    parts: bgFlat([
+      tent(300, 250, 0), tent(320, 290, 0.8), tent(340, 340, 1.6), tent(356, 390, 2.4), tent(310, 220, 3.2),
+      bgP(1, g=>{ g.beginPath(); bgEll(g, 540, 300, 250, 235); bgEll(g, 780, 340, 100, 80); g.fill(); }, null, { spine: [700, 40] }),
+      bgP(2, g=>{ g.lineWidth = 13; g.lineCap = 'round'; for(let k = 0; k < 10; k++){ const a = 3.45 + k*0.27; g.beginPath(); g.moveTo(520 + Math.cos(a)*70, 330 + Math.sin(a)*70); g.lineTo(520 + Math.cos(a)*222, 330 + Math.sin(a)*222); g.stroke(); } }),
+      bgP(4, g=>{ g.lineWidth = 8; g.beginPath(); g.arc(520, 330, 52, 0, 5.2); g.stroke(); g.beginPath(); g.arc(520, 330, 24, 0, 4.4); g.stroke(); }),
+      bgP(2, g=>{ g.beginPath(); bgEll(g, 806, 336, 58, 34); g.fill(); }),
+      bgP(3, g=>{ g.beginPath(); bgEll(g, 836, 312, 10, 10); g.fill(); }),
+    ]) };
+})();
+
+const BG_ORDER = ['shark','jellyfish','whale','crab','narwhal','scallop','narwhal2','turtle','eel','lionfish','orca','clownfish','lobster','angler','nautilus'];  // ลำดับในรายการเลือก (dropdown)
 
 
 // ══════════ BG ART — ภาพพื้นหลังอนุภาคพิกเซล สัตว์ประจำเดือน (ว่ายอยู่ด้านหลังเนื้อหา) ══════════
@@ -7045,7 +7089,7 @@ const BG_ORDER = ['shark','jellyfish','whale','crab','narwhal','scallop','narwha
 // อนุภาคที่ขอบหลุดเป็นฝุ่นแล้วกลับมารวมตัว / เมาส์เข้าใกล้อนุภาคจะกระจาย และสัตว์หลบเมาส์
 // ปรับแต่งทุกอย่างได้ที่ BG_CONFIG ด้านล่างที่เดียว (สีและรูปร่างของสัตว์แต่ละตัวแก้ที่ BG_ANIMALS)
 const BG_CONFIG = {
-  // ── เลือกสัตว์: 'shark' | 'jellyfish' | 'whale' | 'crab' | 'narwhal' | 'scallop' | 'narwhal2' | 'manta' | 'turtle' | 'starfish' | 'octopus' | 'squid' | 'dolphin' | 'puffer' | 'eel' | 'lionfish' | 'sunfish' | 'off' = ปิด ──
+  // ── เลือกสัตว์: 'shark' | 'jellyfish' | 'whale' | 'crab' | 'narwhal' | 'scallop' | 'narwhal2' | 'turtle' | 'eel' | 'lionfish' | 'orca' | 'clownfish' | 'lobster' | 'angler' | 'nautilus' | 'off' = ปิด ──
   // (ค่านี้ admin ตั้งได้ในหน้า "ความคืบหน้าการล็อกอิน" → ภาพพื้นหลัง และถูกเก็บใน Settings ของระบบ ค่าด้านล่างใช้เมื่อยังไม่เคยตั้ง)
   animal: 'shark',
 
