@@ -264,6 +264,8 @@ main{max-width:1080px;margin:0 auto;padding:32px 24px 80px}
 .section-sub{color:var(--text-dim);font-size:.86rem;margin-bottom:22px}
 
 /* ══════════ TICKET STUB (leave balance) ══════════ */
+#tkTipBox{position:fixed;z-index:9999;max-width:320px;background:#1a1226;color:#fff;border:1px solid var(--tk-line,#B08D57);border-radius:10px;padding:10px 13px;font-size:.8rem;line-height:1.55;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;display:none}
+.ticket[data-tkbox]{cursor:help}
 .balance-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:32px}
 .ticket{
   --tk-a:#A78BFA; --tk-b:#7C3AED;
@@ -356,7 +358,8 @@ tr:hover td{background:var(--cream)}
 .cal-daynum{font-size:.72rem;color:var(--text-dim);font-family:'IBM Plex Mono',monospace}
 .cal-dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .sc-blue-note{display:none}
-#specialCalGrid .cal-dot{--sh:transparent}   /* ปฏิทินลาพิเศษ: สีตามประเภทการลา แต่ไม่ไล่เฉดมืด/สว่างตามลำดับ */
+#specialCalGrid .cal-dot:not(.cal-dot-pending),.ls-dots .cal-dot:not(.cal-dot-pending){--sh:transparent;background:var(--dc);box-shadow:0 1px 2px rgba(0,0,0,.35)}   /* สีเรียบเฉดเดียวตามประเภทการลา */
+#specialCalGrid .cal-dot.cal-dot-pending,.ls-dots .cal-dot.cal-dot-pending{background:transparent;box-shadow:inset 0 0 0 2.5px var(--dc)}   /* ปฏิทินลาพิเศษ: สีตามประเภทการลา แต่ไม่ไล่เฉดมืด/สว่างตามลำดับ */
 .cal-ev{position:absolute;top:3px;right:4px;font-size:.78rem;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));cursor:help}
 .cal-dot{--dc:var(--plum-600);--sh:transparent;width:11px;height:11px;border-radius:50%;cursor:default;
   background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.85) 0,rgba(255,255,255,.35) 22%,rgba(255,255,255,0) 46%),linear-gradient(var(--sh),var(--sh)),radial-gradient(circle at 68% 82%,rgba(0,0,0,.38) 0,rgba(0,0,0,0) 62%),var(--dc);
@@ -745,7 +748,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
         <div class="table-wrap" style="border:none"><table>
           <thead><tr>
             <th>#</th><th data-i18n="th_submitted_at">Submitted at</th><th data-i18n="th_name">Name</th><th data-i18n="th_type">Type</th>
-            <th data-i18n="th_dates">Dates</th><th data-i18n="th_days">Days</th><th data-i18n="th_status">Status</th>
+            <th data-i18n="th_dates">Dates</th><th data-i18n="th_days">Days</th><th data-i18n="th_status">Status</th><th data-i18n="btn_attachment">Attachment</th>
           </tr></thead>
           <tbody id="teamResultsBody"></tbody>
         </table></div>
@@ -2567,6 +2570,16 @@ function renderNextYearBlock(ny){
     }).join('') + '</div>';
 }
 
+// คำอธิบายประเภทการลา: เอาเมาส์ชี้การ์ดวันลา → ขึ้นกล่องข้อความ
+const TICKET_TIP_KEYS = { annual:'tip_annual', annual_prev:'tip_annual_prev', personal:'tip_personal' };
+(function(){
+  let box = null;
+  const get = () => box || (box = Object.assign(document.body.appendChild(document.createElement('div')), { id:'tkTipBox' }));
+  const place = e => { const b = get(); const w = b.offsetWidth, h = b.offsetHeight; let x = e.clientX + 16, y = e.clientY + 18; if(x + w > innerWidth - 8) x = e.clientX - w - 12; if(y + h > innerHeight - 8) y = e.clientY - h - 12; b.style.left = Math.max(8, x) + 'px'; b.style.top = Math.max(8, y) + 'px'; };
+  document.addEventListener('mouseover', e=>{ const el = e.target.closest && e.target.closest('[data-tkbox]'); if(!el) return; const b = get(); b.textContent = el.getAttribute('data-tkbox'); b.style.display = 'block'; place(e); });
+  document.addEventListener('mousemove', e=>{ if(box && box.style.display === 'block') place(e); });
+  document.addEventListener('mouseout', e=>{ const el = e.target.closest && e.target.closest('[data-tkbox]'); if(el && box && !(e.relatedTarget && el.contains(e.relatedTarget))) box.style.display = 'none'; });
+})();
 function renderBalances(balances){
   const order=['annual','annual_prev','sick','personal','other'];
   const rank = t => { const i = order.indexOf(t); return i === -1 ? 999 : i; };
@@ -2578,8 +2591,9 @@ function renderBalances(balances){
     const remFmt = formatDaysHoursNice(remaining);
     const pct = b.total_days>0 ? Math.min(100,(b.used_days/b.total_days)*100) : 0;
     const acc = getTicketAccent(b.leave_type);
+    const tipKey = TICKET_TIP_KEYS[b.leave_type];
     return `
-      <div class="ticket" style="--tk-a:${acc.a};--tk-b:${acc.b}">
+      <div class="ticket" style="--tk-a:${acc.a};--tk-b:${acc.b}"${tipKey?` data-tkbox="${escAttr(t(tipKey))}"`:''}>
         <div class="ticket-main">
           <div class="ticket-type">${getLeaveTypeLabel(b.leave_type)}</div>
           <div class="ticket-bar"><div class="ticket-bar-fill" style="width:${pct}%"></div></div>
@@ -2749,7 +2763,7 @@ async function loadTeamResults(){
 function renderTeamResults(){
   const body = document.getElementById('teamResultsBody');
   const rows = teamResultsFiltered();
-  if(!rows.length){ body.innerHTML = `<tr><td colspan="7" class="empty-msg">${escHtml(t('tr_none'))}</td></tr>`; return; }
+  if(!rows.length){ body.innerHTML = `<tr><td colspan="8" class="empty-msg">${escHtml(t('tr_none'))}</td></tr>`; return; }
   body.innerHTML = rows.map((r,i)=>{
     const st = STATUS_LABEL[r.status] || {label:r.status, cls:'badge-pending'};
     return `<tr>
@@ -2760,6 +2774,7 @@ function renderTeamResults(){
       <td class="mono">${formatDuration(r)}</td>
       <td>${formatAmount(r)}</td>
       <td><span class="badge ${st.cls}">${st.label}</span></td>
+      <td>${r.has_attachment?`<button class="btn btn-sm btn-outline" onclick="viewAttachment('${r.id}')">📎 ${escHtml(t('btn_attachment'))}</button>`:'—'}</td>
     </tr>`;
   }).join('');
 }
@@ -2938,7 +2953,7 @@ const I18N = {
     lbl_doc_recurring:'Repeat every month (e.g. send on day 30 of every month)', lbl_doc_day:'Day of month',
     btn_send_document:'📤 Send Now',
     h3_senddoc_cleanup:'📤 Documents Sent by Admin', hint_senddoc_cleanup:'Documents sent via "Send Document". Tick any to delete, or delete one at a time.',
-    h3_mydocs:'📄 Documents from the Company', btn_manual:'Guide', doc_untitled:'Document', c_view:'View',
+    h3_mydocs:'📄 Documents from the Company', btn_manual:'Guide', tip_annual:'Annual leave: submit the request at least 1 working day in advance. If an employee requests annual leave of 2 days or more, Admin (HR) gives the final approval.', tip_annual_prev:'Carry-over from last year: up to 3 days can be carried over, usable until 31 March.', tip_personal:'Paid personal leave, used in these cases:\n1.1 Receiving a degree or certificate\n1.2 Renewing an ID card or driving licence, or official business with a government office\n1.3 Death of a family member (father / mother / spouse / child, legally recognised)', man_types_h:'What each leave type means', man_types_b:'Hover over a balance card on the "My Leave" page to see the rule. Annual leave: submit at least 1 working day in advance; 2 days or more needs final approval from Admin (HR). Carry-over from last year: up to 3 days, usable until 31 March. Paid personal leave: (1) receiving a degree or certificate, (2) renewing an ID card / driving licence or official government business, (3) death of a family member (father, mother, spouse or child, legally recognised).', doc_untitled:'Document', c_view:'View',
     doc_emp_not_found:'No matching employee', lbl_doc_recipients:'Recipients (tick one or more)', ph_doc_search:'Search name or code', btn_doc_select_all:'Select all shown', btn_doc_clear:'Clear', doc_selected_n:'{n} selected', doc_pick_none:'Please tick at least one recipient', doc_people_unit:'people', doc_no_file:'Please choose a file', doc_bad_type:'File must be an image or PDF',
     doc_bad_day:'Day of month must be between 1 and 31', doc_sending:'Sending...', doc_sent_ok:'✅ Document sent',
     doc_scheduled_ok:'✅ Monthly schedule saved', doc_no_schedules:'No monthly schedules yet',
@@ -3136,7 +3151,7 @@ const I18N = {
     lbl_doc_recurring:'ส่งซ้ำทุกเดือน (เช่น ส่งวันที่ 30 ของทุกเดือน)', lbl_doc_day:'วันที่ของเดือน',
     btn_send_document:'📤 ส่งทันที',
     h3_senddoc_cleanup:'📤 เอกสารที่ Admin ส่งไป', hint_senddoc_cleanup:'เอกสารที่ส่งผ่านเมนู "ส่งไฟล์เอกสาร" ติ๊กเพื่อลบทีละหลายไฟล์ หรือลบทีละไฟล์ก็ได้',
-    h3_mydocs:'📄 เอกสารจากบริษัท', btn_manual:'คู่มือ', doc_untitled:'เอกสาร', c_view:'ดู',
+    h3_mydocs:'📄 เอกสารจากบริษัท', btn_manual:'คู่มือ', tip_annual:'ลาหยุดพักผ่อนประจำปี ให้ยื่นใบลาล่วงหน้าเป็นเวลาอย่างน้อย 1 วันทำงาน กรณีพนักงานมีความประสงค์จะขอใช้สิทธิลาหยุดพักผ่อนประจำปีตั้งแต่ 2 วันขึ้นไป Admin(HR) จะเป็นคนอนุมัติลำดับสุดท้าย', tip_annual_prev:'ยกยอดได้สูงสุด 3 วัน ใช้ได้ถึงวันที่ 31 มีนาคม', tip_personal:'ลากิจโดยรับค่าจ้าง ใช้ในกรณี\n1.1 ลารับปริญญา หรือประกาศนียบัตร\n1.2 ลาทำบัตรประชาชน ใบขับขี่ หรือลาเพื่อไปติดต่อราชการ\n1.3 ลาเมื่อบุคคลในครอบครัวถึงแก่กรรม (บิดา/มารดา/สามี/ภรรยา/บุตร ที่ถูกต้องตามกฎหมาย)', man_types_h:'ความหมายของประเภทการลา', man_types_b:'เอาเมาส์ชี้ที่การ์ดวันลาในหน้า "วันลาของฉัน" จะมีกล่องอธิบายกติกาของแต่ละประเภท ลาพักร้อน: ยื่นล่วงหน้าอย่างน้อย 1 วันทำงาน ถ้าลาตั้งแต่ 2 วันขึ้นไป Admin(HR) อนุมัติลำดับสุดท้าย / ลาพักร้อนจากปีที่แล้ว: ยกยอดได้สูงสุด 3 วัน ใช้ได้ถึงวันที่ 31 มีนาคม / ลากิจ (รับค่าจ้าง): (1) ลารับปริญญาหรือประกาศนียบัตร (2) ลาทำบัตรประชาชน ใบขับขี่ หรือติดต่อราชการ (3) บุคคลในครอบครัวถึงแก่กรรม (บิดา/มารดา/สามี/ภรรยา/บุตร ที่ถูกต้องตามกฎหมาย)', doc_untitled:'เอกสาร', c_view:'ดู',
     doc_emp_not_found:'ไม่พบพนักงานที่ตรงกัน', lbl_doc_recipients:'ผู้รับ (ติ๊กเลือกได้หลายคน)', ph_doc_search:'ค้นหาชื่อหรือรหัสพนักงาน', btn_doc_select_all:'เลือกทั้งหมดที่แสดง', btn_doc_clear:'ล้างที่เลือก', doc_selected_n:'เลือกแล้ว {n} คน', doc_pick_none:'กรุณาติ๊กเลือกผู้รับอย่างน้อย 1 คน', doc_people_unit:'คน', doc_no_file:'กรุณาเลือกไฟล์', doc_bad_type:'ไฟล์ต้องเป็นรูปภาพหรือ PDF เท่านั้น',
     doc_bad_day:'วันที่ต้องอยู่ระหว่าง 1-31', doc_sending:'กำลังส่ง...', doc_sent_ok:'✅ ส่งเอกสารแล้ว',
     doc_scheduled_ok:'✅ บันทึกกำหนดการส่งซ้ำแล้ว', doc_no_schedules:'ยังไม่มีกำหนดการส่งซ้ำ',
@@ -4015,6 +4030,7 @@ function downloadUserManual(){
   steps.push({ img:'balance', h: th?'ดูวันลาคงเหลือของฉัน':'View my remaining leave balance',
     b: th?'เข้าหน้า "วันลาของฉัน" การ์ดด้านบนจะแสดงวันลาคงเหลือ ใช้ไปแล้ว และวันรวมของแต่ละประเภทการลา':
           'Open the "My Leave" page — the cards at the top show remaining, used, and total days for each leave type.' });
+  steps.push({ h: t('man_types_h'), b: t('man_types_b') });
   steps.push({ img:'calendar', h: th?'ดูปฏิทินการลาของฉัน':'View my leave calendar',
     b: th?'เลื่อนดูปฏิทินรายเดือนในหน้า "วันลาของฉัน" ใช้ปุ่ม ← ก่อนหน้า / ถัดไป → เพื่อดูเดือนอื่น':
           'Scroll to the monthly calendar on the "My Leave" page. Use the ← Prev / Next → buttons to browse other months.' });
