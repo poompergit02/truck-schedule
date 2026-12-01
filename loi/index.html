@@ -1121,7 +1121,10 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
           <button class="btn btn-sm btn-outline" onclick="shiftSpecialCalendarMonth(-1)" data-i18n="btn_prev">← Prev</button>
           <div class="mono" id="specialCalMonthLabel" style="font-weight:600;min-width:140px;text-align:center"></div>
           <button class="btn btn-sm btn-outline" onclick="shiftSpecialCalendarMonth(1)" data-i18n="btn_next">Next →</button>
-          <select id="specialCalDept" onchange="onSpecialCalDeptChange()" style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:'Inter',sans-serif;font-size:.86rem;margin-left:auto">
+          <select id="specialCalPos" onchange="onSpecialCalPosChange()" style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:'Inter',sans-serif;font-size:.86rem;margin-left:auto">
+            <option value="all" data-i18n="sc_all_positions">All branches</option>
+          </select>
+          <select id="specialCalDept" onchange="onSpecialCalDeptChange()" style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:'Inter',sans-serif;font-size:.86rem">
             <option value="all" data-i18n="sc_all_depts">All departments</option>
           </select>
           <select id="specialCalUser" onchange="applySpecialCalFilters()" style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:'Inter',sans-serif;font-size:.86rem;max-width:220px">
@@ -1979,7 +1982,7 @@ function doLogout(){
   myLeaveRequestsCache = [];
   specialCalYear = new Date().getFullYear();
   specialCalMonth = new Date().getMonth()+1;
-  specialCalDeptPopulated = false;
+  specialCalDeptPopulated = false; specialPosPopulated = false; specialLoadKey = '';
 }
 
 async function submitChangePassword(){
@@ -4822,6 +4825,16 @@ function setSpecialChartMode(m){
   applySpecialCalFilters();
 }
 let specialCalRequests = [];
+let specialPosPopulated = false;
+const specialPosKey = v => String(v||'').trim().toLowerCase();
+function specialPosVal(){ return document.getElementById('specialCalPos')?.value || 'all'; }
+function specialPosFilter(list){ const v = specialPosVal(); return v==='all' ? list : list.filter(r=>specialPosKey(r.employee?.position)===specialPosKey(v)); }
+function onSpecialCalPosChange(){
+  document.getElementById('specialCalUser').value = 'all';
+  specialCalUserLabel = '';
+  populateSpecialCalUsers();
+  applySpecialCalFilters();
+}
 let specialCalUserLabel = '';
 
 function onSpecialCalDeptChange(){
@@ -4850,6 +4863,14 @@ async function loadSpecialCalendar(){
       await fetchHolidaysCache();
       specialCalRequests = data.requests || [];
       specialLoadKey = key;
+      if(!specialPosPopulated){   // สาขา: ค่าเริ่มต้น = สาขาของคนที่เปิดดู (เช่น HQ) ถ้ามีในรายการ
+        const sel = document.getElementById('specialCalPos');
+        const poss = (data.positions || []).slice();
+        sel.innerHTML = `<option value="all" data-i18n="sc_all_positions">${escHtml(t('sc_all_positions'))}</option>` + poss.map(x=>`<option value="${escAttr(x)}">${escHtml(x)}</option>`).join('');
+        const mine = poss.find(x=>specialPosKey(x)===specialPosKey(currentUser?.position));
+        if(mine) sel.value = mine;
+        specialPosPopulated = true;
+      }
     }
     populateSpecialCalUsers();
     applySpecialCalFilters();
@@ -4866,7 +4887,7 @@ function populateSpecialCalUsers(){
   const sel = document.getElementById('specialCalUser');
   const keep = sel.value || 'all';
   const people = {};
-  specialCalRequests.forEach(r=>{
+  specialPosFilter(specialCalRequests).forEach(r=>{
     const c = r.employee?.employee_code; if(!c) return;
     if(specialChartMode!=='year' && !specialReqInMonth(r)) return;
     people[c] = r.employee?.name || c;
@@ -4882,14 +4903,16 @@ function applySpecialCalFilters(){
   const sel = document.getElementById('specialCalUser');
   const u = sel.value;
   if(u!=='all') specialCalUserLabel = sel.options[sel.selectedIndex]?.textContent.replace(/\s*\([^)]*\)\s*$/,'') || '';
-  const list = u==='all' ? specialCalRequests : specialCalRequests.filter(r=>(r.employee?.employee_code||'')===u);
+  const base = specialPosFilter(specialCalRequests);
+  const list = u==='all' ? base : base.filter(r=>(r.employee?.employee_code||'')===u);
   renderSpecialChart(list);
   renderSpecialCalendar(list.filter(specialReqInMonth));
 }
 
 function exportSpecialCalExcel(){
   const u = document.getElementById('specialCalUser').value;
-  const list = (u==='all' ? specialCalRequests : specialCalRequests.filter(r=>(r.employee?.employee_code||'')===u)).filter(specialReqInMonth)
+  const base = specialPosFilter(specialCalRequests);
+  const list = (u==='all' ? base : base.filter(r=>(r.employee?.employee_code||'')===u)).filter(specialReqInMonth)
     .slice().sort((a,b)=>String(a.start_date).localeCompare(String(b.start_date)) || String(a.employee?.employee_code||'').localeCompare(String(b.employee?.employee_code||'')));
   if(!list.length){ showToast(t('tr_none'),'err'); return; }
   const out = list.map((r,i)=>({
