@@ -264,6 +264,11 @@ main{max-width:1080px;margin:0 auto;padding:32px 24px 80px}
 .section-sub{color:var(--text-dim);font-size:.86rem;margin-bottom:22px}
 
 /* ══════════ TICKET STUB (leave balance) ══════════ */
+#bgStats{position:fixed;right:10px;bottom:10px;z-index:30;font-size:.72rem;line-height:1.55;background:rgba(20,12,35,.66);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:6px 10px;backdrop-filter:blur(4px);cursor:pointer;user-select:none;max-width:230px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#bgStats .bgs-t{font-weight:700;display:flex;justify-content:space-between;gap:10px}
+#bgStats .bgs-r{display:flex;justify-content:space-between;gap:14px;opacity:.92}
+#bgStats .bgs-r b{font-variant-numeric:tabular-nums}
+@media print{#bgStats{display:none}}
 #tkTipBox{position:fixed;z-index:9999;max-width:320px;background:#1a1226;color:#fff;border:1px solid var(--tk-line,#B08D57);border-radius:10px;padding:10px 13px;font-size:.8rem;line-height:1.55;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;display:none}
 .ticket[data-tkbox]{cursor:help}
 .balance-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:32px}
@@ -2965,7 +2970,7 @@ const I18N = {
     lbl_doc_recurring:'Repeat every month (e.g. send on day 30 of every month)', lbl_doc_day:'Day of month',
     btn_send_document:'📤 Send Now',
     h3_senddoc_cleanup:'📤 Documents Sent by Admin', hint_senddoc_cleanup:'Documents sent via "Send Document". Tick any to delete, or delete one at a time.',
-    h3_mydocs:'📄 Documents from the Company', btn_manual:'Guide', sc_ct_line:'📈 Line', sc_ct_bar:'📊 Bars', sc_ct_area:'🏔️ Area', sc_ct_donut:'🍩 By leave type', sc_ct_wday:'📅 By weekday', sc_ct_total:'Total', sc_ct_wd:['Mon','Tue','Wed','Thu','Fri'], tip_annual:'Annual leave: submit the request at least 1 working day in advance. If an employee requests annual leave of 2 days or more, Admin (HR) gives the final approval.', tip_annual_prev:'Carry-over from last year: up to 3 days can be carried over, usable until 31 March.', tip_personal:'Paid personal leave, used in these cases:\n1.1 Receiving a degree or certificate\n1.2 Renewing an ID card or driving licence, or official business with a government office\n1.3 Death of a family member (father / mother / spouse / child, legally recognised)', man_types_h:'What each leave type means', man_types_b:'Hover over a balance card on the "My Leave" page to see the rule. Annual leave: submit at least 1 working day in advance; 2 days or more needs final approval from Admin (HR). Carry-over from last year: up to 3 days, usable until 31 March. Paid personal leave: (1) receiving a degree or certificate, (2) renewing an ID card / driving licence or official government business, (3) death of a family member (father, mother, spouse or child, legally recognised).', doc_untitled:'Document', c_view:'View',
+    h3_mydocs:'📄 Documents from the Company', btn_manual:'Guide', bgs_title:'🐠 Pet stats', bgs_food:'🍤 Food dropped', bgs_alive:'🐟 In the tank now', bgs_born:'👶 Babies born', bgs_special:'✨ Special-colour lines', bgs_gold:'🥇 Golden food found', bgs_gold_now:'(now {n})', bgs_poison:'☠️ Poisoned / died', bgs_big:'📏 Biggest ever', bgs_unit:'', sc_ct_line:'📈 Line', sc_ct_bar:'📊 Bars', sc_ct_area:'🏔️ Area', sc_ct_donut:'🍩 By leave type', sc_ct_wday:'📅 By weekday', sc_ct_total:'Total', sc_ct_wd:['Mon','Tue','Wed','Thu','Fri'], tip_annual:'Annual leave: submit the request at least 1 working day in advance. If an employee requests annual leave of 2 days or more, Admin (HR) gives the final approval.', tip_annual_prev:'Carry-over from last year: up to 3 days can be carried over, usable until 31 March.', tip_personal:'Paid personal leave, used in these cases:\n1.1 Receiving a degree or certificate\n1.2 Renewing an ID card or driving licence, or official business with a government office\n1.3 Death of a family member (father / mother / spouse / child, legally recognised)', man_types_h:'What each leave type means', man_types_b:'Hover over a balance card on the "My Leave" page to see the rule. Annual leave: submit at least 1 working day in advance; 2 days or more needs final approval from Admin (HR). Carry-over from last year: up to 3 days, usable until 31 March. Paid personal leave: (1) receiving a degree or certificate, (2) renewing an ID card / driving licence or official government business, (3) death of a family member (father, mother, spouse or child, legally recognised).', doc_untitled:'Document', c_view:'View',
     doc_emp_not_found:'No matching employee', lbl_doc_recipients:'Recipients (tick one or more)', ph_doc_search:'Search name or code', btn_doc_select_all:'Select all shown', btn_doc_clear:'Clear', doc_selected_n:'{n} selected', doc_pick_none:'Please tick at least one recipient', doc_people_unit:'people', doc_no_file:'Please choose a file', doc_bad_type:'File must be an image or PDF',
     doc_bad_day:'Day of month must be between 1 and 31', doc_sending:'Sending...', doc_sent_ok:'✅ Document sent',
     doc_scheduled_ok:'✅ Monthly schedule saved', doc_no_schedules:'No monthly schedules yet',
@@ -3163,7 +3168,7 @@ const I18N = {
     lbl_doc_recurring:'ส่งซ้ำทุกเดือน (เช่น ส่งวันที่ 30 ของทุกเดือน)', lbl_doc_day:'วันที่ของเดือน',
     btn_send_document:'📤 ส่งทันที',
     h3_senddoc_cleanup:'📤 เอกสารที่ Admin ส่งไป', hint_senddoc_cleanup:'เอกสารที่ส่งผ่านเมนู "ส่งไฟล์เอกสาร" ติ๊กเพื่อลบทีละหลายไฟล์ หรือลบทีละไฟล์ก็ได้',
-    h3_mydocs:'📄 เอกสารจากบริษัท', btn_manual:'คู่มือ', sc_ct_line:'📈 เส้น', sc_ct_bar:'📊 แท่ง', sc_ct_area:'🏔️ พื้นที่', sc_ct_donut:'🍩 ตามประเภทการลา', sc_ct_wday:'📅 ตามวันในสัปดาห์', sc_ct_total:'รวม', sc_ct_wd:['จ.','อ.','พ.','พฤ.','ศ.'], tip_annual:'ลาหยุดพักผ่อนประจำปี ให้ยื่นใบลาล่วงหน้าเป็นเวลาอย่างน้อย 1 วันทำงาน กรณีพนักงานมีความประสงค์จะขอใช้สิทธิลาหยุดพักผ่อนประจำปีตั้งแต่ 2 วันขึ้นไป Admin(HR) จะเป็นคนอนุมัติลำดับสุดท้าย', tip_annual_prev:'ยกยอดได้สูงสุด 3 วัน ใช้ได้ถึงวันที่ 31 มีนาคม', tip_personal:'ลากิจโดยรับค่าจ้าง ใช้ในกรณี\n1.1 ลารับปริญญา หรือประกาศนียบัตร\n1.2 ลาทำบัตรประชาชน ใบขับขี่ หรือลาเพื่อไปติดต่อราชการ\n1.3 ลาเมื่อบุคคลในครอบครัวถึงแก่กรรม (บิดา/มารดา/สามี/ภรรยา/บุตร ที่ถูกต้องตามกฎหมาย)', man_types_h:'ความหมายของประเภทการลา', man_types_b:'เอาเมาส์ชี้ที่การ์ดวันลาในหน้า "วันลาของฉัน" จะมีกล่องอธิบายกติกาของแต่ละประเภท ลาพักร้อน: ยื่นล่วงหน้าอย่างน้อย 1 วันทำงาน ถ้าลาตั้งแต่ 2 วันขึ้นไป Admin(HR) อนุมัติลำดับสุดท้าย / ลาพักร้อนจากปีที่แล้ว: ยกยอดได้สูงสุด 3 วัน ใช้ได้ถึงวันที่ 31 มีนาคม / ลากิจ (รับค่าจ้าง): (1) ลารับปริญญาหรือประกาศนียบัตร (2) ลาทำบัตรประชาชน ใบขับขี่ หรือติดต่อราชการ (3) บุคคลในครอบครัวถึงแก่กรรม (บิดา/มารดา/สามี/ภรรยา/บุตร ที่ถูกต้องตามกฎหมาย)', doc_untitled:'เอกสาร', c_view:'ดู',
+    h3_mydocs:'📄 เอกสารจากบริษัท', btn_manual:'คู่มือ', bgs_title:'🐠 สถิติสัตว์เลี้ยง', bgs_food:'🍤 ให้อาหารแล้ว', bgs_alive:'🐟 ในตู้ตอนนี้', bgs_born:'👶 ลูกที่เกิด', bgs_special:'✨ สายพันธุ์สีพิเศษ', bgs_gold:'🥇 อาหารทองที่เจอ', bgs_gold_now:'(ตอนนี้ {n} ตัว)', bgs_poison:'☠️ ติดพิษ / ตาย', bgs_big:'📏 ตัวใหญ่สุด', bgs_unit:'', sc_ct_line:'📈 เส้น', sc_ct_bar:'📊 แท่ง', sc_ct_area:'🏔️ พื้นที่', sc_ct_donut:'🍩 ตามประเภทการลา', sc_ct_wday:'📅 ตามวันในสัปดาห์', sc_ct_total:'รวม', sc_ct_wd:['จ.','อ.','พ.','พฤ.','ศ.'], tip_annual:'ลาหยุดพักผ่อนประจำปี ให้ยื่นใบลาล่วงหน้าเป็นเวลาอย่างน้อย 1 วันทำงาน กรณีพนักงานมีความประสงค์จะขอใช้สิทธิลาหยุดพักผ่อนประจำปีตั้งแต่ 2 วันขึ้นไป Admin(HR) จะเป็นคนอนุมัติลำดับสุดท้าย', tip_annual_prev:'ยกยอดได้สูงสุด 3 วัน ใช้ได้ถึงวันที่ 31 มีนาคม', tip_personal:'ลากิจโดยรับค่าจ้าง ใช้ในกรณี\n1.1 ลารับปริญญา หรือประกาศนียบัตร\n1.2 ลาทำบัตรประชาชน ใบขับขี่ หรือลาเพื่อไปติดต่อราชการ\n1.3 ลาเมื่อบุคคลในครอบครัวถึงแก่กรรม (บิดา/มารดา/สามี/ภรรยา/บุตร ที่ถูกต้องตามกฎหมาย)', man_types_h:'ความหมายของประเภทการลา', man_types_b:'เอาเมาส์ชี้ที่การ์ดวันลาในหน้า "วันลาของฉัน" จะมีกล่องอธิบายกติกาของแต่ละประเภท ลาพักร้อน: ยื่นล่วงหน้าอย่างน้อย 1 วันทำงาน ถ้าลาตั้งแต่ 2 วันขึ้นไป Admin(HR) อนุมัติลำดับสุดท้าย / ลาพักร้อนจากปีที่แล้ว: ยกยอดได้สูงสุด 3 วัน ใช้ได้ถึงวันที่ 31 มีนาคม / ลากิจ (รับค่าจ้าง): (1) ลารับปริญญาหรือประกาศนียบัตร (2) ลาทำบัตรประชาชน ใบขับขี่ หรือติดต่อราชการ (3) บุคคลในครอบครัวถึงแก่กรรม (บิดา/มารดา/สามี/ภรรยา/บุตร ที่ถูกต้องตามกฎหมาย)', doc_untitled:'เอกสาร', c_view:'ดู',
     doc_emp_not_found:'ไม่พบพนักงานที่ตรงกัน', lbl_doc_recipients:'ผู้รับ (ติ๊กเลือกได้หลายคน)', ph_doc_search:'ค้นหาชื่อหรือรหัสพนักงาน', btn_doc_select_all:'เลือกทั้งหมดที่แสดง', btn_doc_clear:'ล้างที่เลือก', doc_selected_n:'เลือกแล้ว {n} คน', doc_pick_none:'กรุณาติ๊กเลือกผู้รับอย่างน้อย 1 คน', doc_people_unit:'คน', doc_no_file:'กรุณาเลือกไฟล์', doc_bad_type:'ไฟล์ต้องเป็นรูปภาพหรือ PDF เท่านั้น',
     doc_bad_day:'วันที่ต้องอยู่ระหว่าง 1-31', doc_sending:'กำลังส่ง...', doc_sent_ok:'✅ ส่งเอกสารแล้ว',
     doc_scheduled_ok:'✅ บันทึกกำหนดการส่งซ้ำแล้ว', doc_no_schedules:'ยังไม่มีกำหนดการส่งซ้ำ',
@@ -7195,9 +7200,38 @@ const BgArt = (function(){
   const ALPHA_LEVELS = [0.55, 0.78, 1];
   const POISON_CHANCE = 0.01, POISON_LIFE = 60;                 // อาหารพิษ 1% · สัตว์ที่ติดพิษหายไปภายใน 60 วินาที
   const POISON_PAL = bgPalette(['#0A0000', '#7A0A0A', '#FF3B30']);
+  const GOLD_CHANCE = 0.005, SPECIAL_CHANCE = 0.005;          // อาหารทอง 0.5% · ลูกสีพิเศษ 0.5%
+  // ── สถิติสัตว์เลี้ยง (สะสมในเครื่องนี้) ──
+  const stats = { food: 0, born: 0, special: 0, gold: 0, poisoned: 0, died: 0, maxG: 1 };
+  try{ Object.assign(stats, JSON.parse(localStorage.getItem('loi_bg_stats') || '{}')); }catch(e){}
+  let statsPanel = null, statsTimer = null, statsOpen = true;
+  try{ const v = localStorage.getItem('loi_bg_stats_open'); statsOpen = v === null ? !(window.innerWidth < 700) : v === '1'; }catch(e){}
+  function saveStats(){ try{ localStorage.setItem('loi_bg_stats', JSON.stringify(stats)); }catch(e){} }
+  function renderStats(){
+    if(!statsPanel) return;
+    statsPanel.style.display = currentKey === 'off' ? 'none' : 'block';
+    const goldNow = sharks.filter(x=>x.golden).length;
+    const row = (k, v) => `<div class="bgs-r"><span>${escHtml(t(k))}</span><b>${v}</b></div>`;
+    stats.maxG = Math.max(stats.maxG, ...sharks.map(x=>x.gc || 1));
+    statsPanel.innerHTML = `<div class="bgs-t"><span>${escHtml(t('bgs_title'))}</span><span>${statsOpen ? '▾' : '▸'}</span></div>` + (statsOpen ?
+      row('bgs_food', stats.food) + row('bgs_alive', sharks.length) + row('bgs_born', stats.born) + row('bgs_special', stats.special) +
+      row('bgs_gold', stats.gold + (goldNow ? ' <span style="opacity:.75;font-weight:400">' + escHtml(t('bgs_gold_now').replace('{n}', goldNow)) + '</span>' : '')) +
+      row('bgs_poison', stats.poisoned + ' / ' + stats.died) + row('bgs_big', '×' + stats.maxG.toFixed(2)) : '');
+  }
+  function hueShiftColors(cols, deg){
+    const toHsl = h => { const r = parseInt(h.substr(1,2),16)/255, g = parseInt(h.substr(3,2),16)/255, b = parseInt(h.substr(5,2),16)/255, mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2; let hh = 0, ss = 0; if(mx !== mn){ const d = mx - mn; ss = l > 0.5 ? d/(2-mx-mn) : d/(mx+mn); hh = mx === r ? (g-b)/d + (g < b ? 6 : 0) : mx === g ? (b-r)/d + 2 : (r-g)/d + 4; hh *= 60; } return [hh, ss, l]; };
+    const toHex = (h, s2, l) => { h = ((h % 360) + 360) % 360; const c = (1 - Math.abs(2*l - 1))*s2, x = c*(1 - Math.abs((h/60) % 2 - 1)), m = l - c/2; const [r,g,b] = h < 60 ? [c,x,0] : h < 120 ? [x,c,0] : h < 180 ? [0,c,x] : h < 240 ? [0,x,c] : h < 300 ? [x,0,c] : [c,0,x]; return '#' + [r,g,b].map(v => Math.round((v + m)*255).toString(16).padStart(2,'0')).join(''); };
+    return cols.map(c => { const [h, s2, l] = toHsl(c); return toHex(h + deg, Math.min(1, s2*1.1 + 0.05), l); });
+  }
+  function goldBubbles(s, n){ for(let b = 0; b < n; b++) bubbles.push({ x: s.x + rand(-s.L*0.2, s.L*0.2), y: s.y + rand(-s.L*0.12, s.L*0.12), vy: -rand(25, 70), vx: rand(-12, 12), r: rand(1.4, 3.4), life: rand(0.9, 1.5), age: 0, c: '#FFD54A' }); }
+  function growGolden(s){                                   // ตัวทอง: โตขึ้นเรื่อยๆ ทุกครั้งที่กิน (มีเพดานไม่ให้ใหญ่เกินจอ)
+    const cap = Math.min(3, Math.max(1.5, view.w*0.85/Math.max(1, lengthFor(s.role))));
+    s.g = Math.min(cap, s.g*1.08);
+  }
   let respawnT = 0;
   function infect(s){
-    if(s.poison) return;
+    if(s.poison || s.golden) return;                        // ตัวที่กินอาหารทองปลอดภัยจากพิษ
+    stats.poisoned++;
     s.poison = true; s.poisonT = 0; s.pf = 1;
     for(let b = 0; b < 12; b++) bubbles.push({ x: s.x + rand(-20, 20), y: s.y + rand(-20, 20), vy: -rand(30, 80), vx: rand(-20, 20), r: rand(1.6, 4), life: rand(1, 1.6), age: 0, c: '#FF3B30' });
   }
@@ -7406,8 +7440,11 @@ const BgArt = (function(){
         chaseD = Math.min(Math.hypot(chase.x - hx0, chase.y - hy0), Math.hypot(chase.x - s.x, chase.y - s.y));   // หัวหรือกลางลำตัวถึงอาหารก็งับได้
         if(chaseD < Math.max(24, s.L*0.22)){
           chase.eaten = true; s.munch = 1;
-          if(chase.poison) infect(s); else s.fed++;
-          if(s.fed >= 5 && !s.poison){                                  // กินครบ 5 เม็ด: ตัวเล็ก→โตขึ้น, ตัวโต→แตกเป็น 2 ตัว
+          if(chase.gold){
+            s.golden = true; s.poison = false; s.pf = 1; growGolden(s); goldBubbles(s, 16);   // อาหารทอง: ปลอดภัยจากพิษ (ถ้าติดพิษอยู่จะหาย) ไม่ออกลูก โตเรื่อยๆ
+          } else if(s.golden){ growGolden(s); goldBubbles(s, 4); }
+          else if(chase.poison) infect(s); else s.fed++;
+          if(s.fed >= 5 && !s.poison && !s.golden){                                  // กินครบ 5 เม็ด: ตัวเล็ก→โตขึ้น, ตัวโต→แตกเป็น 2 ตัว
             s.fed = 0;
             if(s.stage === 0){ s.stage = 1; s.g = 1.5; }
             else if(sharks.length < (view.mobile ? 4 : 9)){
@@ -7416,6 +7453,9 @@ const BgArt = (function(){
               kid.x = s.x; kid.y = s.y; kid.h = s.h + rand(-1.2, 1.2); kid.fade = 0.5;
               kid.g = 1; kid.gc = 1; kid.L = lengthFor('small'); kid.scale = scaleOf(kid);
               kid.s0 = true; sharks.push(kid);
+              stats.born++;
+              const kc = s.colors || (Math.random() < SPECIAL_CHANCE ? hueShiftColors(BG_ANIMALS[s.key].colors, rand(90, 270)) : null);   // ลูกตัวพิเศษ 0.5% · ลูกของตัวพิเศษได้สีตามพ่อแม่ต่อไป
+              if(kc){ kid.colors = kc; kid.pal = s.colors ? s.pal : bgPalette(kc); if(!s.colors){ stats.special++; goldBubbles(kid, 14); } }
               for(let b = 0; b < 14; b++) bubbles.push({ x: s.x + rand(-20, 20), y: s.y + rand(-20, 20), vy: -rand(40, 110), vx: rand(-30, 30), r: rand(2, 5), life: rand(1, 1.8), age: 0 });
             }
           }
@@ -7561,7 +7601,7 @@ const BgArt = (function(){
     const C = BG_CONFIG, S = s.shape;
     const ps = Math.max(1.3, S.sp*sc*C.particleSize);        // ขนาดจุด (px)
     const px = s.px, py = s.py, sz = S.sz, start = S.start;
-    const pal = s.poison ? POISON_PAL : palOf(s.key), op = C.opacity*s.alpha*s.fade*(s.poison ? s.pf : 1);
+    const pal = s.poison ? POISON_PAL : (s.pal || palOf(s.key)), op = C.opacity*s.alpha*s.fade*(s.poison ? s.pf : 1);
     for(let b = 0; b < S.bucketCount; b++){
       const a = start[b], z = start[b + 1];
       if(a === z) continue;
@@ -7605,6 +7645,14 @@ const BgArt = (function(){
         ctx.globalAlpha = a1; ctx.lineWidth = 1.2;
         continue;
       }
+      if(f.gold){                                           // อาหารทอง: เหลืองทองมีประกาย
+        const pv = 0.5 + 0.5*Math.sin(simT*6 + f.ph), a1 = ctx.globalAlpha;
+        ctx.fillStyle = '#FFC400'; ctx.beginPath(); ctx.arc(f.x, f.y, 4.8, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#FFF4B0'; ctx.beginPath(); ctx.arc(f.x - 1.3, f.y - 1.3, 1.8, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a1*(0.3 + 0.5*pv); ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(f.x, f.y, 7.5 + pv*2, 0, TAU); ctx.stroke();
+        ctx.globalAlpha = a1; ctx.lineWidth = 1.2;
+        continue;
+      }
       const pal = palOf(currentKey);                      // สีอาหารตามสีสัตว์ และกะพริบ 3 ระดับเหมือนพิกเซลริมขอบตัวสัตว์
       const v = Math.sin(simT*BG_CONFIG.twinkleSpeed*2.4 + f.ph), lv = v > 0.45 ? 2 : (v > -0.25 ? 1 : 0);
       const a0 = ctx.globalAlpha;
@@ -7635,7 +7683,9 @@ const BgArt = (function(){
     clearTimeout(clickTimer);
     clickTimer = setTimeout(()=>{                         // รอดูว่าเป็นดับเบิลคลิกหรือไม่ ถ้าไม่ใช่ค่อยโรยอาหาร
       if(foods.length >= 12) foods.shift();
-      foods.push({ x, y, age: 0, ph: Math.random()*TAU, eaten: false, poison: Math.random() < POISON_CHANCE });
+      const rr = Math.random(), isPoison = rr < POISON_CHANCE, isGold = !isPoison && rr < POISON_CHANCE + GOLD_CHANCE;
+      foods.push({ x, y, age: 0, ph: Math.random()*TAU, eaten: false, poison: isPoison, gold: isGold });
+      stats.food++; if(isGold) stats.gold++;
     }, 230);
   }
   function onDbl(e){
@@ -7678,9 +7728,10 @@ const BgArt = (function(){
       }
       if(a.poisonT >= POISON_LIFE){
         for(let k = 0; k < 8; k++) bubbles.push({ x: a.x + rand(-20, 20), y: a.y + rand(-20, 20), vy: -rand(20, 60), vx: rand(-15, 15), r: rand(2, 4), life: rand(1, 1.6), age: 0, c: '#FF3B30' });
-        sharks.splice(i, 1);
+        sharks.splice(i, 1); stats.died++;
       }
     }
+    for(const g of sharks){ if(g.golden){ g.sparkT = (g.sparkT || 0) - dt; if(g.sparkT <= 0){ goldBubbles(g, 2); g.sparkT = 0.55; } } }
     if(!sharks.length && currentKey !== 'off'){                    // ตายหมดทุกตัว → ว่ายตัวใหม่เข้ามาอีกครั้งหลังหยุดสักพัก
       if(!respawnT) respawnT = simT + 5;
       else if(simT >= respawnT){ respawnT = 0; rebuildSharks(); }
@@ -7731,10 +7782,18 @@ const BgArt = (function(){
     document.addEventListener('mouseleave', onLeave);
     window.addEventListener('click', onClick); window.addEventListener('dblclick', onDbl);
     zoneTimer = setInterval(measureZones, 1500);            // หน้าเปลี่ยน กรอบเนื้อหาเปลี่ยน → วัดพื้นที่ว่างใหม่
+    if(!statsPanel){
+      statsPanel = document.createElement('div'); statsPanel.id = 'bgStats';
+      statsPanel.addEventListener('click', ()=>{ statsOpen = !statsOpen; try{ localStorage.setItem('loi_bg_stats_open', statsOpen ? '1' : '0'); }catch(e){} renderStats(); });
+      document.body.appendChild(statsPanel);
+    }
+    renderStats(); statsTimer = setInterval(()=>{ renderStats(); saveStats(); }, 1000);
     lastT = performance.now();
     rafId = requestAnimationFrame(frame);
   }
   function stop(){
+    clearInterval(statsTimer); statsTimer = null; saveStats();
+    if(statsPanel){ statsPanel.remove(); statsPanel = null; }
     running = false;
     if(rafId) cancelAnimationFrame(rafId);
     rafId = null;
