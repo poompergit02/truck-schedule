@@ -264,9 +264,13 @@ main{max-width:1080px;margin:0 auto;padding:32px 24px 80px}
 .section-sub{color:var(--text-dim);font-size:.86rem;margin-bottom:22px}
 
 /* ══════════ TICKET STUB (leave balance) ══════════ */
-#bgStats{position:fixed;right:10px;bottom:10px;z-index:30;font-size:.72rem;line-height:1.55;background:rgba(20,12,35,.66);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:6px 10px;backdrop-filter:blur(4px);cursor:pointer;user-select:none;max-width:230px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-#bgStats .bgs-t{font-weight:700;display:flex;justify-content:space-between;gap:10px}
-#bgStats .bgs-r{display:flex;justify-content:space-between;gap:14px;opacity:.92}
+#bgStats{display:flex;justify-content:flex-end;padding:4px 14px 12px;font-size:.72rem;line-height:1.55;color:var(--text-dim,#888);user-select:none;position:relative;z-index:1}
+#bgStats .bgs-box{cursor:pointer;text-align:right}
+#bgStats .bgs-arrow{opacity:.35;font-size:.8rem;padding:2px 6px;display:inline-block}
+#bgStats .bgs-arrow:hover{opacity:.8}
+#bgStats .bgs-card{background:rgba(20,12,35,.78);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:7px 11px;min-width:210px;text-align:left;margin-bottom:2px}
+#bgStats .bgs-t{font-weight:700;margin-bottom:2px}
+#bgStats .bgs-r{display:flex;justify-content:space-between;gap:14px}
 #bgStats .bgs-r b{font-variant-numeric:tabular-nums}
 @media print{#bgStats{display:none}}
 #tkTipBox{position:fixed;z-index:9999;max-width:320px;background:#1a1226;color:#fff;border:1px solid var(--tk-line,#B08D57);border-radius:10px;padding:10px 13px;font-size:.8rem;line-height:1.55;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;display:none}
@@ -7204,19 +7208,19 @@ const BgArt = (function(){
   // ── สถิติสัตว์เลี้ยง (สะสมในเครื่องนี้) ──
   const stats = { food: 0, born: 0, special: 0, gold: 0, poisoned: 0, died: 0, maxG: 1 };
   try{ Object.assign(stats, JSON.parse(localStorage.getItem('loi_bg_stats') || '{}')); }catch(e){}
-  let statsPanel = null, statsTimer = null, statsOpen = true;
-  try{ const v = localStorage.getItem('loi_bg_stats_open'); statsOpen = v === null ? !(window.innerWidth < 700) : v === '1'; }catch(e){}
+  let statsPanel = null, statsTimer = null, statsOpen = false;
+  statsOpen = false;   // ซ่อนไว้ล่างสุดของหน้า: เลื่อนลงสุดแล้วกดลูกศรขึ้นถึงจะเห็น
   function saveStats(){ try{ localStorage.setItem('loi_bg_stats', JSON.stringify(stats)); }catch(e){} }
   function renderStats(){
     if(!statsPanel) return;
-    statsPanel.style.display = currentKey === 'off' ? 'none' : 'block';
+    statsPanel.style.display = currentKey === 'off' ? 'none' : 'flex';
     const goldNow = sharks.filter(x=>x.golden).length;
     const row = (k, v) => `<div class="bgs-r"><span>${escHtml(t(k))}</span><b>${v}</b></div>`;
     stats.maxG = Math.max(stats.maxG, ...sharks.map(x=>x.gc || 1));
-    statsPanel.innerHTML = `<div class="bgs-t"><span>${escHtml(t('bgs_title'))}</span><span>${statsOpen ? '▾' : '▸'}</span></div>` + (statsOpen ?
+    statsPanel.innerHTML = `<div class="bgs-box">` + (statsOpen ? `<div class="bgs-card"><div class="bgs-t">${escHtml(t('bgs_title'))}</div>` +
       row('bgs_food', stats.food) + row('bgs_alive', sharks.length) + row('bgs_born', stats.born) + row('bgs_special', stats.special) +
       row('bgs_gold', stats.gold + (goldNow ? ' <span style="opacity:.75;font-weight:400">' + escHtml(t('bgs_gold_now').replace('{n}', goldNow)) + '</span>' : '')) +
-      row('bgs_poison', stats.poisoned + ' / ' + stats.died) + row('bgs_big', '×' + stats.maxG.toFixed(2)) : '');
+      row('bgs_poison', stats.poisoned + ' / ' + stats.died) + row('bgs_big', '×' + stats.maxG.toFixed(2)) + '</div>' : '') + `<span class="bgs-arrow">${statsOpen ? '▾' : '▴'}</span></div>`;
   }
   function hueShiftColors(cols, deg){
     const toHsl = h => { const r = parseInt(h.substr(1,2),16)/255, g = parseInt(h.substr(3,2),16)/255, b = parseInt(h.substr(5,2),16)/255, mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2; let hh = 0, ss = 0; if(mx !== mn){ const d = mx - mn; ss = l > 0.5 ? d/(2-mx-mn) : d/(mx+mn); hh = mx === r ? (g-b)/d + (g < b ? 6 : 0) : mx === g ? (b-r)/d + 2 : (r-g)/d + 4; hh *= 60; } return [hh, ss, l]; };
@@ -7784,7 +7788,7 @@ const BgArt = (function(){
     zoneTimer = setInterval(measureZones, 1500);            // หน้าเปลี่ยน กรอบเนื้อหาเปลี่ยน → วัดพื้นที่ว่างใหม่
     if(!statsPanel){
       statsPanel = document.createElement('div'); statsPanel.id = 'bgStats';
-      statsPanel.addEventListener('click', ()=>{ statsOpen = !statsOpen; try{ localStorage.setItem('loi_bg_stats_open', statsOpen ? '1' : '0'); }catch(e){} renderStats(); });
+      statsPanel.addEventListener('click', ()=>{ statsOpen = !statsOpen; renderStats(); });
       document.body.appendChild(statsPanel);
     }
     renderStats(); statsTimer = setInterval(()=>{ renderStats(); saveStats(); }, 1000);
