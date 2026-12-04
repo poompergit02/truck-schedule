@@ -394,6 +394,23 @@ tr:hover td{background:var(--cream)}
   white-space:pre-line;z-index:20;box-shadow:0 6px 16px rgba(0,0,0,.25);min-width:140px;
 }
 
+/* ปฏิทินลาพิเศษ: กล่องข้อความแบบลอย (เลือกรูปแบบได้ 10 แบบ) จัดตำแหน่งให้อยู่ในจอเสมอ */
+.cal-cell[data-day]{cursor:pointer}
+.cal-cell.sc-sel{outline:2px solid var(--plum-600,#7c3aed);outline-offset:-2px}
+.sc-tip{position:fixed;z-index:60;display:none;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;font-size:.76rem;line-height:1.5;box-shadow:0 8px 22px rgba(0,0,0,.32);max-width:min(92vw,440px);max-height:72vh;overflow:hidden;pointer-events:none}
+.sc-tip.wide{max-width:min(94vw,780px)}
+.sc-tip .tp-h{font-weight:700;color:#E7D9BE;margin-bottom:3px}
+.sc-tip .tp-row{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-tip .tp-full{white-space:normal}
+.sc-tip .tp-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border-radius:999px;padding:1px 9px;margin:2px 3px 2px 0;white-space:nowrap}
+.sc-tip .tp-more{opacity:.75;margin-top:3px}
+.sc-tip .cal-dot{width:9px;height:9px;flex:none;display:inline-block;vertical-align:middle;margin:0 2px 0 0}
+#scDayPanel{margin-top:14px;border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;background:var(--cream);font-size:.84rem}
+#scDayPanel .tp-h{font-weight:700;color:var(--plum-700);margin-bottom:6px}
+#scDayPanel table{width:100%;border-collapse:collapse;font-size:.8rem}
+#scDayPanel th,#scDayPanel td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line-soft)}
+#scDayPanel .cal-dot{width:10px;height:10px;display:inline-block;vertical-align:middle;margin-right:5px}
+
 /* ══════════ TOGGLE SWITCH (Settings) ══════════ */
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line-soft)}
 .setting-row:last-child{border-bottom:none}
@@ -733,6 +750,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
           <div class="mono" id="calendarMonthLabel" style="font-weight:600;min-width:140px;text-align:center"></div>
           <button class="btn btn-sm btn-outline" onclick="shiftCalendarMonth(1)" data-i18n="btn_next">Next →</button>
         </div>
+        <div class="ls-switch-row" style="margin:0 0 12px"><button type="button" class="ls-switch" id="calShowPending" role="switch" aria-checked="true" onclick="toggleCalPending()"><span class="ls-knob"></span></button><span data-i18n="cal_show_pending">Show pending leave (hollow dots)</span></div>
         <div id="calendarGrid" class="cal-grid"></div>
         <div id="calendarLegend" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:.78rem;color:var(--text-dim)"></div>
       </div>
@@ -782,9 +800,9 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
       <div class="card">
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <input type="text" id="empSearch" oninput="renderEmployeesTable()" data-i18n-ph="ph_emp_search" placeholder="Search code, name or email" style="flex:1;min-width:180px;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:.88rem"/>
-          <select id="empFDept" class="exp-select" onchange="renderEmployeesTable()"></select>
-          <select id="empFPosition" class="exp-select" onchange="renderEmployeesTable()"></select>
-          <select id="empFRole" class="exp-select" onchange="renderEmployeesTable()"></select>
+          <select id="empFDept" class="exp-select" onchange="onEmpFilterChange()"></select>
+          <select id="empFPosition" class="exp-select" onchange="onEmpFilterChange()"></select>
+          <select id="empFRole" class="exp-select" onchange="onEmpFilterChange()"></select>
           <button class="btn btn-sm btn-outline" onclick="resetEmployeeFilters()" data-i18n="btn_emp_reset">Clear filters</button>
           <span class="hint" id="empCount" style="margin:0"></span>
         </div>
@@ -1141,13 +1159,16 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
           </select>
           <button class="btn btn-sm btn-outline" onclick="exportSpecialCalExcel()" data-i18n="btn_export_special">📥 Export Excel</button>
         </div>
-        <div class="ls-switch-row" style="margin:12px 0 0"><button type="button" class="ls-switch" id="scShowPending" role="switch" aria-checked="false" onclick="toggleSpecialPending()"><span class="ls-knob"></span></button><span data-i18n="sc_show_pending">Show pending requests (hollow dots)</span></div>
+        <div class="ls-switch-row" style="margin:12px 0 0"><button type="button" class="ls-switch" id="scShowPending" role="switch" aria-checked="false" onclick="toggleSpecialPending()"><span class="ls-knob"></span></button><span data-i18n="sc_show_pending">Show pending requests (hollow dots)</span>
+          <span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:600"><span data-i18n="sc_tip_label">Text style</span><select id="scTipStyle" class="exp-select" onchange="setScTipStyle(this.value)" style="max-width:300px"></select></span></div>
       </div>
 
       <!-- SECTION: calendar -->
       <div class="card">
         <h3 data-i18n="sc_cal_title">🗓 Calendar</h3>
         <div id="specialCalGrid" class="cal-grid"></div>
+        <div id="scDayPanel" style="display:none"></div>
+        <div id="scTip" class="sc-tip"></div>
         <div id="specialCalLegend" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:.78rem;color:var(--text-dim)"></div>
       </div>
 
@@ -1991,7 +2012,7 @@ function doLogout(){
   myLeaveRequestsCache = [];
   specialCalYear = new Date().getFullYear();
   specialCalMonth = new Date().getMonth()+1;
-  specialCalDeptPopulated = false; specialPosPopulated = false; specialLoadKey = '';
+  specialCalDeptPopulated = false; specialPosPopulated = false; specialLoadKey = ''; specialOrg = [];
 }
 
 async function submitChangePassword(){
@@ -2869,7 +2890,7 @@ const I18N = {
     exp_scope_all:'All requests', exp_scope_month:'By month', exp_scope_year:'By year',
     emp_all_depts:'All departments', emp_all_positions:'All branches', emp_all_roles:'All roles', btn_emp_reset:'Clear filters', ph_emp_search:'Search code, name or email', th_position:'Branch', emp_count:'Showing {n} of {m}', tk_none2:'No employees match the filters',
     exp_entitle:'Entitlement: ', exp_sfx_used:' — used', exp_sfx_remaining:' — remaining',
-    exp_tot_annual:'Entitlement: Annual leave this year', exp_tot_prev:'Annual leave carried over from last year', exp_pick_move:'Reorder with ▲▼', tab_events:'🎉 Company Events', pg_events_title:'🎉 Company Events', pg_events_sub:'Announce an event on everyone\'s calendar — it is NOT a holiday, people can still take leave. Choose which branch sees it.', h3_add_event:'➕ Add an Event', btn_add_event:'Add Event', th_scope:'Visible to', scope_all:'All', ph_event_label:'e.g. New Year party / Company trip', ev_none:'No events yet', ev_fill:'Please fill in the date and label', ev_added:'✅ Event added', ev_deleted:'✅ Event deleted', ev_del_confirm:'Delete event "{x}"?', ev_upcoming:'📣 Upcoming company events', ev_note:'Announcements only — you can still request leave on these days.', bridge_title:'⚠️ Please avoid taking leave right before/after the company holiday', bridge_body:'Your leave is adjacent to a long company holiday ({h} holiday days: {from} – {to}). We kindly ask you not to take leave at the start or end of the holiday, as it affects our work.', bridge_confirm:'Confirm leave', bridge_cancel:'Understood — I will not take leave', set_tab_events:'🎉 Event บริษัท', pg_events_title:'🎉 Event บริษัท', pg_events_sub:'ประกาศกิจกรรมบนปฏิทินของทุกคน ไม่ใช่วันหยุด ยังลาได้ตามปกติ เลือกได้ว่าสาขาไหนเห็น', h3_add_event:'➕ เพิ่ม Event', btn_add_event:'เพิ่ม Event', th_scope:'ใครเห็น', scope_all:'ทั้งหมด', ph_event_label:'เช่น งานเลี้ยงปีใหม่ / เที่ยวบริษัท', ev_none:'ยังไม่มี Event', ev_fill:'กรุณากรอกวันที่และชื่อ Event', ev_added:'✅ เพิ่ม Event แล้ว', ev_deleted:'✅ ลบ Event แล้ว', ev_del_confirm:'ลบ Event "{x}" ?', ev_upcoming:'📣 Event บริษัทที่กำลังจะมาถึง', ev_note:'เป็นการแจ้งให้ทราบเท่านั้น วันเหล่านี้ยังขอลาได้ตามปกติ', bridge_title:'Warn when leave is adjacent to a long company holiday', set_bridge_desc:'When ON, a confirmation window appears if the leave date is right before/after 3+ consecutive company holiday days (weekends in between count as part of the break). If the employee confirms, admins are also emailed.', appr_title:'Your approvers', appr_none:'No approver assigned — requests go to the administrator', appr_admin_note:'Annual leave over 2 days is finally approved by the administrator', appr_change_photo:'📷 Change photo', btn_multi_pick:'📅 Pick non-consecutive dates (calendar)', rp_hint_multi:'Click each leave date (turns red). Click again to remove it.', rp_title_multi:'Select specific dates', exp_scope_range:'Date range', btn_range_export:'📅 Select date range', btn_range_pick:'📅 Pick date range (2 months)', rp_title:'Select leave period', rp_hint:'Click the start date, then the end date', rp_apply:'Apply', rp_cancel:'Cancel', rp_days:'{n} day(s) selected', btn_ny_import_plan:'⬆ Import prepared quotas (Excel)', msg_ny_import_done:'Imported {n} employees into the table — review, then press Save quotas', msg_ny_import_bad:'File format not recognised — use the file from "Export prepared quotas"', msg_ny_import_skip:' ({n} skipped: unknown code or negative value)', exp_pick_pat01:'Annual leave 01 (preset: 5 columns)',
+    exp_tot_annual:'Entitlement: Annual leave this year', exp_tot_prev:'Annual leave carried over from last year', exp_pick_move:'Reorder with ▲▼', tab_events:'🎉 Company Events', pg_events_title:'🎉 Company Events', pg_events_sub:'Announce an event on everyone\'s calendar — it is NOT a holiday, people can still take leave. Choose which branch sees it.', h3_add_event:'➕ Add an Event', btn_add_event:'Add Event', th_scope:'Visible to', scope_all:'All', ph_event_label:'e.g. New Year party / Company trip', ev_none:'No events yet', ev_fill:'Please fill in the date and label', ev_added:'✅ Event added', ev_deleted:'✅ Event deleted', ev_del_confirm:'Delete event "{x}"?', ev_upcoming:'📣 Upcoming company events', ev_note:'Announcements only — you can still request leave on these days.', bridge_title:'⚠️ Please avoid taking leave right before/after the company holiday', bridge_body:'Your leave is adjacent to a long company holiday ({h} holiday days: {from} – {to}). We kindly ask you not to take leave at the start or end of the holiday, as it affects our work.', bridge_confirm:'Confirm leave', bridge_cancel:'Understood — I will not take leave', set_tab_events:'🎉 Event บริษัท', pg_events_title:'🎉 Event บริษัท', pg_events_sub:'ประกาศกิจกรรมบนปฏิทินของทุกคน ไม่ใช่วันหยุด ยังลาได้ตามปกติ เลือกได้ว่าสาขาไหนเห็น', h3_add_event:'➕ เพิ่ม Event', btn_add_event:'เพิ่ม Event', th_scope:'ใครเห็น', scope_all:'ทั้งหมด', ph_event_label:'เช่น งานเลี้ยงปีใหม่ / เที่ยวบริษัท', ev_none:'ยังไม่มี Event', ev_fill:'กรุณากรอกวันที่และชื่อ Event', ev_added:'✅ เพิ่ม Event แล้ว', ev_deleted:'✅ ลบ Event แล้ว', ev_del_confirm:'ลบ Event "{x}" ?', ev_upcoming:'📣 Event บริษัทที่กำลังจะมาถึง', ev_note:'เป็นการแจ้งให้ทราบเท่านั้น วันเหล่านี้ยังขอลาได้ตามปกติ', bridge_title:'Warn when leave is adjacent to a long company holiday', set_bridge_desc:'When ON, a confirmation window appears if the leave date is right before/after 3+ consecutive company holiday days (weekends in between count as part of the break). If the employee confirms, admins are also emailed.', appr_title:'Your approvers', appr_none:'No approver assigned — requests go to the administrator', appr_admin_note:'Annual leave over {n} days is finally approved by the administrator', appr_change_photo:'📷 Change photo', btn_multi_pick:'📅 Pick non-consecutive dates (calendar)', rp_hint_multi:'Click each leave date (turns red). Click again to remove it.', rp_title_multi:'Select specific dates', exp_scope_range:'Date range', btn_range_export:'📅 Select date range', btn_range_pick:'📅 Pick date range (2 months)', rp_title:'Select leave period', rp_hint:'Click the start date, then the end date', rp_apply:'Apply', rp_cancel:'Cancel', rp_days:'{n} day(s) selected', btn_ny_import_plan:'⬆ Import prepared quotas (Excel)', msg_ny_import_done:'Imported {n} employees into the table — review, then press Save quotas', msg_ny_import_bad:'File format not recognised — use the file from "Export prepared quotas"', msg_ny_import_skip:' ({n} skipped: unknown code or negative value)', exp_pick_pat01:'Annual leave 01 (preset: 5 columns)',
     exp_pick_all:'All leave types', exp_pick_n:'{n} selected', exp_pick_others:'Other types', exp_pick_none:'Select at least one leave type',
     ls_show_pending:'Show pending leave', ls_yesterday:'Yesterday', ls_today:'Today', ls_tomorrow:'Tomorrow', ls_people:'on leave', ls_pending:'pending', ls_none:'No one',
     exr_code:'Code', exr_name:'Name', exr_dept:'Department', exr_type:'Leave type', exr_unit:'Unit', exr_start:'Start date', exr_end:'End date', exr_stime:'Start time', exr_etime:'End time', exr_days:'Days', exr_hours:'Hours', exr_status:'Status', exr_reason:'Reason', exr_sub:'Submitted at', exr_unit_day:'Day', exr_unit_hour:'Hour',
@@ -2994,8 +3015,8 @@ const I18N = {
     pg_teamresults_sub:'See who submitted their leave request first — sorted by the date and time of submission',
     lbl_sort:'Sort', opt_sort_first:'Earliest submitted first', opt_sort_last:'Latest submitted first',
     th_submitted_at:'Submitted at', th_quota:'Leave balance', quota_left:'Left', quota_of:'of', quota_after:'After this:', lbl_show_pending:'Show pending requests', btn_export_special:'📥 Export Excel', tr_none:'No resolved requests for this year', unit_hr_short:'hr', unit_day_short:'days',
-    set_annualadmin_title:'Annual leave over 3 days needs Admin approval',
-    set_annualadmin_desc:'When ON, an annual (vacation) leave request longer than 3 days — counting other approved/pending annual leave close to the same dates, so it cannot be split to avoid the rule — needs Admin as one extra final approver after the managers.',
+    set_annualadmin_title:'Annual leave over {n} days needs Admin approval',
+    set_annualadmin_desc:'When ON, an annual (vacation) leave request longer than {n} days — counting other approved/pending annual leave close to the same dates, so it cannot be split to avoid the rule — needs Admin as one extra final approver after the managers.',
     leave_personal_unpaid:'💸 Unpaid Leave', leave_wfh:'💻 Work From Home', leave_annual_prev:'📆 Annual leave from last year', leave_annual_urgent:'🚨 Emergency Annual Leave',
     set_prevfirst_title:'Use carried-over annual leave first', set_prevfirst_desc:'When ON, an employee who still has annual leave from last year left (not counting requests awaiting approval) cannot request normal annual leave until it is used up. Applies only to dates up to 31 March; Emergency accounts are exempt. Requires the carry-over setting above to be ON.',
     set_prevannual_title:'Annual leave carried over from last year', set_prevannual_desc:'When ON, employees can use the carried-over annual leave (up to 3 days, set in Next Year Planning or Edit Balances). It can be used only until the day before the closing date set below (default: 31 March), then it disappears.',
@@ -3022,7 +3043,7 @@ const I18N = {
     bg_off:'Off (no background)', bg_saved:'✅ Background saved',
     set_curyear_title:'Leave only within the current year', set_curyear_desc:'When ON, both the start and end date must fall in the current calendar year. Use this until next year\'s quotas are in place.',
     dot_pending:'{n} request(s) waiting for your approval',
-    msg_pick_one_date:'⚠️ Please pick at least one date', grp_all_apply:'one decision applies to all dates', msg_multi_ok:'✅ Submitted {ok} of {total} date(s)', msg_multi_fail:'⚠️ {n} failed: {err}',
+    msg_pick_one_date:'⚠️ Please pick at least one date', grp_all_apply:'one decision applies to all dates', set_annualthr_title:'Threshold (days)', set_annualthr_desc:'Admin is required when the total annual leave is over this many days', set_annualthr_opt:'Over {n} days ({m}+ days)', cal_show_pending:'Show pending leave (hollow dots)', sc_tip_label:'Text style', sc_tip_full:'📋 Full (name · code · type · reason)', sc_tip_name:'👤 Names only', sc_tip_code:'🔢 Employee codes only', sc_tip_chips:'🏷️ Colour chips by leave type', sc_tip_grouped:'🗂️ Grouped by leave type', sc_tip_count:'📊 Count per leave type', sc_tip_col2:'▥ 2 columns (names)', sc_tip_col3:'▦ 3 columns (small names)', sc_tip_top5:'🔝 First 5 + “and N more”', sc_tip_panel:'🖱️ Click a day → details below the calendar', sc_tip_more:'and {n} more', sc_tip_hint:'Click a day to see who is on leave', sc_tip_total:'on leave', msg_multi_ok:'✅ Submitted {ok} of {total} date(s)', msg_multi_fail:'⚠️ {n} failed: {err}',
     msg_fill_hour:'⚠️ Please fill in date, start time, and end time', msg_end_after_start_time:'⚠️ End time must be after start time',
     msg_pick_date:'⚠️ Please select a date', msg_pick_dates:'⚠️ Please select start and end dates', msg_end_after_start_date:'⚠️ End date must be after start date',
     msg_attach_medcert:'⚠️ Please attach a photo of your medical certificate', msg_attach_wfh:'⚠️ Please attach a photo for Work From Home',
@@ -3067,7 +3088,7 @@ const I18N = {
     exp_scope_all:'ทุกคำขอ', exp_scope_month:'รายเดือน', exp_scope_year:'รายปี',
     emp_all_depts:'ทุกแผนก', emp_all_positions:'ทุกสาขา', emp_all_roles:'ทุกบทบาท', btn_emp_reset:'ล้างตัวกรอง', ph_emp_search:'ค้นหารหัส ชื่อ หรืออีเมล', th_position:'สาขา', emp_count:'แสดง {n} จาก {m} คน', tk_none2:'ไม่พบพนักงานตามตัวกรอง',
     exp_entitle:'สิทธิ์', exp_sfx_used:'ใช้ไป', exp_sfx_remaining:'คงเหลือ',
-    exp_tot_annual:'สิทธิ์วันลาพักร้อนปีนี้', exp_tot_prev:'วันลาพักร้อนสะสมจากปีที่แล้ว', exp_pick_move:'ใช้ ▲▼ เพื่อสลับลำดับ', bridge_title:'⚠️ ขอความร่วมือไม่ลาหัวท้ายวันหยุดบริษัท', bridge_body:'วันที่คุณลาอยู่ติดกับช่วงวันหยุดบริษัทที่ต่อเนื่อง ({h} วันหยุด: {from} – {to}) ขอความร่วมือไม่ลาหัวท้ายวันหยุด เนื่องจากมีผลกระทบต่องาน', bridge_confirm:'ยืนยันลา', bridge_cancel:'รับทราบ ไม่ลาแล้ว', set_bridge_title:'เตือนเมื่อลาติดหัวท้ายวันหยุดบริษัทที่ยาว', set_bridge_desc:'เมื่อเปิด จะขึ้นหน้าต่างให้ยืนยันเมื่อวันลาอยู่ติดก่อน/หลังวันหยุดบริษัทต่อเนื่อง 3 วันขึ้นไป (นับเสาร์-อาทิตย์ที่คั่นเป็นส่วนของช่วงหยุด) ถ้าพนักงานกดยืนยัน ระบบจะส่งอีเมลแจ้ง admin เพิ่มด้วย', appr_title:'ผู้อนุมัติของคุณ', appr_none:'ยังไม่ได้กำหนดผู้อนุมัติ — คำขอจะส่งถึงผู้ดูแลระบบ', appr_admin_note:'ลาพักร้อนเกิน 2 วัน ผู้ดูแลระบบอนุมัติขั้นสุดท้าย', appr_change_photo:'📷 เปลี่ยนรูป', btn_multi_pick:'📅 เลือกหลายวันไม่ติดกัน (ปฏิทิน)', rp_hint_multi:'คลิกวันที่ลา (จะเป็นปุ่มสีแดง) คลิกซ้ำเพื่อเอาออก', rp_title_multi:'เลือกวันลาแบบไม่ติดกัน', exp_scope_range:'เลือกช่วงวัน', btn_range_export:'📅 เลือกช่วงวันที่', btn_range_pick:'📅 เลือกช่วงวัน (ดู 2 เดือน)', rp_title:'เลือกช่วงวันลา', rp_hint:'คลิกวันเริ่มต้น แล้วคลิกวันสิ้นสุด', rp_apply:'ตกลง', rp_cancel:'ยกเลิก', rp_days:'เลือก {n} วัน', btn_ny_import_plan:'⬆ Import โควตาที่เตรียมไว้ (Excel)', msg_ny_import_done:'นำเข้า {n} คนลงตารางแล้ว — ตรวจสอบ แล้วกด "บันทึกโควตา"', msg_ny_import_bad:'รูปแบบไฟล์ไม่ถูกต้อง — ใช้ไฟล์จากปุ่ม Export โควตาที่เตรียมไว้', msg_ny_import_skip:' (ข้าม {n} รายการ: ไม่พบรหัส หรือค่าติดลบ)', exp_pick_pat01:'ลาพักร้อน01 (ชุดสำเร็จรูป 5 คอลัมน์)',
+    exp_tot_annual:'สิทธิ์วันลาพักร้อนปีนี้', exp_tot_prev:'วันลาพักร้อนสะสมจากปีที่แล้ว', exp_pick_move:'ใช้ ▲▼ เพื่อสลับลำดับ', bridge_title:'⚠️ ขอความร่วมือไม่ลาหัวท้ายวันหยุดบริษัท', bridge_body:'วันที่คุณลาอยู่ติดกับช่วงวันหยุดบริษัทที่ต่อเนื่อง ({h} วันหยุด: {from} – {to}) ขอความร่วมือไม่ลาหัวท้ายวันหยุด เนื่องจากมีผลกระทบต่องาน', bridge_confirm:'ยืนยันลา', bridge_cancel:'รับทราบ ไม่ลาแล้ว', set_bridge_title:'เตือนเมื่อลาติดหัวท้ายวันหยุดบริษัทที่ยาว', set_bridge_desc:'เมื่อเปิด จะขึ้นหน้าต่างให้ยืนยันเมื่อวันลาอยู่ติดก่อน/หลังวันหยุดบริษัทต่อเนื่อง 3 วันขึ้นไป (นับเสาร์-อาทิตย์ที่คั่นเป็นส่วนของช่วงหยุด) ถ้าพนักงานกดยืนยัน ระบบจะส่งอีเมลแจ้ง admin เพิ่มด้วย', appr_title:'ผู้อนุมัติของคุณ', appr_none:'ยังไม่ได้กำหนดผู้อนุมัติ — คำขอจะส่งถึงผู้ดูแลระบบ', appr_admin_note:'ลาพักร้อนเกิน {n} วัน ผู้ดูแลระบบอนุมัติขั้นสุดท้าย', appr_change_photo:'📷 เปลี่ยนรูป', btn_multi_pick:'📅 เลือกหลายวันไม่ติดกัน (ปฏิทิน)', rp_hint_multi:'คลิกวันที่ลา (จะเป็นปุ่มสีแดง) คลิกซ้ำเพื่อเอาออก', rp_title_multi:'เลือกวันลาแบบไม่ติดกัน', exp_scope_range:'เลือกช่วงวัน', btn_range_export:'📅 เลือกช่วงวันที่', btn_range_pick:'📅 เลือกช่วงวัน (ดู 2 เดือน)', rp_title:'เลือกช่วงวันลา', rp_hint:'คลิกวันเริ่มต้น แล้วคลิกวันสิ้นสุด', rp_apply:'ตกลง', rp_cancel:'ยกเลิก', rp_days:'เลือก {n} วัน', btn_ny_import_plan:'⬆ Import โควตาที่เตรียมไว้ (Excel)', msg_ny_import_done:'นำเข้า {n} คนลงตารางแล้ว — ตรวจสอบ แล้วกด "บันทึกโควตา"', msg_ny_import_bad:'รูปแบบไฟล์ไม่ถูกต้อง — ใช้ไฟล์จากปุ่ม Export โควตาที่เตรียมไว้', msg_ny_import_skip:' (ข้าม {n} รายการ: ไม่พบรหัส หรือค่าติดลบ)', exp_pick_pat01:'ลาพักร้อน01 (ชุดสำเร็จรูป 5 คอลัมน์)',
     exp_pick_all:'ทุกประเภทการลา', exp_pick_n:'เลือก {n} รายการ', exp_pick_others:'ประเภทอื่นๆ', exp_pick_none:'กรุณาเลือกประเภทการลาอย่างน้อย 1 รายการ',
     ls_show_pending:'แสดงวันลาที่ยังไม่อนุมัติ', ls_yesterday:'เมื่อวาน', ls_today:'วันนี้', ls_tomorrow:'พรุ่งนี้', ls_people:'คนลา', ls_pending:'รออนุมัติ', ls_none:'ไม่มีผู้ลา',
     exr_code:'รหัสพนักงาน', exr_name:'ชื่อ', exr_dept:'แผนก', exr_type:'ประเภทการลา', exr_unit:'หน่วย', exr_start:'วันที่เริ่มลา', exr_end:'วันที่สิ้นสุด', exr_stime:'เวลาเริ่ม', exr_etime:'เวลาสิ้นสุด', exr_days:'จำนวนวัน', exr_hours:'จำนวนชั่วโมง', exr_status:'สถานะ', exr_reason:'เหตุผล', exr_sub:'วันเวลาที่ยื่น', exr_unit_day:'วัน', exr_unit_hour:'ชั่วโมง',
@@ -3192,8 +3213,8 @@ const I18N = {
     pg_teamresults_sub:'ดูว่าใครยื่นคำขอลาก่อน-หลัง เรียงตามวันที่และเวลาที่ยื่น',
     lbl_sort:'เรียง', opt_sort_first:'ยื่นก่อนอยู่บน', opt_sort_last:'ยื่นล่าสุดอยู่บน',
     th_submitted_at:'ยื่นเมื่อ', th_quota:'โควตาวันลา', quota_left:'เหลือ', quota_of:'จากทั้งหมด', quota_after:'หลังอนุมัติเหลือ', lbl_show_pending:'แสดงรายการที่รออนุมัติ', btn_export_special:'📥 Export Excel', tr_none:'ไม่มีผลการลาของปีนี้', unit_hr_short:'ชม.', unit_day_short:'วัน',
-    set_annualadmin_title:'ลาพักร้อนเกิน 3 วัน ต้องให้ Admin อนุมัติเป็นคนสุดท้าย',
-    set_annualadmin_desc:'เมื่อเปิด คำขอลาพักร้อนที่เกิน 3 วัน (นับรวมกับพักร้อนที่อนุมัติแล้วหรือรออนุมัติที่อยู่ใกล้ช่วงเวลาเดียวกันด้วย กันการแบ่งยื่นเพื่อเลี่ยงเงื่อนไข) ต้องผ่าน Admin อนุมัติเพิ่มอีกขั้นหลังหัวหน้าทุกคนอนุมัติแล้ว',
+    set_annualadmin_title:'ลาพักร้อนเกิน {n} วัน ต้องให้ Admin อนุมัติเป็นคนสุดท้าย',
+    set_annualadmin_desc:'เมื่อเปิด คำขอลาพักร้อนที่เกิน {n} วัน (นับรวมกับพักร้อนที่อนุมัติแล้วหรือรออนุมัติที่อยู่ใกล้ช่วงเวลาเดียวกันด้วย กันการแบ่งยื่นเพื่อเลี่ยงเงื่อนไข) ต้องผ่าน Admin อนุมัติเพิ่มอีกขั้นหลังหัวหน้าทุกคนอนุมัติแล้ว',
     leave_personal_unpaid:'💸 ลาโดยไม่รับค่าจ้าง', leave_wfh:'💻 ทำงานที่บ้าน (Work From Home)', leave_annual_prev:'📆 ลาพักร้อนจากปีที่แล้ว', leave_annual_urgent:'🚨 ลาพักร้อนฉุกเฉิน',
     set_prevfirst_title:'ต้องใช้ลาพักร้อนยกยอดให้หมดก่อน', set_prevfirst_desc:'เมื่อเปิด พนักงานที่ยังมีลาพักร้อนจากปีที่แล้วเหลือ (ไม่นับคำขอที่รออนุมัติ) จะลาพักร้อนปกติไม่ได้จนกว่าจะใช้ยกยอดหมด ใช้กับวันลาที่ไม่เกิน 31 มีนาคมเท่านั้น บัญชี Emergency ได้รับยกเว้น และต้องเปิดสวิตช์ลาพักร้อนยกยอดด้านบนด้วย',
     set_prevannual_title:'ลาพักร้อนจากปีที่แล้ว (ยกยอด)', set_prevannual_desc:'เมื่อเปิด พนักงานจะใช้วันลาพักร้อนที่ยกมาจากปีที่แล้วได้ (สูงสุด 3 วัน ตั้งที่หน้าเตรียมข้อมูลปีหน้า หรือแก้ไขโควตา) ใช้ได้ถึงก่อน “วันปิดใช้” ที่ตั้งด้านล่าง 1 วัน (ค่าเริ่มต้น 31 มีนาคม) จากนั้นจะหายไป',
@@ -3220,7 +3241,7 @@ const I18N = {
     bg_off:'ปิด (ไม่มีพื้นหลัง)', bg_saved:'✅ บันทึกภาพพื้นหลังแล้ว',
     set_curyear_title:'ลาได้เฉพาะภายในปีปัจจุบัน', set_curyear_desc:'เมื่อเปิด วันเริ่มและวันสิ้นสุดการลาต้องอยู่ในปีปัจจุบันเท่านั้น (ใช้ระหว่างที่ยังไม่ได้ย้ายโควตาปีหน้า)',
     dot_pending:'มี {n} คำขอรอการอนุมัติจากคุณ',
-    msg_pick_one_date:'⚠️ กรุณาเลือกอย่างน้อย 1 วัน', grp_all_apply:'กดครั้งเดียวมีผลทุกวัน', msg_multi_ok:'✅ ยื่นสำเร็จ {ok} จาก {total} วัน', msg_multi_fail:'⚠️ ล้มเหลว {n} รายการ: {err}',
+    msg_pick_one_date:'⚠️ กรุณาเลือกอย่างน้อย 1 วัน', grp_all_apply:'กดครั้งเดียวมีผลทุกวัน', set_annualthr_title:'เกณฑ์จำนวนวัน', set_annualthr_desc:'ต้องให้ Admin อนุมัติเมื่อลาพักร้อนรวมเกินจำนวนวันที่เลือก', set_annualthr_opt:'เกิน {n} วัน (ตั้งแต่ {m} วันขึ้นไป)', cal_show_pending:'แสดงวันลาที่รออนุมัติ (จุดวงกลมกลวง)', sc_tip_label:'รูปแบบข้อความ', sc_tip_full:'📋 เต็ม (ชื่อ · รหัส · ประเภท · เหตุผล)', sc_tip_name:'👤 เฉพาะชื่อ', sc_tip_code:'🔢 เฉพาะรหัสพนักงาน', sc_tip_chips:'🏷️ ชิปสีตามประเภทลา', sc_tip_grouped:'🗂️ จัดกลุ่มตามประเภทลา', sc_tip_count:'📊 สรุปจำนวนต่อประเภทลา', sc_tip_col2:'▥ 2 คอลัมน์ (ชื่อ)', sc_tip_col3:'▦ 3 คอลัมน์ (ชื่อตัวเล็ก)', sc_tip_top5:'🔝 5 คนแรก + “อีก N คน”', sc_tip_panel:'🖱️ กดที่วัน → ดูรายละเอียดใต้ปฏิทิน', sc_tip_more:'และอีก {n} คน', sc_tip_hint:'กดที่วันเพื่อดูว่าใครลา', sc_tip_total:'คนลา', msg_multi_ok:'✅ ยื่นสำเร็จ {ok} จาก {total} วัน', msg_multi_fail:'⚠️ ล้มเหลว {n} รายการ: {err}',
     msg_fill_hour:'⚠️ กรุณากรอกวันที่ เวลาเริ่ม และเวลาสิ้นสุดให้ครบ', msg_end_after_start_time:'⚠️ เวลาสิ้นสุดต้องหลังเวลาเริ่ม',
     msg_pick_date:'⚠️ กรุณาเลือกวันที่', msg_pick_dates:'⚠️ กรุณาเลือกวันเริ่มและวันสิ้นสุด', msg_end_after_start_date:'⚠️ วันสิ้นสุดต้องไม่ก่อนวันเริ่ม',
     msg_attach_medcert:'⚠️ กรุณาแนบรูปใบรับรองแพทย์', msg_attach_wfh:'⚠️ กรุณาแนบรูปภาพสำหรับ Work From Home',
@@ -4658,7 +4679,7 @@ function approverPopHtml(){
   const rows = list.length
     ? list.map((a,i)=>`<div class="ap-row"><b>${i+1}.</b> ${avatarHtml(a,26)} <span>${escHtml(a.name)}</span></div>`).join('')
     : `<div class="ap-row ap-none">${escHtml(t('appr_none'))}</div>`;
-  const note = appSettingsCache['annual_over_3_days_needs_admin']==='true' ? `<div class="ap-note">${escHtml(t('appr_admin_note'))}</div>` : '';
+  const note = appSettingsCache['annual_over_3_days_needs_admin']==='true' ? `<div class="ap-note">${escHtml(t('appr_admin_note').replace('{n}', annualThrOf(appSettingsCache)))}</div>` : '';
   const team = (myApprovees||[]).length ? `<div class="ap-title" style="margin-top:10px">${escHtml(t('appr_team_title'))} <small style="font-weight:400">(${myApprovees.length})</small></div><div class="ap-scroll">${myApprovees.map(a=>`<div class="ap-row">${avatarHtml(a,26)} <span>${escHtml(a.name)}${a.step?` <small>${escHtml(t('appr_step').replace('{n}', a.step))}</small>`:''}</span></div>`).join('')}</div>` : '';
   return `<div class="ap-title">${escHtml(t('appr_title'))}</div>${rows}${note}${team}<button type="button" class="ap-photo" onclick="hideApproverPop();openPhotoModal(null)">${escHtml(t('appr_change_photo'))}</button>`;
 }
@@ -4850,9 +4871,28 @@ let specialPosPopulated = false;
 const specialPosKey = v => String(v||'').trim().toLowerCase();
 function specialPosVal(){ return document.getElementById('specialCalPos')?.value || 'all'; }
 function specialPosFilter(list){ const v = specialPosVal(); return v==='all' ? list : list.filter(r=>specialPosKey(r.employee?.position)===specialPosKey(v)); }
+// dropdown ต่อกัน (สาขา ↔ แผนก ↔ คน): เลือกอันไหน อันอื่นเหลือเฉพาะที่เกี่ยวข้อง (ข้อมูลมาจากรายชื่อพนักงานที่ผู้ใช้นี้เห็นได้)
+let specialOrg = [];
+function refreshSpecialCascade(){
+  const dSel = document.getElementById('specialCalDept'), pSel = document.getElementById('specialCalPos');
+  const res = { deptReset:false, posReset:false };
+  if(!specialOrg.length || !dSel || !pSel) return res;
+  const d0 = dSel.value || 'all', p0 = pSel.value || 'all';
+  const uniq = arr => [...new Set(arr.map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th',{numeric:true}));
+  const depts = uniq(specialOrg.filter(e=>p0==='all' || specialPosKey(e.position)===specialPosKey(p0)).map(e=>e.department));
+  const poss = uniq(specialOrg.filter(e=>d0==='all' || e.department===d0).map(e=>e.position));
+  dSel.innerHTML = `<option value="all">${escHtml(t('sc_all_depts'))}</option>` + depts.map(x=>`<option value="${escAttr(x)}">${escHtml(x)}</option>`).join('');
+  pSel.innerHTML = `<option value="all">${escHtml(t('sc_all_positions'))}</option>` + poss.map(x=>`<option value="${escAttr(x)}">${escHtml(x)}</option>`).join('');
+  if(d0!=='all' && depts.includes(d0)) dSel.value = d0; else if(d0!=='all') res.deptReset = true;
+  const pm = poss.find(x=>specialPosKey(x)===specialPosKey(p0));
+  if(p0!=='all' && pm) pSel.value = pm; else if(p0!=='all') res.posReset = true;
+  return res;
+}
 function onSpecialCalPosChange(){
   document.getElementById('specialCalUser').value = 'all';
   specialCalUserLabel = '';
+  const r = refreshSpecialCascade();
+  if(r.deptReset){ loadSpecialCalendar(); return; }   // แผนกที่เลือกไว้ไม่อยู่ในสาขานี้ → รีเซ็ตเป็นทั้งหมดแล้วโหลดใหม่
   populateSpecialCalUsers();
   applySpecialCalFilters();
 }
@@ -4861,10 +4901,12 @@ let specialCalUserLabel = '';
 function onSpecialCalDeptChange(){
   document.getElementById('specialCalUser').value = 'all';
   specialCalUserLabel = '';
+  refreshSpecialCascade();
   loadSpecialCalendar();
 }
 
 async function loadSpecialCalendar(){
+  initScTipSelect();
   document.getElementById('specialCalMonthLabel').textContent = `${MONTH_NAMES_EN[specialCalMonth-1]} ${specialCalYear}`;
   if(!specialCalDeptPopulated){
     try{
@@ -4892,6 +4934,8 @@ async function loadSpecialCalendar(){
         if(mine) sel.value = mine;
         specialPosPopulated = true;
       }
+      if(Array.isArray(data.employees) && data.employees.length) specialOrg = data.employees;
+      refreshSpecialCascade();
     }
     populateSpecialCalUsers();
     applySpecialCalFilters();
@@ -5022,6 +5066,91 @@ function renderSpecialYearChart(requests, ys, ye){
   summary.innerHTML = `<span>${escHtml(t('sc_sum_people'))}: <b>${everyone.size}</b></span><span>${escHtml(t('sc_sum_total'))}: <b>${totalDays}</b></span><span>${escHtml(t('sc_sum_peak'))}: <b>${escHtml(formatDMY(peak))} (${max})</b></span>`;
 }
 
+// ══ ปฏิทินลาพิเศษ: รูปแบบข้อความเวลาชี้/กดที่วัน (10 แบบ) — กล่องลอยอยู่ในจอเสมอ ไม่ล้น ══
+const SC_TIP_STYLES = ['full','name','code','chips','grouped','count','col2','col3','top5','panel'];
+let scTipStyle = (()=>{ try{ const v = localStorage.getItem('loi_sc_tipstyle'); if(SC_TIP_STYLES.includes(v)) return v; }catch(e){} return 'full'; })();
+let scDayInfo = {}, scPanelDay = null, scTipBound = false;
+function initScTipSelect(){
+  const sel = document.getElementById('scTipStyle'); if(!sel) return;
+  sel.innerHTML = SC_TIP_STYLES.map(k=>`<option value="${k}">${escHtml(t('sc_tip_'+k))}</option>`).join('');
+  sel.value = scTipStyle;
+}
+function setScTipStyle(v){
+  if(!SC_TIP_STYLES.includes(v)) return;
+  scTipStyle = v; try{ localStorage.setItem('loi_sc_tipstyle', v); }catch(e){}
+  scHideTip(); renderScDayPanel(scPanelDay);
+}
+const scTypeLabel = lt => stripLeadingSymbols(getLeaveTypeLabel(lt));
+const scDot = p => `<span class="cal-dot cal-dot-${p.leaveType}${p.pending?' cal-dot-pending':''}"></span>`;
+function scFullLine(p){
+  return `${escHtml(p.name)} (${escHtml(p.code)}) — ${escHtml(scTypeLabel(p.leaveType))}${p.reason?' — '+escHtml(p.reason):''}${escHtml(p.suffix||'')}${p.pending?' · '+escHtml(t('ls_pending')):''}`;
+}
+function scTipHtml(dateStr, style){
+  const info = scDayInfo[dateStr]; if(!info || style==='panel') return '';
+  const ppl = info.people, n = ppl.length;
+  const head = [...(info.holiday?['🏖️ '+info.holiday]:[]), ...info.ev].map(x=>`<div class="tp-h">${escHtml(x)}</div>`).join('');
+  const total = n ? `<div class="tp-more">${n} ${escHtml(t('sc_tip_total'))}</div>` : '';
+  const cols = (k, rows) => `<div style="column-count:${k};column-gap:16px">${rows}</div>`;
+  let body = '';
+  if(style==='name') body = cols(n>14?2:1, ppl.map(p=>`<div class="tp-row">${scDot(p)}${escHtml(p.name)}</div>`).join(''));
+  else if(style==='code') body = ppl.map(p=>`<span class="tp-chip">${scDot(p)}${escHtml(p.code)}</span>`).join('');
+  else if(style==='chips') body = ppl.map(p=>`<span class="tp-chip">${scDot(p)}${escHtml(p.name)}</span>`).join('');
+  else if(style==='grouped'){
+    const g = {}; ppl.forEach(p=>{ (g[p.leaveType] = g[p.leaveType] || []).push(p); });
+    body = Object.keys(g).map(k=>`<div class="tp-full" style="margin-bottom:3px"><b>${scDot(g[k][0])}${escHtml(scTypeLabel(k))} (${g[k].length})</b>: ${g[k].map(p=>escHtml(p.name)).join(', ')}</div>`).join('');
+  }
+  else if(style==='count'){
+    const g = {}; ppl.forEach(p=>{ g[p.leaveType] = (g[p.leaveType]||0) + 1; });
+    body = Object.keys(g).map(k=>`<div class="tp-row">${scDot({leaveType:k})}${escHtml(scTypeLabel(k))} × <b>${g[k]}</b></div>`).join('');
+  }
+  else if(style==='col2') body = cols(2, ppl.map(p=>`<div class="tp-row">${scDot(p)}${escHtml(p.name)}</div>`).join(''));
+  else if(style==='col3') body = cols(3, ppl.map(p=>`<div class="tp-row" style="font-size:.7rem">${scDot(p)}${escHtml(p.name)}</div>`).join(''));
+  else if(style==='top5'){
+    body = ppl.slice(0,5).map(p=>`<div class="tp-row">${scDot(p)}${escHtml(p.name)} · ${escHtml(scTypeLabel(p.leaveType))}</div>`).join('')
+      + (n>5 ? `<div class="tp-more">${escHtml(t('sc_tip_more').replace('{n}', n-5))}</div>` : '');
+  }
+  else body = cols(n>14?2:1, ppl.map(p=>`<div class="tp-row tp-full">${scDot(p)}${scFullLine(p)}</div>`).join(''));
+  const noTotal = (style==='count' || style==='top5' || style==='full');
+  return head + body + (noTotal ? '' : total);
+}
+function scHideTip(){ const tip = document.getElementById('scTip'); if(tip) tip.style.display = 'none'; }
+function scShowTip(cell){
+  const tip = document.getElementById('scTip'); if(!tip) return;
+  const html = scTipHtml(cell.dataset.day, scTipStyle);
+  if(!html){ tip.style.display='none'; return; }
+  tip.className = 'sc-tip' + ((scTipStyle==='full' && (scDayInfo[cell.dataset.day]?.people.length||0) > 14) ? ' wide' : '');
+  tip.innerHTML = html; tip.style.display = 'block'; tip.style.left = '0px'; tip.style.top = '0px';
+  const r = cell.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+  const left = Math.min(Math.max(8, r.left + r.width/2 - w/2), Math.max(8, vw - w - 8));
+  let top = r.top - h - 6;
+  if(top < 8){ top = r.bottom + 6; if(top + h > vh - 8) top = Math.max(8, vh - h - 8); }
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+}
+function scBindTipEvents(){
+  if(scTipBound) return;
+  const grid = document.getElementById('specialCalGrid'); if(!grid) return;
+  scTipBound = true;
+  grid.addEventListener('mouseover', e=>{ const c = e.target.closest('.cal-cell[data-day]'); if(c) scShowTip(c); else scHideTip(); });
+  grid.addEventListener('mouseleave', scHideTip);
+  grid.addEventListener('click', e=>{
+    const c = e.target.closest('.cal-cell[data-day]'); if(!c){ scHideTip(); return; }
+    if(scTipStyle==='panel'){ scPanelDay = c.dataset.day; grid.querySelectorAll('.sc-sel').forEach(x=>x.classList.remove('sc-sel')); c.classList.add('sc-sel'); renderScDayPanel(scPanelDay); }
+    else scShowTip(c);   // มือถือ/จอสัมผัสไม่มี hover — แตะเพื่อดู
+  });
+  window.addEventListener('scroll', scHideTip, { passive:true });
+  document.addEventListener('click', e=>{ if(!e.target.closest('#specialCalGrid')) scHideTip(); });
+}
+function renderScDayPanel(dateStr){
+  const el = document.getElementById('scDayPanel'); if(!el) return;
+  if(scTipStyle!=='panel'){ el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  const info = dateStr && scDayInfo[dateStr];
+  if(!info){ el.innerHTML = `<span style="color:var(--text-dim)">${escHtml(t('sc_tip_hint'))}</span>`; return; }
+  const head = [formatDMY(dateStr), ...(info.holiday?['🏖️ '+info.holiday]:[]), ...info.ev].map(x=>escHtml(x)).join(' · ');
+  const rows = info.people.map(p=>`<tr><td>${scDot(p)}${escHtml(p.name)}</td><td class="mono">${escHtml(p.code)}</td><td>${escHtml(scTypeLabel(p.leaveType))}${escHtml(p.suffix||'')}</td><td>${p.reason?escHtml(p.reason):'—'}</td><td>${p.pending?escHtml(t('ls_pending')):''}</td></tr>`).join('');
+  el.innerHTML = `<div class="tp-h">${head} <small style="font-weight:400">(${info.people.length} ${escHtml(t('sc_tip_total'))})</small></div>` + (rows ? `<div style="overflow-x:auto"><table><tbody>${rows}</tbody></table></div>` : '');
+}
+
 function renderSpecialCalendar(requests){
   const grid = document.getElementById('specialCalGrid');
   const daysInMonth = new Date(specialCalYear, specialCalMonth, 0).getDate();
@@ -5029,6 +5158,7 @@ function renderSpecialCalendar(requests){
   const pad = n => String(n).padStart(2,'0');
 
   const dayMap = {};
+  scDayInfo = {};
   for(let d=1; d<=daysInMonth; d++) dayMap[d] = [];
   requests.forEach(r=>{
     const monthStart = `${specialCalYear}-${pad(specialCalMonth)}-01`;
@@ -5056,22 +5186,18 @@ function renderSpecialCalendar(requests){
     const holiday = holidaysCache.find(h=>h.holiday_date===dateStr);
     const evTitles = eventTitlesOf(dateStr), evBadge = eventBadgeOf(dateStr);
     people.sort((a,b)=>(a.pending?1:0)-(b.pending?1:0));   // ลำดับเดียวกันทั้งจุดและรายชื่อใน tooltip
-    const peopleNames = people.map(p=>{
-      const typeLabel = getLeaveTypeLabel(p.leaveType);
-      const reasonPart = p.reason ? ` — ${p.reason}` : '';
-      return `${p.name} (${p.code}) — ${typeLabel}${reasonPart}${p.suffix||''}${p.pending?' · '+t('ls_pending'):''}`;
-    });
-    const allNames = [...(holiday ? [`🏖️ ${holiday.label}`] : []), ...evTitles, ...peopleNames];
-    const names = allNames.join('\n');
+    const hasInfo = !!(holiday || evTitles.length || people.length);
+    if(hasInfo) scDayInfo[dateStr] = { holiday: holiday ? holiday.label : '', ev: evTitles.slice(), people: people.slice() };
     const dots = people.slice(0,8).map(p=>`<span class="cal-dot cal-dot-${p.leaveType}${p.pending?' cal-dot-pending':''}"></span>`).join('');
     const holidayCls = holiday ? ' cal-cell-holiday' : '';
     const cx = cellExtra(holiday, dateStr);
-    html += `<div class="cal-cell${holidayCls}${cx.cls}"${cx.style}${allNames.length?` data-names="${escAttr(names)}"`:''}>
+    html += `<div class="cal-cell${holidayCls}${cx.cls}${scPanelDay===dateStr?' sc-sel':''}"${cx.style}${hasInfo?` data-day="${dateStr}"`:''}>
       <div class="cal-daynum">${d}</div>${evBadge}
       <div class="cal-dots">${dots}</div>
     </div>`;
   }
   grid.innerHTML = html;
+  scHideTip(); scBindTipEvents(); renderScDayPanel(scPanelDay);
   document.getElementById('specialCalLegend').innerHTML = legendLeaveTypes().map(lt=>
     `<span style="display:flex;align-items:center;gap:5px"><span class="cal-dot cal-dot-${lt}"></span>${LEAVE_TYPE_LABEL[lt]}</span>`
   ).join('') + `<span style="display:flex;align-items:center;gap:5px"><span class="cal-dot cal-dot-pending"></span>${escHtml(t('ls_pending'))}</span>`;
@@ -5151,20 +5277,27 @@ async function loadEmployees(){
 
 // ── ตารางพนักงาน: กรองด้วย dropdown (แผนก/ตำแหน่ง/บทบาท) + ค้นหา + คลิกหัวตารางเพื่อเรียง (น้อย→มาก / A–Z และกลับด้าน) ──
 let empSort = { key:'employee_code', dir:'asc' };
+// dropdown ต่อกัน: แต่ละช่องแสดงเฉพาะค่าที่มีอยู่จริงในกลุ่มที่ตรงกับตัวกรองอีก 2 ช่อง (เลือกแผนก IT → สาขา/บทบาทเหลือเฉพาะของ IT)
 function populateEmployeeFilters(){
-  const fill = (id, field, allKey, extra) => {
+  const val = id => (document.getElementById(id)||{}).value || '';
+  const match = (v, f) => !f || (f==='__none' ? !String(v||'').trim() : String(v||'').trim()===f);
+  const fill = (id, field, allKey, extra, poolOk) => {
     const sel = document.getElementById(id); if(!sel) return;
     const cur = sel.value;
-    const vals = [...new Set(employeesCache.map(e=>String(e[field]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th',{numeric:true}));
+    const vals = [...new Set(employeesCache.filter(poolOk).map(e=>String(e[field]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th',{numeric:true}));
     sel.innerHTML = `<option value="">${escHtml(t(allKey))}</option>` + vals.map(v=>`<option value="${escAttr(v)}">${escHtml(v)}</option>`).join('') + (extra||'');
-    if([...sel.options].some(o=>o.value===cur)) sel.value = cur;
+    sel.value = [...sel.options].some(o=>o.value===cur) ? cur : '';
   };
-  fill('empFDept','department','emp_all_depts','<option value="__none">—</option>');
-  fill('empFPosition','position','emp_all_positions','<option value="__none">—</option>');
-  fill('empFRole','role','emp_all_roles');
+  for(let pass=0; pass<2; pass++){   // 2 รอบ: ถ้าช่องหนึ่งถูกรีเซ็ต อีกช่องจะคำนวณใหม่ตามค่าล่าสุด
+    fill('empFDept','department','emp_all_depts','<option value="__none">—</option>', e=>match(e.position,val('empFPosition')) && (!val('empFRole')||e.role===val('empFRole')));
+    fill('empFPosition','position','emp_all_positions','<option value="__none">—</option>', e=>match(e.department,val('empFDept')) && (!val('empFRole')||e.role===val('empFRole')));
+    fill('empFRole','role','emp_all_roles','', e=>match(e.department,val('empFDept')) && match(e.position,val('empFPosition')));
+  }
 }
+function onEmpFilterChange(){ populateEmployeeFilters(); renderEmployeesTable(); }
 function resetEmployeeFilters(){
   ['empSearch','empFDept','empFPosition','empFRole'].forEach(id=>{ const el = document.getElementById(id); if(el) el.value=''; });
+  populateEmployeeFilters();
   renderEmployeesTable();
 }
 function sortEmployees(key){
@@ -5569,7 +5702,36 @@ function populateExpPos(){
   const poss = Array.from(new Set(employeesCache.map(e=>(e.position||'').trim()).filter(Boolean))).sort();
   const html = `<option value="all">${escHtml(t('sc_all_positions'))}</option>` + poss.map(x=>`<option value="${escAttr(x)}">${escHtml(x)}</option>`).join('');
   document.querySelectorAll('select.exp-pos').forEach(sel=>{ const cur = sel.value; sel.innerHTML = html; if(cur && [...sel.options].some(o=>o.value===cur)) sel.value = cur; });
+  refreshExportCascade();
 }
+// dropdown ต่อกันของปุ่ม Export: แผนก ↔ สาขา ↔ พนักงาน (เลือกอันไหน อันอื่นเหลือเฉพาะที่เกี่ยวข้อง)
+function refreshExportCascade(){
+  const el = id => document.getElementById(id);
+  [{dept:'exportDept', pos:'exportPos', emp:'exportEmployee'}, {dept:'exportLoiDept', pos:'exportLoiPos'}].forEach(g=>{
+    const dS = el(g.dept), pS = el(g.pos), eS = g.emp ? el(g.emp) : null;
+    if(!dS || !pS || !employeesCache.length) return;
+    const uniq = arr => [...new Set(arr.map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th',{numeric:true}));
+    const pk = v => String(v||'').trim().toLowerCase();
+    const fillSel = (sel, allLabel, vals) => {
+      const cur = sel.value || 'all';
+      sel.innerHTML = `<option value="all">${escHtml(allLabel)}</option>` + vals.map(x=>`<option value="${escAttr(x)}">${escHtml(x)}</option>`).join('');
+      const m = vals.find(x=>pk(x)===pk(cur));
+      sel.value = (cur!=='all' && m) ? m : 'all';
+    };
+    for(let pass=0; pass<2; pass++){
+      const d = dS.value || 'all', p = pS.value || 'all';
+      fillSel(dS, t('sc_all_depts'), uniq(employeesCache.filter(e=>p==='all' || pk(e.position)===pk(p)).map(e=>e.department)));
+      fillSel(pS, t('sc_all_positions'), uniq(employeesCache.filter(e=>d==='all' || e.department===d).map(e=>e.position)));
+    }
+    if(eS){
+      const d = dS.value || 'all', p = pS.value || 'all', cur = eS.value || 'all';
+      const list = employeesCache.filter(e=>(d==='all' || e.department===d) && (p==='all' || pk(e.position)===pk(p)));
+      eS.innerHTML = `<option value="all">${escHtml(t('sc_all_users'))}</option>` + list.map(e=>`<option value="${e.id}">${escHtml(e.employee_code)} — ${escHtml(e.name)}</option>`).join('');
+      eS.value = list.some(e=>e.id===cur) ? cur : 'all';
+    }
+  });
+}
+document.addEventListener('change', e=>{ if(e.target && ['exportDept','exportPos','exportLoiDept','exportLoiPos'].includes(e.target.id)) refreshExportCascade(); });
 function expPos(id){ const el = document.getElementById(id); return el ? (el.value||'all') : 'all'; }
 function posOk(position, selId){ const v = expPos(selId); return v==='all' || String(position||'').trim().toLowerCase()===v.toLowerCase(); }
 async function ensureEmployeesLoaded(){ if(!employeesCache.length){ try{ await loadEmployees(); }catch(e){} } populateExpPos(); }
@@ -5600,6 +5762,7 @@ function populateExportFilterSelectors(){
   if([...empSel.options].some(o=>o.value===currentEmp)) empSel.value=currentEmp;
   if([...deptSel.options].some(o=>o.value===currentDept)) deptSel.value=currentDept;
   if([...loiDeptSel.options].some(o=>o.value===currentLoiDept)) loiDeptSel.value=currentLoiDept;
+  refreshExportCascade();
 }
 
 // ── ADMIN: EXPORT LOI DATA (คงเหลือ + ใช้ไปแล้ว ของทุกประเภทการลา อยู่ติดกัน) ──
@@ -5844,6 +6007,22 @@ function prevCloseHtml(settings){
         <select id="prevCloseMonth" class="exp-select" onchange="savePrevCloseDate()">${mNames.map((n,i)=>`<option value="${i+1}" ${i+1===cm?'selected':''}>${escHtml(n)}</option>`).join('')}</select>
       </span></div>`;
 }
+// เกณฑ์ "ลาพักร้อนเกินกี่วัน ต้องให้ Admin อนุมัติ" (เลือกได้ 2 / 3 / 4 — ค่าเริ่มต้น 3)
+function annualThrOf(settings){ const n = Number((settings||{})['annual_admin_over_days']); return [2,3,4].includes(n) ? n : 3; }
+function annualThrHtml(settings){
+  const thr = annualThrOf(settings);
+  return `<div class="setting-sublist" style="margin:0 0 10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <span style="font-size:.84rem"><b>${escHtml(t('set_annualthr_title'))}</b><small style="display:block;color:var(--text-dim);font-size:.74rem">${escHtml(t('set_annualthr_desc'))}</small></span>
+      <select id="annualThr" class="exp-select" onchange="saveAnnualThr()">${[2,3,4].map(n=>`<option value="${n}" ${n===thr?'selected':''}>${escHtml(t('set_annualthr_opt').replace('{n}',n).replace('{m}',n+1))}</option>`).join('')}</select></div>`;
+}
+async function saveAnnualThr(){
+  const v = document.getElementById('annualThr').value;
+  try{
+    await callApi('update_setting', { key:'annual_admin_over_days', value: v });
+    appSettingsCache['annual_admin_over_days'] = v;
+    showToast(t('msg_nyq_saved')); loadSettings();
+  }catch(e){ showToast(e.message,'err'); loadSettings(); }
+}
 function settingsToggleHtml(checked, onchange, small){
   return `<label class="toggle-switch${small?' sm':''}"><input type="checkbox" ${checked?'checked':''} onchange="${onchange}"/><span class="toggle-track"></span></label>`;
 }
@@ -5909,14 +6088,14 @@ async function loadSettings(){
       return `
       <div class="setting-row">
         <div class="setting-text">
-          <h4>${escHtml(t(def.titleKey))}</h4>
-          <p>${escHtml(t(def.descKey))}</p>
+          <h4>${escHtml(t(def.titleKey).replace('{n}', annualThrOf(data.settings)))}</h4>
+          <p>${escHtml(t(def.descKey).replace('{n}', annualThrOf(data.settings)))}</p>
         </div>
         <label class="toggle-switch">
           <input type="checkbox" ${on?'checked':''} onchange="toggleSetting('${def.key}', this.checked)"/>
           <span class="toggle-track"></span>
         </label>
-      </div>${def.key==='leave_prev_year_annual' ? prevCloseHtml(data.settings) : ''}`;
+      </div>${def.key==='leave_prev_year_annual' ? prevCloseHtml(data.settings) : ''}${def.key==='annual_over_3_days_needs_admin' ? annualThrHtml(data.settings) : ''}`;
     }).join('');
   }catch(e){ showToast(e.message,'err'); }
 }
@@ -6739,10 +6918,22 @@ async function loadLeaveCalendar(){
     currentUser.role==='admin' ? t('cal_team_sub_admin') : t('cal_team_sub_mgr');
   document.getElementById('calendarMonthLabel').textContent = `${MONTH_NAMES_EN[calMonth-1]} ${calYear}`;
   try{
-    const data = await callApi('get_leave_calendar', { year: calYear, month: calMonth });
+    const sw = document.getElementById('calShowPending');
+    if(sw && !sw.dataset.init){ sw.dataset.init='1'; let v='1'; try{ v = localStorage.getItem('loi_cal_pending') ?? '1'; }catch(e){} sw.setAttribute('aria-checked', v==='0'?'false':'true'); }
+    const data = await callApi('get_leave_calendar', { year: calYear, month: calMonth, include_pending: true });
     await fetchHolidaysCache();
-    renderCalendar(data.requests || []);
+    calRequestsCache = data.requests || [];
+    renderCalendar(calPendingOn() ? calRequestsCache : calRequestsCache.filter(r=>!r.status || r.status==='approved'));
   }catch(e){ showToast(e.message,'err'); }
+}
+// ปฏิทินทีม: สวิตช์แสดง/ซ่อนวันลาที่รออนุมัติ (ค่าเริ่มต้น = แสดง) — สลับได้ทันทีไม่ต้องโหลดใหม่
+let calRequestsCache = [];
+function calPendingOn(){ return document.getElementById('calShowPending')?.getAttribute('aria-checked')!=='false'; }
+function toggleCalPending(){
+  const sw = document.getElementById('calShowPending'); const on = !calPendingOn();
+  sw.setAttribute('aria-checked', on?'true':'false');
+  try{ localStorage.setItem('loi_cal_pending', on?'1':'0'); }catch(e){}
+  renderCalendar(on ? calRequestsCache : calRequestsCache.filter(r=>!r.status || r.status==='approved'));
 }
 
 function renderCalendar(requests){
@@ -6764,7 +6955,7 @@ function renderCalendar(requests){
       const day = cur.getUTCDate(), dw = cur.getUTCDay();   // ไม่ขึ้นจุดวันเสาร์-อาทิตย์
       if(dw!==0 && dw!==6 && dayMap[day]) dayMap[day].push({
         name: r.employee?.name||'?', code: r.employee?.employee_code||'',
-        leaveType: r.leave_type, reason: r.reason||'', suffix: timeSuffix,
+        leaveType: r.leave_type, reason: r.reason||'', suffix: timeSuffix, pending: !!r.status && r.status!=='approved',
       });
       cur.setUTCDate(cur.getUTCDate()+1);
     }
@@ -6774,17 +6965,18 @@ function renderCalendar(requests){
   for(let i=0;i<firstDow;i++) html += `<div class="cal-cell empty"></div>`;
   for(let d=1; d<=daysInMonth; d++){
     const people = dayMap[d];
+    people.sort((a,b)=>(a.pending?1:0)-(b.pending?1:0));
     const dateStr = `${calYear}-${pad(calMonth)}-${pad(d)}`;
     const holiday = holidaysCache.find(h=>h.holiday_date===dateStr);
     const evTitles = eventTitlesOf(dateStr), evBadge = eventBadgeOf(dateStr);
     const peopleNames = people.map(p=>{
       const typeLabel = getLeaveTypeLabel(p.leaveType);
       const reasonPart = p.reason ? ` — ${p.reason}` : '';
-      return `${p.name} (${p.code}) — ${typeLabel}${reasonPart}${p.suffix||''}`;
+      return `${p.name} (${p.code}) — ${typeLabel}${reasonPart}${p.suffix||''}${p.pending?' · '+t('ls_pending'):''}`;
     });
     const allNames = [...(holiday ? [`🏖️ ${holiday.label}`] : []), ...evTitles, ...peopleNames];
     const names = allNames.join('\n');
-    const dots = people.slice(0,8).map(p=>`<span class="cal-dot cal-dot-${p.leaveType}"></span>`).join('');
+    const dots = people.slice(0,8).map(p=>`<span class="cal-dot cal-dot-${p.leaveType}${p.pending?' cal-dot-pending':''}"></span>`).join('');
     const holidayCls = holiday ? ' cal-cell-holiday' : '';
     const cx = cellExtra(holiday, dateStr);
     html += `<div class="cal-cell${holidayCls}${cx.cls}"${cx.style}${allNames.length?` data-names="${escAttr(names)}"`:''}>
@@ -6793,9 +6985,9 @@ function renderCalendar(requests){
     </div>`;
   }
   grid.innerHTML = html;
-  document.getElementById('calendarLegend').innerHTML = legendLeaveTypes().map(t=>
-    `<span style="display:flex;align-items:center;gap:5px"><span class="cal-dot cal-dot-${t}"></span>${LEAVE_TYPE_LABEL[t]}</span>`
-  ).join('');
+  document.getElementById('calendarLegend').innerHTML = legendLeaveTypes().map(lt=>
+    `<span style="display:flex;align-items:center;gap:5px"><span class="cal-dot cal-dot-${lt}"></span>${LEAVE_TYPE_LABEL[lt]}</span>`
+  ).join('') + (calPendingOn() ? `<span style="display:flex;align-items:center;gap:5px"><span class="cal-dot cal-dot-pending"></span>${escHtml(t('ls_pending'))}</span>` : '');
 }
 
 // ── UTIL ──
