@@ -3022,7 +3022,7 @@ const I18N = {
     bg_off:'Off (no background)', bg_saved:'✅ Background saved',
     set_curyear_title:'Leave only within the current year', set_curyear_desc:'When ON, both the start and end date must fall in the current calendar year. Use this until next year\'s quotas are in place.',
     dot_pending:'{n} request(s) waiting for your approval',
-    msg_pick_one_date:'⚠️ Please pick at least one date', msg_multi_ok:'✅ Submitted {ok} of {total} date(s)', msg_multi_fail:'⚠️ {n} failed: {err}',
+    msg_pick_one_date:'⚠️ Please pick at least one date', grp_all_apply:'one decision applies to all dates', msg_multi_ok:'✅ Submitted {ok} of {total} date(s)', msg_multi_fail:'⚠️ {n} failed: {err}',
     msg_fill_hour:'⚠️ Please fill in date, start time, and end time', msg_end_after_start_time:'⚠️ End time must be after start time',
     msg_pick_date:'⚠️ Please select a date', msg_pick_dates:'⚠️ Please select start and end dates', msg_end_after_start_date:'⚠️ End date must be after start date',
     msg_attach_medcert:'⚠️ Please attach a photo of your medical certificate', msg_attach_wfh:'⚠️ Please attach a photo for Work From Home',
@@ -3220,7 +3220,7 @@ const I18N = {
     bg_off:'ปิด (ไม่มีพื้นหลัง)', bg_saved:'✅ บันทึกภาพพื้นหลังแล้ว',
     set_curyear_title:'ลาได้เฉพาะภายในปีปัจจุบัน', set_curyear_desc:'เมื่อเปิด วันเริ่มและวันสิ้นสุดการลาต้องอยู่ในปีปัจจุบันเท่านั้น (ใช้ระหว่างที่ยังไม่ได้ย้ายโควตาปีหน้า)',
     dot_pending:'มี {n} คำขอรอการอนุมัติจากคุณ',
-    msg_pick_one_date:'⚠️ กรุณาเลือกอย่างน้อย 1 วัน', msg_multi_ok:'✅ ยื่นสำเร็จ {ok} จาก {total} วัน', msg_multi_fail:'⚠️ ล้มเหลว {n} รายการ: {err}',
+    msg_pick_one_date:'⚠️ กรุณาเลือกอย่างน้อย 1 วัน', grp_all_apply:'กดครั้งเดียวมีผลทุกวัน', msg_multi_ok:'✅ ยื่นสำเร็จ {ok} จาก {total} วัน', msg_multi_fail:'⚠️ ล้มเหลว {n} รายการ: {err}',
     msg_fill_hour:'⚠️ กรุณากรอกวันที่ เวลาเริ่ม และเวลาสิ้นสุดให้ครบ', msg_end_after_start_time:'⚠️ เวลาสิ้นสุดต้องหลังเวลาเริ่ม',
     msg_pick_date:'⚠️ กรุณาเลือกวันที่', msg_pick_dates:'⚠️ กรุณาเลือกวันเริ่มและวันสิ้นสุด', msg_end_after_start_date:'⚠️ วันสิ้นสุดต้องไม่ก่อนวันเริ่ม',
     msg_attach_medcert:'⚠️ กรุณาแนบรูปใบรับรองแพทย์', msg_attach_wfh:'⚠️ กรุณาแนบรูปภาพสำหรับ Work From Home',
@@ -3751,18 +3751,16 @@ async function _submitLeaveRequest(){
     if(!(await confirmUrgentIfNeeded(document.getElementById('reqType').value))) return;
     const bch = await confirmBridgeIfNeeded(uniqueDates); if(!bch.proceed) return;
 
-    let okCount=0, failCount=0, firstError='';
-    for(const d of uniqueDates){
-      try{
-        const p = { leave_type, reason, leave_unit:'day', start_date:d, end_date:d };
-        if(bch.confirmed) p.bridge_confirmed = true;
-        if(att.dataUrl) p.attachment_base64 = att.dataUrl;
-        await callApi('submit_leave_request', p);
-        okCount++;
-      }catch(e){ failCount++; if(!firstError) firstError = e.message; }
-    }
-    if(!okCount && failCount) showToast(t('msg_multi_fail').replace('{n}',failCount).replace('{err}',firstError),'err');
-    if(okCount){ showToast(t('msg_multi_ok').replace('{ok}',okCount).replace('{total}',uniqueDates.length)); if(failCount) showToast(t('msg_multi_fail').replace('{n}',failCount).replace('{err}',firstError),'err'); resetLeaveForm(); }
+    // ส่งครั้งเดียวเป็นคำขอกลุ่ม → อีเมลถึงผู้อนุมัติ 1 ฉบับ, อนุมัติทีเดียวทั้งกลุ่ม (ถ้าวันไหนไม่ผ่านเงื่อนไข ระบบยกเลิกทั้งชุด)
+    let okCount=0;
+    try{
+      const p = { leave_type, reason, dates:uniqueDates };
+      if(bch.confirmed) p.bridge_confirmed = true;
+      if(att.dataUrl) p.attachment_base64 = att.dataUrl;
+      await callApi('submit_leave_batch', p);
+      okCount = uniqueDates.length;
+    }catch(e){ showToast(e.message,'err'); }
+    if(okCount){ showToast(t('msg_multi_ok').replace('{ok}',okCount).replace('{total}',uniqueDates.length)); resetLeaveForm(); }
     else loadMyLeave();
     return;
   }
@@ -4203,6 +4201,11 @@ function quotaCellHtml(r){
     <div style="font-size:.72rem;color:var(--text-dim)">${escHtml(t('quota_of'))} ${escHtml(fmtDH(q.total))}</div>
     <div style="font-size:.72rem;${warn?'color:#c0392b;font-weight:700':'color:var(--text-dim)'}">${escHtml(t('quota_after'))} ${warn?'−':''}${escHtml(fmtDH(Math.abs(after)))}</div>`;
 }
+// คำขอกลุ่ม (ยื่นหลายวันไม่ติดกันพร้อมกัน): แสดงทุกวันในการ์ดเดียว
+function groupDatesHtml(r){
+  if(!r.group_items || r.group_items.length<2) return '';
+  return r.group_items.map(x=>escHtml(x.start_date===x.end_date ? x.start_date : x.start_date+' → '+x.end_date)).join('<br>');
+}
 async function loadApprovals(){
   document.getElementById('approvalsSub').textContent =
     currentUser.role==='manager' ? t('approvalsub_mgr') : t('approvalsub_admin');
@@ -4218,12 +4221,12 @@ async function loadApprovals(){
         <td><input type="checkbox" class="approvalCheckbox" value="${r.id}"/></td>
         <td><span class="name-with-avatar">${avatarHtml(r.employee,34)}<span>${escHtml(r.employee?.name||'—')}<br><span class="mono" style="font-size:.72rem;color:var(--text-dim)">${r.employee?.employee_code||''} · ${escHtml(r.employee?.department||'')}</span></span></span></td>
         <td>${getLeaveTypeLabel(r.leave_type)}</td>
-        <td class="mono">${formatDuration(r)}</td>
-        <td>${formatAmount(r)}</td>
+        <td class="mono">${groupDatesHtml(r) || formatDuration(r)}</td>
+        <td>${r.group_total ? escHtml(fmtDH(r.group_total)) : formatAmount(r)}</td>
         <td>${quotaCellHtml(r)}</td>
         <td>${r.reason?escHtml(r.reason):'—'}</td>
         <td style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn btn-sm btn-primary" onclick="openDecisionModal('${r.id}','${escAttr(r.employee?.name||'')}','${r.start_date}','${r.end_date}')">Review</button>
+          <button class="btn btn-sm btn-primary" onclick="openDecisionModal('${r.id}','${escAttr(r.employee?.name||'')}','${r.start_date}','${r.end_date}',${r.group_items&&r.group_items.length>1?r.group_items.length:0})">Review</button>
           ${r.attachment_path?`<button class="btn btn-sm btn-outline" onclick="viewAttachment('${r.id}')">📎 ${escHtml(t('btn_attachment'))}</button>`:''}
         </td>
       </tr>`).join('');
@@ -4254,10 +4257,10 @@ async function submitBulkDecision(){
   loadApprovals();
 }
 
-function openDecisionModal(requestId, empName, start, end){
+function openDecisionModal(requestId, empName, start, end, groupN){
   pendingDecision = requestId;
   document.getElementById('decisionTitle').textContent = `Review — ${empName}`;
-  document.getElementById('decisionSub').textContent = `${start} → ${end}`;
+  document.getElementById('decisionSub').textContent = groupN>1 ? `${groupN} ${t('tk_unit_days')} (${t('grp_all_apply')})` : `${start} → ${end}`;
   document.getElementById('decisionComment').value='';
   openModal('decisionModal');
 }
