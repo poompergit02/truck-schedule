@@ -1482,6 +1482,8 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
       <div class="field"><label data-i18n="eo_end_time">End Time</label><span class="t24" id="erEndTime"></span></div>
     </div>
     <div class="field" style="margin-bottom:14px"><label data-i18n="eo_reason">Reason</label><textarea id="erReason"></textarea></div>
+    <div class="field" style="margin-bottom:14px"><label data-i18n="er_note_lbl">Reason for this edit</label><input type="text" id="erNote" maxlength="300" data-i18n-ph="er_note_ph" placeholder="e.g. Employee selected the wrong time"/></div>
+    <div class="ap-note" id="erWarn" style="display:none;margin-bottom:12px" data-i18n="er_warn_approved"></div>
     <div class="err-text" id="erErr"></div>
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeModal('editOneRequestModal')" data-i18n="c_cancel">Cancel</button>
@@ -3043,7 +3045,7 @@ const I18N = {
     bg_off:'Off (no background)', bg_saved:'✅ Background saved',
     set_curyear_title:'Leave only within the current year', set_curyear_desc:'When ON, both the start and end date must fall in the current calendar year. Use this until next year\'s quotas are in place.',
     dot_pending:'{n} request(s) waiting for your approval',
-    msg_pick_one_date:'⚠️ Please pick at least one date', grp_all_apply:'one decision applies to all dates', set_annualthr_title:'Threshold (days)', set_annualthr_desc:'Admin is required when the total annual leave is over this many days', set_annualthr_opt:'Over {n} days ({m}+ days)', cal_show_pending:'Show pending leave (hollow dots)', sc_tip_label:'Text style', sc_tip_full:'📋 Full (name · code · type · reason)', sc_tip_name:'👤 Names only', sc_tip_code:'🔢 Employee codes only', sc_tip_chips:'🏷️ Colour chips by leave type', sc_tip_grouped:'🗂️ Grouped by leave type', sc_tip_count:'📊 Count per leave type', sc_tip_col2:'▥ 2 columns (names)', sc_tip_col3:'▦ 3 columns (small names)', sc_tip_top5:'🔝 First 5 + “and N more”', sc_tip_panel:'🖱️ Click a day → details below the calendar', sc_tip_more:'and {n} more', sc_tip_hint:'Click a day to see who is on leave', sc_tip_total:'on leave', msg_multi_ok:'✅ Submitted {ok} of {total} date(s)', msg_multi_fail:'⚠️ {n} failed: {err}',
+    msg_pick_one_date:'⚠️ Please pick at least one date', grp_all_apply:'one decision applies to all dates', er_note_lbl:'Reason for this edit (included in the notification email & log)', er_note_ph:'e.g. Employee selected the wrong time', er_warn_approved:'⚠️ This request is already approved. Saving will automatically adjust the leave balance and email the employee and every approver who acted on it.', set_annualthr_title:'Threshold (days)', set_annualthr_desc:'Admin is required when the total annual leave is over this many days', set_annualthr_opt:'Over {n} days ({m}+ days)', cal_show_pending:'Show pending leave (hollow dots)', sc_tip_label:'Text style', sc_tip_full:'📋 Full (name · code · type · reason)', sc_tip_name:'👤 Names only', sc_tip_code:'🔢 Employee codes only', sc_tip_chips:'🏷️ Colour chips by leave type', sc_tip_grouped:'🗂️ Grouped by leave type', sc_tip_count:'📊 Count per leave type', sc_tip_col2:'▥ 2 columns (names)', sc_tip_col3:'▦ 3 columns (small names)', sc_tip_top5:'🔝 First 5 + “and N more”', sc_tip_panel:'🖱️ Click a day → details below the calendar', sc_tip_more:'and {n} more', sc_tip_hint:'Click a day to see who is on leave', sc_tip_total:'on leave', msg_multi_ok:'✅ Submitted {ok} of {total} date(s)', msg_multi_fail:'⚠️ {n} failed: {err}',
     msg_fill_hour:'⚠️ Please fill in date, start time, and end time', msg_end_after_start_time:'⚠️ End time must be after start time',
     msg_pick_date:'⚠️ Please select a date', msg_pick_dates:'⚠️ Please select start and end dates', msg_end_after_start_date:'⚠️ End date must be after start date',
     msg_attach_medcert:'⚠️ Please attach a photo of your medical certificate', msg_attach_wfh:'⚠️ Please attach a photo for Work From Home',
@@ -3242,7 +3244,7 @@ const I18N = {
     bg_off:'ปิด (ไม่มีพื้นหลัง)', bg_saved:'✅ บันทึกภาพพื้นหลังแล้ว',
     set_curyear_title:'ลาได้เฉพาะภายในปีปัจจุบัน', set_curyear_desc:'เมื่อเปิด วันเริ่มและวันสิ้นสุดการลาต้องอยู่ในปีปัจจุบันเท่านั้น (ใช้ระหว่างที่ยังไม่ได้ย้ายโควตาปีหน้า)',
     dot_pending:'มี {n} คำขอรอการอนุมัติจากคุณ',
-    msg_pick_one_date:'⚠️ กรุณาเลือกอย่างน้อย 1 วัน', grp_all_apply:'กดครั้งเดียวมีผลทุกวัน', set_annualthr_title:'เกณฑ์จำนวนวัน', set_annualthr_desc:'ต้องให้ Admin อนุมัติเมื่อลาพักร้อนรวมเกินจำนวนวันที่เลือก', set_annualthr_opt:'เกิน {n} วัน (ตั้งแต่ {m} วันขึ้นไป)', cal_show_pending:'แสดงวันลาที่รออนุมัติ (จุดวงกลมกลวง)', sc_tip_label:'รูปแบบข้อความ', sc_tip_full:'📋 เต็ม (ชื่อ · รหัส · ประเภท · เหตุผล)', sc_tip_name:'👤 เฉพาะชื่อ', sc_tip_code:'🔢 เฉพาะรหัสพนักงาน', sc_tip_chips:'🏷️ ชิปสีตามประเภทลา', sc_tip_grouped:'🗂️ จัดกลุ่มตามประเภทลา', sc_tip_count:'📊 สรุปจำนวนต่อประเภทลา', sc_tip_col2:'▥ 2 คอลัมน์ (ชื่อ)', sc_tip_col3:'▦ 3 คอลัมน์ (ชื่อตัวเล็ก)', sc_tip_top5:'🔝 5 คนแรก + “อีก N คน”', sc_tip_panel:'🖱️ กดที่วัน → ดูรายละเอียดใต้ปฏิทิน', sc_tip_more:'และอีก {n} คน', sc_tip_hint:'กดที่วันเพื่อดูว่าใครลา', sc_tip_total:'คนลา', msg_multi_ok:'✅ ยื่นสำเร็จ {ok} จาก {total} วัน', msg_multi_fail:'⚠️ ล้มเหลว {n} รายการ: {err}',
+    msg_pick_one_date:'⚠️ กรุณาเลือกอย่างน้อย 1 วัน', grp_all_apply:'กดครั้งเดียวมีผลทุกวัน', er_note_lbl:'เหตุผลที่แก้ไข (แสดงในอีเมลแจ้งและบันทึกใน log)', er_note_ph:'เช่น พนักงานเลือกเวลาผิด', er_warn_approved:'⚠️ คำขอนี้อนุมัติแล้ว เมื่อบันทึก ระบบจะปรับโควตาวันลาให้อัตโนมัติ และส่งอีเมลแจ้งพนักงานกับผู้อนุมัติทุกคนที่เคยพิจารณา', set_annualthr_title:'เกณฑ์จำนวนวัน', set_annualthr_desc:'ต้องให้ Admin อนุมัติเมื่อลาพักร้อนรวมเกินจำนวนวันที่เลือก', set_annualthr_opt:'เกิน {n} วัน (ตั้งแต่ {m} วันขึ้นไป)', cal_show_pending:'แสดงวันลาที่รออนุมัติ (จุดวงกลมกลวง)', sc_tip_label:'รูปแบบข้อความ', sc_tip_full:'📋 เต็ม (ชื่อ · รหัส · ประเภท · เหตุผล)', sc_tip_name:'👤 เฉพาะชื่อ', sc_tip_code:'🔢 เฉพาะรหัสพนักงาน', sc_tip_chips:'🏷️ ชิปสีตามประเภทลา', sc_tip_grouped:'🗂️ จัดกลุ่มตามประเภทลา', sc_tip_count:'📊 สรุปจำนวนต่อประเภทลา', sc_tip_col2:'▥ 2 คอลัมน์ (ชื่อ)', sc_tip_col3:'▦ 3 คอลัมน์ (ชื่อตัวเล็ก)', sc_tip_top5:'🔝 5 คนแรก + “อีก N คน”', sc_tip_panel:'🖱️ กดที่วัน → ดูรายละเอียดใต้ปฏิทิน', sc_tip_more:'และอีก {n} คน', sc_tip_hint:'กดที่วันเพื่อดูว่าใครลา', sc_tip_total:'คนลา', msg_multi_ok:'✅ ยื่นสำเร็จ {ok} จาก {total} วัน', msg_multi_fail:'⚠️ ล้มเหลว {n} รายการ: {err}',
     msg_fill_hour:'⚠️ กรุณากรอกวันที่ เวลาเริ่ม และเวลาสิ้นสุดให้ครบ', msg_end_after_start_time:'⚠️ เวลาสิ้นสุดต้องหลังเวลาเริ่ม',
     msg_pick_date:'⚠️ กรุณาเลือกวันที่', msg_pick_dates:'⚠️ กรุณาเลือกวันเริ่มและวันสิ้นสุด', msg_end_after_start_date:'⚠️ วันสิ้นสุดต้องไม่ก่อนวันเริ่ม',
     msg_attach_medcert:'⚠️ กรุณาแนบรูปใบรับรองแพทย์', msg_attach_wfh:'⚠️ กรุณาแนบรูปภาพสำหรับ Work From Home',
@@ -5460,6 +5462,8 @@ function openEditOneRequestModal(requestId){
   }
   toggleEditRequestUnit();
   document.getElementById('erErr').textContent='';
+  document.getElementById('erNote').value='';
+  const ew = document.getElementById('erWarn'); ew.textContent = t('er_warn_approved'); ew.style.display = r.status==='approved' ? 'block' : 'none';
   openModal('editOneRequestModal');
 }
 
@@ -5471,6 +5475,7 @@ async function submitEditOneRequest(){
     leave_type: document.getElementById('erType').value,
     status: document.getElementById('erStatus').value,
     reason: document.getElementById('erReason').value.trim(),
+    note: document.getElementById('erNote').value.trim(),
     leave_unit: unit,
   };
   if(unit==='hour'){
@@ -5485,9 +5490,9 @@ async function submitEditOneRequest(){
     if(!payload.start_date || !payload.end_date){ errEl.textContent='Please fill in both dates'; return; }
   }
   try{
-    await callApi('admin_update_request', payload);
+    const upd = await callApi('admin_update_request', payload);
     closeModal('editOneRequestModal');
-    showToast('✅ Leave request updated');
+    showToast('✅ Leave request updated' + (upd && upd.balance_adjusted ? ' · balance adjusted' : '') + (upd && upd.notified ? ` · ${upd.notified} email(s) sent` : ''));
     const data = await callApi('get_employee_requests', { employee_id: editingEmployeeId });
     editLeaveRequestsCache = data.requests || [];
     renderEditLeaveList();
