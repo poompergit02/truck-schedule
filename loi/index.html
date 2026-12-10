@@ -220,6 +220,19 @@ nav.tabs{background:var(--white);border-bottom:1px solid var(--line);padding:0 2
 .ls-dots .cal-dot{position:relative;width:11px;height:11px;cursor:pointer}
 .ls-dots .cal-dot:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;background:#000;color:#fff;border:1px solid #ef4444;border-radius:6px;padding:4px 8px;font-size:.72rem;z-index:40;pointer-events:none}
 .ls-dots .cal-dot.cal-dot-pending{box-shadow:inset 0 0 0 2.5px var(--dc),0 2px 3px rgba(0,0,0,.5)}
+/* ธีมเหลืองดำ (ปฏิทินลาพิเศษ) */
+.ls-ticket.ls-yellow{background:linear-gradient(145deg,#141414 0%,#2b2300 100%);border-color:#ca8a04;box-shadow:0 6px 16px rgba(234,179,8,.25)}
+.ls-ticket.ls-yellow.ls-today{border-color:#facc15;box-shadow:0 6px 20px rgba(250,204,21,.45)}
+.ls-yellow .ls-lbl{color:#fde68a}.ls-yellow .ls-num{color:#facc15}.ls-yellow .ls-dots{border-top-color:rgba(250,204,21,.35)}
+.ls-yellow .ls-dots .cal-dot:hover::after{border-color:#facc15}
+/* ธีมฟ้าดำ ขนาดเล็ก (คำขอของทีม) */
+.ls-ticket.ls-blue{background:linear-gradient(145deg,#0b0f14 0%,#0a1a2e 100%);border-color:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,.28)}
+.ls-ticket.ls-blue.ls-today{border-color:#38bdf8;box-shadow:0 4px 16px rgba(56,189,248,.45)}
+.ls-blue .ls-lbl{color:#93c5fd}.ls-blue .ls-num{color:#38bdf8}.ls-blue .ls-dots{border-top-color:rgba(147,197,253,.35)}
+.ls-blue .ls-dots .cal-dot:hover::after{border-color:#38bdf8}
+.ls-ticket.ls-sm{width:136px;height:auto;min-height:118px;padding:9px 10px 8px;border-radius:11px}
+.ls-sm .ls-lbl{font-size:.64rem}.ls-sm .ls-date{font-size:.6rem}.ls-sm .ls-num{font-size:1.6rem}.ls-sm .ls-num small{font-size:.64rem}
+.ls-sm .ls-dots{gap:4px}.ls-sm .ls-dots .cal-dot{width:9px;height:9px}
 .exp-select{padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font-family:'Inter',sans-serif;font-size:.84rem;color:var(--ink);min-width:0;max-width:100%}
 .exp-tile-hero .exp-select{background:rgba(255,255,255,.10);border-color:rgba(231,217,190,.35);color:#fff}
 .exp-tile-hero .exp-select option{color:var(--ink)}
@@ -726,6 +739,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
     <div class="page" id="page-approvals2">
       <div class="section-title" data-i18n="pg_teamrequests_title">My Team Requests</div>
       <div class="section-sub" id="approvalsSub">Requests waiting for your review</div>
+      <div class="ls-wrap" id="leaveStripTeam" style="margin-bottom:6px;gap:10px"></div>
       <div class="card" style="padding:0" id="approvalsCard">
         <div style="padding:14px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line-soft)">
           <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:.84rem"><input type="checkbox" id="selectAllApprovals" onchange="toggleSelectAllApprovals(this)"/> <span data-i18n="lbl_select_all">Select All</span></label>
@@ -1143,6 +1157,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
     <div class="page" id="page-special_calendar">
       <div class="section-title" data-i18n="pg_special_title">⭐ Special Leave Calendar</div>
       <div class="section-sub" data-i18n="pg_special_sub">Org-wide approved leave, filterable by department</div>
+      <div class="ls-wrap" id="leaveStripSc" style="margin-bottom:8px"></div>
       <div class="card">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <button class="btn btn-sm btn-outline" onclick="shiftSpecialCalendarMonth(-1)" data-i18n="btn_prev">← Prev</button>
@@ -1679,6 +1694,7 @@ let pendingDecision = null; // { requestId }
 // ข้อความฝั่งหน้าเว็บเขียนเป็นอังกฤษ → แปลเป็นไทยเมื่อเลือก TH | ข้อความ error จาก backend เป็นไทย → แปลเป็นอังกฤษเมื่อเลือก EN
 const _TH_MONTH = (m)=>{ const i=I18N.en.months.indexOf(m); return i>=0 ? I18N.th.months[i] : m; };
 const MSG_EN_TO_TH = [
+  [/^Submitting leave request\.\.\.$/, 'กำลังส่งคำขอลา...'],
   [/^✅ Password updated$/, '✅ เปลี่ยนรหัสผ่านแล้ว'],
   [/^Cancel this leave request\? This cannot be undone\.$/, 'ยกเลิกคำขอลานี้? ไม่สามารถย้อนกลับได้'],
   [/^✅ Request cancelled$/, '✅ ยกเลิกคำขอแล้ว'],
@@ -2204,7 +2220,7 @@ function showPage(id, el){
   }
   if(id==='myleave') loadMyLeave();
   if(id==='approvals') loadMyPendingRequests();
-  if(id==='approvals2'){ loadApprovals(); loadLeaveCalendar(); initTeamResultsYearSelect(); loadTeamResults(); }
+  if(id==='approvals2'){ loadLeaveStrip('team'); loadApprovals(); loadLeaveCalendar(); initTeamResultsYearSelect(); loadTeamResults(); }
   if(id==='employees'){ loadLeaveStrip(); loiPickerInit(); loadEmployees().then(populateExportFilterSelectors); populateDangerSelectors(); if(!isScopedAdmin()) loadSpecialAccessList(); primeRolloverYearInputs(); }
   if(id==='reports'){ initMyReportsYearSelect(); loadMyResolvedRequests(); loadMyFreq(); loadMyDocuments(); }
   if(id==='settings') loadSettings();
@@ -2212,7 +2228,7 @@ function showPage(id, el){
   if(id==='holidays'){ loadHolidays(); loadCompanyEvents(); }
   if(id==='next_year'){ initYearQuotas(); loadNextYearPlan(); ensureEmployeesLoaded(); }
   if(id==='login_progress'){ loadNeverLoggedIn(); loadLoginStats(); if(!isScopedAdmin()) loadBgPicker(); ensureEmployeesLoaded(); }
-  if(id==='special_calendar') loadSpecialCalendar();
+  if(id==='special_calendar'){ loadSpecialCalendar(); loadLeaveStrip('sc'); }
   if(id==='send_document'){ initSendDocPicker(); renderSendDocQueue(); loadSendDocSchedules(); }
 }
 
@@ -3422,7 +3438,8 @@ function rpPaint(){
     el.classList.toggle('rp-s', d===a); el.classList.toggle('rp-e', !!a && d===b && b!==a);
     el.classList.toggle('rp-in', !!a && d>a && d<b);
   });
-  const n = RP.s ? clientWorkingDays(RP.s, b) : 0;   // ไม่นับเสาร์-อาทิตย์/วันหยุดบริษัท
+  const rtype = RP.sId==='reqStart' ? (document.getElementById('reqType')||{}).value : '';
+  const n = RP.s ? clientWorkingDays(RP.s, b, rtype==='maternity'||rtype==='paternity') : 0;   // ปกติไม่นับเสาร์-อาทิตย์/วันหยุดบริษัท; ลาคลอดนับทุกวัน
   const info = document.getElementById('rpInfo');
   if(info) info.textContent = RP.s ? `${formatDMY(RP.s)}${b!==RP.s ? ' – '+formatDMY(b) : ''} · ${t('rp_days').replace('{n}', n)}` : t('rp_hint');
 }
@@ -3618,10 +3635,11 @@ function sickTouchesHolidayRule(startIso, endIso){
 }
 
 // นับวันทำงานในช่วงวันที่ (ตัดเสาร์-อาทิตย์และวันหยุดบริษัทที่โหลดไว้) — ใช้เดาว่าลาป่วยครบ 3 วันหรือยัง (backend นับจริงอีกครั้ง)
-function clientWorkingDays(startIso, endIso){
+function clientWorkingDays(startIso, endIso, calendarDays){
   const sd = new Date(startIso+'T00:00:00Z'), ed = new Date((endIso||startIso)+'T00:00:00Z');
   let n = 0;
   for(let d = new Date(sd), i = 0; d <= ed && i < 400; d.setUTCDate(d.getUTCDate()+1), i++){
+    if(calendarDays){ n++; continue; }   // ลาคลอด/ลาดูแลภรรยาคลอดบุตร: นับทุกวันรวมเสาร์-อาทิตย์/วันหยุด
     const w = d.getUTCDay(); if(w===0 || w===6) continue;
     const iso = d.toISOString().slice(0,10);
     if(holidaysCache.some(x=>x.holiday_date===iso)) continue;
@@ -3782,7 +3800,7 @@ async function _submitLeaveRequest(){
       const p = { leave_type, reason, dates:uniqueDates };
       if(bch.confirmed) p.bridge_confirmed = true;
       if(att.dataUrl) p.attachment_base64 = att.dataUrl;
-      await callApi('submit_leave_batch', p);
+      await withLoading(()=>callApi('submit_leave_batch', p), 'Submitting leave request...');
       okCount = uniqueDates.length;
     }catch(e){ showToast(e.message,'err'); }
     if(okCount){ showToast(t('msg_multi_ok').replace('{ok}',okCount).replace('{total}',uniqueDates.length)); resetLeaveForm(); }
@@ -3820,7 +3838,7 @@ async function _submitLeaveRequest(){
   if(bch2.confirmed) payload.bridge_confirmed = true;
 
   try{
-    await callApi('submit_leave_request', payload);
+    await withLoading(()=>callApi('submit_leave_request', payload), 'Submitting leave request...');
     showToast(t('msg_submitted'));
     resetLeaveForm();                           // ล้างข้อมูลที่กรอกให้ว่างทั้งหมด
     return;
@@ -5217,6 +5235,13 @@ function bkkDateStr(offset){
   return d.toISOString().slice(0,10);
 }
 let lsCache = null;
+// 3 ที่ใช้งาน: admin (หน้าพนักงาน, แดงดำ) · sc (ปฏิทินลาพิเศษ, เหลืองดำ) · team (คำขอของทีม, ฟ้าดำ เล็ก เฉพาะลูกน้อง)
+const LS_INST = {
+  admin:{ box:'leaveStrip',     cls:'',                   team:false },
+  sc:   { box:'leaveStripSc',   cls:' ls-yellow',         team:false },
+  team: { box:'leaveStripTeam', cls:' ls-blue ls-sm',     team:true  }
+};
+const lsCaches = {};
 // กล่อง: วันทำงานก่อนหน้า / วันนี้ / วันทำงานถัดไป (ข้ามเสาร์-อาทิตย์ เช่น วันจันทร์ → กล่องแรกเป็นวันศุกร์, วันศุกร์ → กล่องที่ 3 เป็นวันจันทร์)
 function lsDays(){
   // วันทำงาน = ไม่ใช่เสาร์-อาทิตย์ และไม่ใช่วันหยุดบริษัท (วันหยุดไม่มีใครลา → กล่องจะเลื่อนไปวันทำงานก่อนหน้า/ถัดไปแทน)
@@ -5235,14 +5260,15 @@ function lsPendingChanged(){
   try{ localStorage.setItem('loi_ls_pending', on?'1':'0'); }catch(e){}
   renderLeaveStrip();
 }
-function renderLeaveStrip(){
-  const box = document.getElementById('leaveStrip'); if(!box || !lsCache) return;
-  const showPend = document.getElementById('lsShowPending')?.getAttribute('aria-checked')!=='false';
+function renderLeaveStrip(k){
+  k = k || 'admin'; const inst = LS_INST[k];
+  const box = document.getElementById(inst.box); if(!box || !lsCaches[k]) return;
+  const showPend = k==='admin' ? document.getElementById('lsShowPending')?.getAttribute('aria-checked')!=='false' : true;
   const days = lsDays();
   const wdName = date => new Intl.DateTimeFormat(currentLang==='th'?'th-TH':'en-GB',{weekday:'long',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
   const lblOf = d => d.o===0 ? t('ls_today') : d.o===-1 ? t('ls_yesterday') : d.o===1 ? t('ls_tomorrow') : wdName(d.date);
   const pend = x => x.status!=='approved';
-  const reqs = lsCache.filter(r=>showPend || !pend(r));
+  const reqs = lsCaches[k].filter(r=>showPend || !pend(r));
   box.innerHTML = days.map(d=>{
     const list = reqs.filter(r=>r.start_date<=d.date && r.end_date>=d.date);
     const approvedPeople = new Set(list.filter(x=>!pend(x)).map(x=>x.employee?.id)).size;
@@ -5253,21 +5279,22 @@ function renderLeaveStrip(){
       return `<span class="cal-dot cal-dot-${escHtml(r.leave_type)}${pend(r)?' cal-dot-pending':''}" data-tip="${escHtml(tip)}"></span>`;
     }).join('');
     const [y,m,dd] = d.date.split('-');
-    return `<div class="ls-ticket${d.o===0?' ls-today':''}"><div class="ls-lbl">${escHtml(lblOf(d))}</div><div class="ls-date">${dd}/${m}/${y}</div>`
+    return `<div class="ls-ticket${inst.cls}${d.o===0?' ls-today':''}"><div class="ls-lbl">${escHtml(lblOf(d))}</div><div class="ls-date">${dd}/${m}/${y}</div>`
       + `<div class="ls-num">${approvedPeople}<small>${escHtml(t('ls_people'))}</small></div>`
       + (pendingPeople ? `<div class="ls-date">+${pendingPeople} ${escHtml(t('ls_pending'))}</div>` : '')
       + `<div class="ls-dots">${dots}</div></div>`;
   }).join('');
 }
-async function loadLeaveStrip(){
-  const box = document.getElementById('leaveStrip'); if(!box) return;
-  const cb = document.getElementById('lsShowPending');
+async function loadLeaveStrip(k){
+  k = k || 'admin'; const inst = LS_INST[k];
+  const box = document.getElementById(inst.box); if(!box) return;
+  const cb = k==='admin' ? document.getElementById('lsShowPending') : null;
   if(cb && !cb.dataset.init){ cb.dataset.init='1'; let v='1'; try{ v = localStorage.getItem('loi_ls_pending') ?? '1'; }catch(e){} cb.setAttribute('aria-checked', v!=='0'?'true':'false'); }
   try{
     if(!holidaysCache.length){ try{ await fetchHolidaysCache(); }catch(e){} }   // ต้องรู้วันหยุดบริษัทก่อนเลือกวันที่จะแสดง
-    const data = await callApi('get_leave_strip', (()=>{ const d=lsDays(); return { from:d[0].date, to:d[d.length-1].date }; })());
-    lsCache = data.requests || [];
-    renderLeaveStrip();
+    const data = await callApi('get_leave_strip', (()=>{ const d=lsDays(); return { from:d[0].date, to:d[d.length-1].date, team_only: inst.team }; })());
+    lsCaches[k] = data.requests || [];
+    renderLeaveStrip(k);
   }catch(e){ box.innerHTML = ''; }
 }
 
@@ -7326,7 +7353,69 @@ BG_ANIMALS['narwhal2'] = Object.assign({}, BG_ANIMALS['narwhal'], { th: 'วา�
     ]) };
 })();
 
-const BG_ORDER = ['shark','jellyfish','whale','crab','narwhal','scallop','narwhal2','turtle','eel','lionfish','orca','clownfish','lobster','angler','nautilus'];  // ลำดับในรายการเลือก (dropdown)
+// ─── ปลาสไตล์โมเสก 4 ตัว (คาร์ป · ฉลาม · ฉลามหัวค้อนแบบสลิม · ฉลามวาฬ) มุมมองจากด้านบน ───
+// โครงปลา: กระดูกสันหลัง 12 จุด (หัว→หาง) รัศมีตัวตามตาราง PROFILE × ความกว้าง · ครีบอกสามเหลี่ยม (จุด 3–5 กาง 2.4 เท่า) · หางแฉก (จุด 10–11) · แถบหลังเข้ม · ลายจุด
+// ลำตัวขยับเลื้อยด้วยระบบ wave ของ BgArt (ตัวเดียวกับสัตว์อื่น) ส่วนครีบ/หางแกว่งด้วย swing
+(function(){
+  const PROFILE = [0.55, 0.85, 1, 0.98, 0.9, 0.76, 0.6, 0.45, 0.32, 0.22, 0.16, 0.12];
+  const L = 880, X0 = 960, STEP = L/11, CY = 300;
+  function makeFish(key, th, en, colors, ratio, sz, opt){
+    opt = opt || {};
+    const half = ratio*L/2;                                   // ครึ่งความกว้างตัวที่ใหญ่ที่สุด
+    const sx = i => X0 - i*STEP;
+    const r  = i => PROFILE[i]*half;
+    const bodyDraw = g=>{                                      // ลำตัว = วงกลมเรียงตามกระดูกสันหลัง
+      g.beginPath();
+      for(let i = 0; i < 11; i++){
+        for(let k = 0; k < 7; k++){
+          const f = k/7, x = sx(i) - f*STEP, rr = r(i) + (r(i + 1) - r(i))*f;
+          g.moveTo(x + rr, CY); g.arc(x, CY, rr, 0, BG_TAU);
+        }
+      }
+      g.fill();
+    };
+    const finTop = bgPM(1, g=>{                                // ครีบอก: สามเหลี่ยม จุด 3 → จุด 5 กางออก 2.4 เท่า
+      g.beginPath(); bgPoly(g, [[sx(3), CY - r(3)*0.7], [sx(5) - 10, CY - r(5)*0.7], [sx(4) + 10, CY - half*2.4]]); g.fill();
+    }, { t:'swing', px: sx(3), py: CY - r(3)*0.7, amp: 0.1, spd: 1.1, ph: 0 });
+    const tailTop = bgPM(1, g=>{                               // หางแฉก (ครึ่งบน) จุด 10 → 11
+      g.beginPath(); bgPoly(g, [[sx(9) - 4, CY - r(9)*0.5], [sx(11) - 70, CY - half*1.55], [sx(11) - 10, CY - 4], [sx(10), CY - 2]]); g.fill();
+    }, { t:'swing', px: sx(9), py: CY, amp: 0.16, spd: 1.4, ph: 0.6 });
+    const parts = [finTop, tailTop];
+    if(opt.hammer){                                            // หัวค้อน: แผ่กว้างตั้งฉากกับลำตัว
+      parts.push(bgP(1, g=>{ g.beginPath(); bgEll(g, X0 - 6, CY, 30, half*2.2); g.fill(); }));
+      parts.push(bgPM(3, g=>{ g.beginPath(); bgEll(g, X0 + 4, CY - half*2.2 + 12, 9, 9); g.fill(); }));
+    } else {
+      parts.push(bgPM(3, g=>{ g.beginPath(); bgEll(g, sx(0) - 8, CY - r(0)*0.6, 9, 9); g.fill(); }));
+    }
+    parts.push(bgP(1, bodyDraw, null, { spine: [X0 - STEP, half*1.3] }));
+    parts.push(bgP(2, g=>{                                      // แถบหลังสีเข้ม ตามกระดูกสันหลัง
+      g.beginPath();
+      for(let i = 1; i < 10; i++){ const rr = Math.max(4, r(i)*0.32); g.moveTo(sx(i) + rr, CY); g.arc(sx(i), CY, rr, 0, BG_TAU); }
+      g.fill();
+    }));
+    if(opt.spots){                                              // ลายจุด (ตำแหน่งตายตัว ไม่สุ่ม)
+      parts.push(bgP(4, g=>{
+        g.beginPath();
+        for(let i = 1; i < 9; i++){
+          [[-0.55, 5], [0.5, 11], [0.05, 2]].forEach((d, j)=>{
+            const x = sx(i) - ((i + j*3) % 3)*9, y = CY + d[0]*r(i)*(1 + ((i*7 + j) % 3)*0.12), rr = Math.max(3.5, r(i)*0.11);
+            g.moveTo(x + rr, y); g.arc(x, y, rr, 0, BG_TAU);
+          });
+        }
+        g.fill();
+      }));
+    }
+    BG_ANIMALS[key] = { th: th, en: en, colors: colors, sz: sz, speed: opt.speed || 1, wob: 1,
+      wave: { amp: opt.amp || 56, exp: 2, base: 0.06 }, tb: 0.16, finFlap: true, parts: bgFlat(parts) };
+  }
+  //            key              th                         en                  [เข้ม, ตัว, สว่าง]                    กว้าง/ยาว sz
+  makeFish('carp',       'ปลาคาร์ป',               'Carp',                  ['#3D3428', '#8A7552', '#D8C49A'], 0.15, 0.62, { spots: true, speed: 0.9 });
+  makeFish('shark2',     'ฉลาม',                   'Shark',                 ['#4B5568', '#8794A8', '#C9D2E0'], 0.12, 0.95, { speed: 1.1 });
+  makeFish('hammer2',    'ฉลามหัวค้อน (ทรงเพรียว)', 'Hammerhead (slim)',     ['#585B60', '#9A9C9E', '#D4D6D8'], 0.10, 1.0,  { hammer: true, speed: 1.1 });
+  makeFish('whaleshark', 'ฉลามวาฬ',                'Whale Shark',           ['#34445C', '#6D83A0', '#DBE6F2'], 0.17, 1.3,  { spots: true, speed: 0.7, amp: 44 });
+})();
+
+const BG_ORDER = ['shark','jellyfish','whale','crab','narwhal','scallop','narwhal2','turtle','eel','lionfish','orca','clownfish','lobster','angler','nautilus','carp','shark2','hammer2','whaleshark'];  // ลำดับในรายการเลือก (dropdown)
 
 
 // ══════════ BG ART — ภาพพื้นหลังอนุภาคพิกเซล สัตว์ประจำเดือน (ว่ายอยู่ด้านหลังเนื้อหา) ══════════
