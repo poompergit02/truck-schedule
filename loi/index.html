@@ -220,11 +220,11 @@ nav.tabs{background:var(--white);border-bottom:1px solid var(--line);padding:0 2
 .ls-dots .cal-dot{position:relative;width:11px;height:11px;cursor:pointer}
 .ls-dots .cal-dot:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;background:#000;color:#fff;border:1px solid #ef4444;border-radius:6px;padding:4px 8px;font-size:.72rem;z-index:40;pointer-events:none}
 .ls-dots .cal-dot.cal-dot-pending{box-shadow:inset 0 0 0 2.5px var(--dc),0 2px 3px rgba(0,0,0,.5)}
-/* ธีมเหลืองดำ (ปฏิทินลาพิเศษ) */
-.ls-ticket.ls-yellow{background:linear-gradient(145deg,#141414 0%,#2b2300 100%);border-color:#ca8a04;box-shadow:0 6px 16px rgba(234,179,8,.25)}
-.ls-ticket.ls-yellow.ls-today{border-color:#facc15;box-shadow:0 6px 20px rgba(250,204,21,.45)}
-.ls-yellow .ls-lbl{color:#fde68a}.ls-yellow .ls-num{color:#facc15}.ls-yellow .ls-dots{border-top-color:rgba(250,204,21,.35)}
-.ls-yellow .ls-dots .cal-dot:hover::after{border-color:#facc15}
+/* ธีมเหลืองทองออกส้ม (ปฏิทินลาพิเศษ) */
+.ls-ticket.ls-yellow{background:linear-gradient(145deg,#fcd34d 0%,#f59e0b 50%,#ea580c 100%);border-color:#c2410c;box-shadow:0 4px 12px rgba(234,88,12,.3);color:#3b1500}
+.ls-ticket.ls-yellow.ls-today{border-color:#7c2d12;box-shadow:0 4px 18px rgba(234,88,12,.55)}
+.ls-yellow .ls-lbl{color:#5a1f00}.ls-yellow .ls-date{color:rgba(59,21,0,.75)}.ls-yellow .ls-num{color:#3b1500}.ls-yellow .ls-dots{border-top-color:rgba(90,31,0,.35)}
+.ls-yellow .ls-dots .cal-dot:hover::after{border-color:#ea580c}
 /* ธีมฟ้าดำ ขนาดเล็ก (คำขอของทีม) */
 .ls-ticket.ls-blue{background:linear-gradient(145deg,#0b0f14 0%,#0a1a2e 100%);border-color:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,.28)}
 .ls-ticket.ls-blue.ls-today{border-color:#38bdf8;box-shadow:0 4px 16px rgba(56,189,248,.45)}
@@ -507,6 +507,13 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
 @keyframes brewSteam{0%,100%{opacity:.15;transform:translateY(0) scaleY(1)}50%{opacity:.7;transform:translateY(-8px) scaleY(1.3)}}
 
 
+.lbg-row{display:grid;grid-template-columns:150px 120px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line-soft)}
+.lbg-row:first-child{border-top:0}
+.lbg-thumb{width:120px;height:68px;border-radius:8px;background:var(--line-soft) center/cover no-repeat;border:1px solid var(--line-soft)}
+.lbg-day{font-weight:700}.lbg-day small{display:block;font-weight:400;color:var(--text-dim)}
+.lbg-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbg-ctl input[type=text]{flex:1;min-width:200px}
+@media(max-width:720px){.lbg-row{grid-template-columns:1fr}}
 .empty-msg{padding:30px;text-align:center;color:var(--text-faint);font-size:.86rem}
 
 /* ══════════ MODAL ══════════ */
@@ -1125,6 +1132,13 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
           <h3 style="margin:0" data-i18n="lp_history_title">📈 Login History</h3>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <select id="loginChartType" class="exp-select" onchange="setLoginChartType(this.value)">
+              <option value="line" data-i18n="lp_ct_line">📈 Line</option>
+              <option value="bar" data-i18n="lp_ct_bar">📊 Bars</option>
+              <option value="lolli" data-i18n="lp_ct_lolli">🍭 Lollipop</option>
+              <option value="cum" data-i18n="lp_ct_cum">⛰️ Cumulative</option>
+              <option value="heat" data-i18n="lp_ct_heat">🟧 Calendar heatmap</option>
+            </select>
             <select id="loginStatsMode" class="exp-select" onchange="loadLoginStats()">
               <option value="unique" data-i18n="lp_mode_unique">Count unique users per day</option>
               <option value="all" data-i18n="lp_mode_all">Count every login</option>
@@ -1136,6 +1150,11 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
         </div>
         <div class="lp-stats" id="loginStats"></div>
         <div id="loginBars"></div>
+      </div>
+      <div class="card" id="loginBgCard" style="display:none">
+        <h3 data-i18n="lbg_title">🖼️ Login page pictures</h3>
+        <p class="hint" style="margin-bottom:12px" data-i18n="lbg_hint"></p>
+        <div id="loginBgList"></div>
       </div>
       <div class="card">
         <h3 data-i18n="lp_never_title">Never logged in</h3>
@@ -1997,14 +2016,84 @@ function applyLoginBackground(){
   try{
     const wd = new Intl.DateTimeFormat('en-US', { weekday:'short', timeZone:'Asia/Bangkok' }).format(new Date());
     const day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(wd);
-    const id = LOGIN_BG_BY_DAY[day < 0 ? 5 : day];
-    const url = `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=2560`;
-    const img = new Image();
-    img.onload = ()=>{ const el = document.getElementById('loginScreen'); if(el) el.style.setProperty('--login-bg', `url('${url}')`); };
-    img.src = url;   // โหลดสำเร็จค่อยสลับ (ไม่ขึ้นรูปว่าง ถ้าโหลดไม่ได้ก็คงรูปสำรอง)
+    const dayIdx = day < 0 ? 5 : day;
+    const setBg = url => { const img = new Image(); img.onload = ()=>{ const el = document.getElementById('loginScreen'); if(el) el.style.setProperty('--login-bg', `url('${url}')`); }; img.src = url; };   // โหลดสำเร็จค่อยสลับ
+    const id = LOGIN_BG_BY_DAY[dayIdx];
+    setBg(`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=2560`);
+    // รูปที่ admin ตั้งไว้ (ลิงก์/อัปโหลด) ทับค่าเริ่มต้น ถ้ามีของวันนี้
+    callApi_noToken('get_login_backgrounds', {}).then(r=>{ const u = r && r.days && r.days[dayIdx]; if(u) setBg(u); }).catch(()=>{});
   }catch(e){}
 }
 applyLoginBackground();
+
+// ── ADMIN: จัดการรูปหน้า Login รายวัน ──
+let loginBgState = [];
+async function loadLoginBgAdmin(){
+  const card = document.getElementById('loginBgCard'), list = document.getElementById('loginBgList'); if(!card||!list) return;
+  try{
+    const data = await callApi('get_login_bg_settings');
+    loginBgState = data.days || [];
+    card.style.display = '';
+    renderLoginBgAdmin();
+  }catch(e){ card.style.display = 'none'; }
+}
+function renderLoginBgAdmin(){
+  const list = document.getElementById('loginBgList'); if(!list) return;
+  const names = currentLang==='th' ? ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'] : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const wd = new Intl.DateTimeFormat('en-US', { weekday:'short', timeZone:'Asia/Bangkok' }).format(new Date());
+  const today = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(wd);
+  list.innerHTML = loginBgState.map(d=>{
+    const mode = d.mode === 'upload' ? 'upload' : d.mode === 'url' ? 'url' : 'default';
+    return `<div class="lbg-row" data-day="${d.day}">
+      <div class="lbg-day">${names[d.day]}${d.day===today ? `<small>● ${escHtml(t('lbg_today'))}</small>` : ''}</div>
+      <div class="lbg-thumb" style="${d.url ? `background-image:url('${escAttr(d.url)}')` : ''}" title="${escAttr(d.url ? '' : t('lbg_none'))}"></div>
+      <div class="lbg-ctl">
+        <select class="exp-select" onchange="lbgModeChange(${d.day}, this.value)">
+          <option value="default"${mode==='default'?' selected':''}>${escHtml(t('lbg_default'))}</option>
+          <option value="url"${mode==='url'?' selected':''}>${escHtml(t('lbg_link'))}</option>
+          <option value="upload"${mode==='upload'?' selected':''}>${escHtml(t('lbg_upload'))}</option>
+        </select>
+        <input type="text" id="lbgUrl${d.day}" placeholder="${escAttr(t('lbg_link_ph'))}" value="${escAttr(d.value||'')}" style="${mode==='url'?'':'display:none'}"/>
+        <input type="file" id="lbgFile${d.day}" accept="image/jpeg,image/png,image/webp" style="${mode==='upload'?'':'display:none'}"/>
+        <button class="btn btn-sm btn-primary" onclick="saveLoginBg(${d.day})">${escHtml(t('lbg_save'))}</button>
+      </div></div>`;
+  }).join('');
+}
+function lbgModeChange(day, mode){
+  const u = document.getElementById('lbgUrl'+day), f = document.getElementById('lbgFile'+day);
+  if(u) u.style.display = mode==='url' ? '' : 'none';
+  if(f) f.style.display = mode==='upload' ? '' : 'none';
+}
+// ย่อรูปก่อนอัปโหลด (ด้านยาวไม่เกิน 2560px, JPEG) ให้ไฟล์เล็กและเปิดหน้า login เร็ว
+function lbgResizeToDataUrl(file){
+  return new Promise((resolve, reject)=>{
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const max = 2560, k = Math.min(1, max/Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('Invalid image')); };
+    img.src = url;
+  });
+}
+async function saveLoginBg(day){
+  const row = document.querySelector(`.lbg-row[data-day="${day}"]`); if(!row) return;
+  const mode = row.querySelector('select').value;
+  try{
+    const payload = { day, mode };
+    if(mode==='url') payload.url = document.getElementById('lbgUrl'+day).value.trim();
+    if(mode==='upload'){
+      const f = document.getElementById('lbgFile'+day).files[0];
+      if(!f){ showToast(t('lbg_pick_file'), 'error'); return; }
+      payload.image_base64 = await lbgResizeToDataUrl(f);
+    }
+    await withLoading(()=>callApi('set_login_background', payload), 'Saving...');
+    showToast(t('lbg_saved'));
+    await loadLoginBgAdmin();
+  }catch(e){ showToast(e.message, 'error'); }
+}
 
 function doLogout(){
   if(pendingDotTimer){ clearInterval(pendingDotTimer); pendingDotTimer=null; }
@@ -2227,7 +2316,7 @@ function showPage(id, el){
   if(id==='logs'){ loadLogs(); ensureEmployeesLoaded(); }
   if(id==='holidays'){ loadHolidays(); loadCompanyEvents(); }
   if(id==='next_year'){ initYearQuotas(); loadNextYearPlan(); ensureEmployeesLoaded(); }
-  if(id==='login_progress'){ loadNeverLoggedIn(); loadLoginStats(); if(!isScopedAdmin()) loadBgPicker(); ensureEmployeesLoaded(); }
+  if(id==='login_progress'){ loadNeverLoggedIn(); loadLoginStats(); if(!isScopedAdmin()){ loadBgPicker(); loadLoginBgAdmin(); } ensureEmployeesLoaded(); }
   if(id==='special_calendar'){ loadSpecialCalendar(); loadLeaveStrip('sc'); }
   if(id==='send_document'){ initSendDocPicker(); renderSendDocQueue(); loadSendDocSchedules(); }
 }
@@ -2921,7 +3010,7 @@ const I18N = {
     lp_mode_unique:'Count unique users per day', lp_mode_all:'Count every login', lp_stat_logins_unique:'User-days (unique per day)',
     lp_stat_logins:'Total logins', lp_stat_active:'Active users', lp_stat_never:'Never logged in',
     lp_no_data:'No logins in this period', lp_top_note:'Top {n} users by number of logins', lp_never_title:'Never logged in',
-    lp_loading:'Loading…', lp_summary:'{n} of {total} employee(s) have never logged in', lp_all_in:'🎉 Everyone has logged in at least once',
+    lp_loading:'Loading…', lbg_title:'🖼️ Login page pictures', lbg_hint:'Set a picture for each weekday (Bangkok time). Use it for announcements — e.g. put a notice image on Monday. Pick a link or upload a file. "Default" uses the built-in picture.', lbg_default:'Default', lbg_link:'Image link', lbg_upload:'Upload file', lbg_save:'Save', lbg_saved:'Saved', lbg_link_ph:'https://…/picture.jpg', lbg_today:'today', lbg_none:'built-in picture', lbg_pick_file:'Choose an image first', lp_ct_line:'📈 Line', lp_ct_bar:'📊 Bars', lp_ct_lolli:'🍭 Lollipop', lp_ct_cum:'⛰️ Cumulative', lp_ct_heat:'🟧 Calendar heatmap', lp_cum_sub:'Running total of logins this month', lp_heat_less:'less', lp_heat_more:'more', lp_summary:'{n} of {total} employee(s) have never logged in', lp_all_in:'🎉 Everyone has logged in at least once',
     c_cancel:'Cancel', c_close:'Close', c_edit:'Edit', c_delete:'Delete', c_save_changes:'Save Changes',
     em_add_title:'➕ Add Employee', em_add_btn:'Add Employee', em_edit_prefix:'Edit',
     em_code_hint:'Changing the code: the employee must log in with the new code. Their past leave requests, approver links and balances follow the new code automatically.', msg_code_empty:'Employee code cannot be empty', cf_code_change:'Change employee code {old} → {new}?\n\nThe employee must log in with the NEW code from now on. This is recorded in LOI Logs.', msg_code_changed:'✅ Code changed — tell the employee to log in with the new code {new}',
@@ -3120,7 +3209,7 @@ const I18N = {
     lp_mode_unique:'นับคนไม่ซ้ำต่อวัน', lp_mode_all:'นับทุกครั้งที่ล็อกอิน', lp_stat_logins_unique:'จำนวนคน-วัน (ไม่ซ้ำในวันเดียวกัน)',
     lp_stat_logins:'จำนวนการล็อกอินรวม', lp_stat_active:'ผู้ใช้ที่ใช้งาน', lp_stat_never:'ยังไม่เคยล็อกอิน',
     lp_no_data:'ไม่มีการล็อกอินในช่วงเวลานี้', lp_top_note:'{n} อันดับแรกตามจำนวนครั้งที่ล็อกอิน', lp_never_title:'ยังไม่เคยล็อกอิน',
-    lp_loading:'กำลังโหลด…', lp_summary:'{n} จาก {total} คน ยังไม่เคยล็อกอิน', lp_all_in:'🎉 ทุกคนเคยล็อกอินอย่างน้อย 1 ครั้งแล้ว',
+    lp_loading:'กำลังโหลด…', lbg_title:'🖼️ รูปหน้า Login', lbg_hint:'ตั้งรูปให้แต่ละวันในสัปดาห์ (เวลาไทย) ใช้ลงประกาศได้ เช่นใส่รูปประกาศในวันจันทร์ เลือกเป็นลิงก์ภาพหรืออัปโหลดไฟล์ "ค่าเริ่มต้น" = ใช้รูปที่ระบบมีให้', lbg_default:'ค่าเริ่มต้น', lbg_link:'ลิงก์ภาพ', lbg_upload:'อัปโหลดไฟล์', lbg_save:'บันทึก', lbg_saved:'บันทึกแล้ว', lbg_link_ph:'https://…/picture.jpg', lbg_today:'วันนี้', lbg_none:'รูปที่ระบบมีให้', lbg_pick_file:'เลือกไฟล์รูปก่อน', lp_ct_line:'📈 เส้น', lp_ct_bar:'📊 แท่ง', lp_ct_lolli:'🍭 ลูกอม (จุด+เส้น)', lp_ct_cum:'⛰️ สะสมรวม', lp_ct_heat:'🟧 ปฏิทินความเข้ม', lp_cum_sub:'ยอด login สะสมของเดือนนี้', lp_heat_less:'น้อย', lp_heat_more:'มาก', lp_summary:'{n} จาก {total} คน ยังไม่เคยล็อกอิน', lp_all_in:'🎉 ทุกคนเคยล็อกอินอย่างน้อย 1 ครั้งแล้ว',
     c_cancel:'ยกเลิก', c_close:'ปิด', c_edit:'แก้ไข', c_delete:'ลบ', c_save_changes:'บันทึกการเปลี่ยนแปลง',
     em_add_title:'➕ เพิ่มพนักงาน', em_add_btn:'เพิ่มพนักงาน', em_edit_prefix:'แก้ไข',
     em_code_hint:'การเปลี่ยนรหัส: พนักงานต้องล็อกอินด้วยรหัสใหม่ ใบลาเก่า ผู้อนุมัติ และโควตาจะเปลี่ยนตามรหัสใหม่อัตโนมัติ', msg_code_empty:'รหัสพนักงานห้ามเป็นค่าว่าง', cf_code_change:'เปลี่ยนรหัสพนักงาน {old} → {new} ?\n\nพนักงานต้องล็อกอินด้วยรหัสใหม่นับจากนี้ และจะบันทึกไว้ใน LOI Logs', msg_code_changed:'✅ เปลี่ยนรหัสแล้ว — แจ้งพนักงานให้ล็อกอินด้วยรหัสใหม่ {new}',
@@ -3277,10 +3366,17 @@ function t(key){
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
 }
 
+function refreshDateConfirms(){
+  document.querySelectorAll('input[oninput*="updateDateConfirm"]').forEach(inp=>{
+    const m = (inp.getAttribute('oninput')||'').match(/updateDateConfirm\('([^']+)','([^']+)'\)/);
+    if(m && document.getElementById(m[2])){ const v=inp.value, el=document.getElementById(m[2]); el.textContent = v ? `📅 ${formatDMYLong(v)}` : ''; }
+  });
+}
 function setLang(lang){
   currentLang = lang;
   localStorage.setItem('loi_lang', lang);
   applyTranslations();
+  try{ refreshDateConfirms(); updateLeavePickBtn(); }catch(e){}
   updateLangButtons();
   // อัพเดตค่าคงที่ที่ผูกกับภาษา แล้วรีเฟรชหน้าปัจจุบันถ้าล็อกอินอยู่
   refreshLangDependentConstants();
@@ -3344,6 +3440,15 @@ function refreshLangDependentConstants(){
   }
 }
 
+// วันที่แบบอ่านง่ายใต้ช่องกรอก: ไทย 10/ธันวาคม/ ค.ศ. 2026 · อังกฤษ 10/December/2026
+function formatDMYLong(iso){
+  if(!iso) return '';
+  const [y,m,d] = iso.split('-');
+  try{
+    const mn = new Date(Date.UTC(+y, +m-1, +d)).toLocaleDateString(currentLang==='th' ? 'th-TH-u-ca-gregory' : 'en-GB', { month:'long', timeZone:'UTC' });
+    return currentLang==='th' ? `${d}/${mn}/ ค.ศ. ${y}` : `${d}/${mn}/${y}`;
+  }catch(e){ return formatDMY(iso); }
+}
 function formatDMY(iso){
   if(!iso) return '';
   const [y,m,d] = iso.split('-');
@@ -3376,7 +3481,7 @@ wireAllDateOverlays();
 function updateDateConfirm(inputId, confirmId){
   const val = document.getElementById(inputId).value;
   const el = document.getElementById(confirmId);
-  el.textContent = val ? `📅 ${formatDMY(val)}` : '';
+  el.textContent = val ? `📅 ${formatDMYLong(val)}` : '';
   if(['reqStart','reqEnd','reqHourDate','reqHalfDate'].includes(inputId)) checkAttachmentRequirement();   // ช่องแนบใบรับรองแพทย์/รูป ขึ้นตามวันที่ที่เลือก
 }
 
@@ -5238,7 +5343,7 @@ let lsCache = null;
 // 3 ที่ใช้งาน: admin (หน้าพนักงาน, แดงดำ) · sc (ปฏิทินลาพิเศษ, เหลืองดำ) · team (คำขอของทีม, ฟ้าดำ เล็ก เฉพาะลูกน้อง)
 const LS_INST = {
   admin:{ box:'leaveStrip',     cls:'',                   team:false },
-  sc:   { box:'leaveStripSc',   cls:' ls-yellow',         team:false },
+  sc:   { box:'leaveStripSc',   cls:' ls-yellow ls-sm',         team:false },
   team: { box:'leaveStripTeam', cls:' ls-blue ls-sm',     team:true  }
 };
 const lsCaches = {};
@@ -6598,6 +6703,65 @@ function shiftLoginStatsMonth(delta){
   loadLoginStats();
 }
 
+let loginDailyCache = null;
+function loginChartType(){ try{ return localStorage.getItem('loi_login_chart') || 'line'; }catch(e){ return 'line'; } }
+function setLoginChartType(v){ try{ localStorage.setItem('loi_login_chart', v); }catch(e){} drawLoginChart(); }
+function drawLoginChart(){
+  const barsEl = document.getElementById('loginBars'); if(!barsEl || !loginDailyCache) return;
+  const sel = document.getElementById('loginChartType'); const type = loginChartType(); if(sel) sel.value = type;
+  const d = loginDailyCache;
+  const sub = t(type==='cum' ? 'lp_cum_sub' : 'lp_chart_sub');
+  const svg = type==='bar' ? renderLoginBarSvg(d) : type==='lolli' ? renderLoginLollipopSvg(d) : type==='cum' ? renderLoginCumSvg(d) : type==='heat' ? renderLoginHeatSvg(d) : renderLoginLineSvg(d);
+  barsEl.innerHTML = `<p class="hint" style="margin-bottom:8px">${escHtml(sub)}</p>` + svg;
+}
+// กราฟแบบแกน X/Y ร่วม: ใช้กับ bar / lollipop / cumulative
+function loginAxes(daily, vals){
+  const W = 680, H = 200, padL = 34, padR = 14, padT = 14, padB = 26;
+  const innerW = W - padL - padR, innerH = H - padT - padB, n = daily.length;
+  const max = Math.max(1, ...vals);
+  const step = innerW / n;
+  const x = i => padL + step*(i + 0.5);
+  const y = v => padT + innerH - (v/max)*innerH;
+  const yTicks = [0, 0.5, 1].map(f=>{ const val = Math.round(max*f), yy = y(val);
+    return `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W-padR}" y2="${yy.toFixed(1)}" stroke="var(--line-soft)"/><text x="4" y="${(yy+3).toFixed(1)}" font-size="9" fill="var(--text-dim)">${val}</text>`; }).join('');
+  const labels = daily.map((d,i)=>`<text x="${x(i).toFixed(1)}" y="${H-8}" font-size="8" text-anchor="middle" fill="var(--text-dim)">${Number(d.date.slice(8))}</text>`).join('');
+  return { W, H, padT, innerH, step, x, y, yTicks, labels };
+}
+function renderLoginBarSvg(daily){
+  const a = loginAxes(daily, daily.map(d=>d.count)), bw = Math.max(3, a.step*0.62);
+  const bars = daily.map((d,i)=>`<rect x="${(a.x(i)-bw/2).toFixed(1)}" y="${a.y(d.count).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,a.padT+a.innerH-a.y(d.count)).toFixed(1)}" rx="2" fill="var(--plum-600)" opacity=".85"><title>${escAttr(formatDMY(d.date))}: ${d.count}</title></rect>`).join('');
+  return `<svg viewBox="0 0 ${a.W} ${a.H}" style="width:100%;height:auto;display:block">${a.yTicks}${bars}${a.labels}</svg>`;
+}
+function renderLoginLollipopSvg(daily){
+  const a = loginAxes(daily, daily.map(d=>d.count)), base = a.padT + a.innerH;
+  const g = daily.map((d,i)=>`<line x1="${a.x(i).toFixed(1)}" y1="${base}" x2="${a.x(i).toFixed(1)}" y2="${a.y(d.count).toFixed(1)}" stroke="var(--plum-600)" stroke-width="1.6" opacity=".55"/><circle cx="${a.x(i).toFixed(1)}" cy="${a.y(d.count).toFixed(1)}" r="${d.count>0?4.5:2}" fill="var(--plum-700)"><title>${escAttr(formatDMY(d.date))}: ${d.count}</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${a.W} ${a.H}" style="width:100%;height:auto;display:block">${a.yTicks}${g}${a.labels}</svg>`;
+}
+function renderLoginCumSvg(daily){
+  let run = 0; const cum = daily.map(d=> (run += d.count));
+  const a = loginAxes(daily, cum), base = a.padT + a.innerH;
+  const pts = cum.map((v,i)=>[a.x(i), a.y(v)]);
+  const line = pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const area = `${line} L${pts[pts.length-1][0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base} Z`;
+  const last = pts[pts.length-1];
+  return `<svg viewBox="0 0 ${a.W} ${a.H}" style="width:100%;height:auto;display:block"><defs><linearGradient id="lpCumGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--plum-600)" stop-opacity=".35"/><stop offset="100%" stop-color="var(--plum-600)" stop-opacity="0"/></linearGradient></defs>${a.yTicks}<path d="${area}" fill="url(#lpCumGrad)"/><path d="${line}" fill="none" stroke="var(--plum-600)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="var(--plum-700)"/><text x="${(last[0]-10).toFixed(1)}" y="${(last[1]+4).toFixed(1)}" font-size="10" text-anchor="end" font-weight="700" fill="var(--plum-700)">${run}</text>${a.labels}</svg>`;
+}
+// ปฏิทินความเข้ม: แถว = วันในสัปดาห์ (อา–ส) คอลัมน์ = สัปดาห์ของเดือน สีเข้ม = login เยอะ
+function renderLoginHeatSvg(daily){
+  const max = Math.max(1, ...daily.map(d=>d.count));
+  const first = new Date(daily[0].date + 'T00:00:00Z').getUTCDay();
+  const weeks = Math.ceil((first + daily.length)/7), cell = 30, gap = 4, padL = 34, padT = 6;
+  const W = padL + weeks*(cell+gap) + 10, H = padT + 7*(cell+gap) + 26;
+  const dow = currentLang==='th' ? ['อา','จ','อ','พ','พฤ','ศ','ส'] : ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const rows = dow.map((n,r)=>`<text x="2" y="${padT + r*(cell+gap) + cell/2 + 4}" font-size="10" fill="var(--text-dim)">${n}</text>`).join('');
+  const cells = daily.map((d,i)=>{
+    const pos = first + i, c = Math.floor(pos/7), r = pos%7, k = d.count/max;
+    const x = padL + c*(cell+gap), y = padT + r*(cell+gap);
+    return `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="5" fill="${d.count? 'var(--plum-600)' : 'var(--line-soft)'}" opacity="${d.count ? (0.2 + 0.8*k).toFixed(2) : 0.6}"><title>${escAttr(formatDMY(d.date))}: ${d.count}</title></rect><text x="${x+cell/2}" y="${y+cell/2+4}" font-size="10" text-anchor="middle" fill="${k>0.3?'#fff':'var(--text-dim)'}">${Number(d.date.slice(8))}</text>`;
+  }).join('');
+  const ly = H - 12, legend = [0.15,0.4,0.65,0.9].map((k,i)=>`<rect x="${padL + 60 + i*16}" y="${ly-9}" width="12" height="12" rx="3" fill="var(--plum-600)" opacity="${k}"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block">${rows}${cells}<text x="${padL}" y="${ly}" font-size="10" fill="var(--text-dim)">${escHtml(t('lp_heat_less'))}</text>${legend}<text x="${padL + 130}" y="${ly}" font-size="10" fill="var(--text-dim)">${escHtml(t('lp_heat_more'))}</text></svg>`;
+}
 async function loadLoginStats(){
   document.getElementById('loginStatsMonthLabel').textContent = `${MONTH_NAMES_EN[loginStatsMonth-1]} ${loginStatsYear}`;
   const statsEl = document.getElementById('loginStats');
@@ -6612,7 +6776,7 @@ async function loadLoginStats(){
       `<div class="lp-stat"><b>${users.length}</b><span>${escHtml(t('lp_stat_active'))}</span></div>` +
       `<div class="lp-stat"><b>${neverLoggedInCache.length}</b><span>${escHtml(t('lp_stat_never'))}</span></div>`;
     if(!daily.some(d=>d.count>0)){ barsEl.innerHTML = `<div class="empty-msg">${escHtml(t('lp_no_data'))}</div>`; return; }
-    barsEl.innerHTML = `<p class="hint" style="margin-bottom:8px">${escHtml(t('lp_chart_sub'))}</p>` + renderLoginLineSvg(daily);
+    loginDailyCache = daily; drawLoginChart();
   }catch(e){ barsEl.innerHTML = `<div class="empty-msg">${escHtml(e.message)}</div>`; }
 }
 
@@ -7156,20 +7320,6 @@ function bgSym(g, sx, sy, segs){
     ]) };
 })();
 
-// ─── วาฬ · น้ำเงินเทา (ลำตัวอ้วนใหญ่ ตัวโค้งตามคลื่น หางสะบัด ครีบข้างยาว) ───
-(function(){
-  BG_ANIMALS['whale'] = { th: 'วาฬ', en: 'Whale', colors: ['#14233B', '#3E5C86', '#CBDAEE'], sz: 1, speed: 0.6, wob: 0.8,
-    wave: { amp: 46, exp: 2, base: 0.03 }, tb: 0.2,
-    parts: bgFlat([
-      bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[228, 300], [190, 262], [120, 212], [34, 148], [98, 154], [152, 182], [198, 224], [236, 276]]); g.fill(); }),
-      bgP(1, g=>bgSym(g, 985, 300, [[985, 262, 965, 214, 890, 206], [800, 198, 690, 190, 590, 200], [470, 212, 360, 250, 270, 284], [250, 292, 225, 298, 205, 300]]), null, { spine: [900, 95] }),
-      bgPM(4, g=>{ g.beginPath(); bgEll(g, 730, 158, 108, 20, 0.66); g.fill(); }, { t:'swing', px: 812, py: 222, amp: 0.1, spd: 1, ph: 0 }),
-      bgP(2, g=>{ g.beginPath(); bgEll(g, 430, 300, 34, 9); g.fill(); }),
-      bgP(2, g=>{ g.beginPath(); bgEll(g, 800, 300, 20, 6); bgEll(g, 940, 300, 36, 3); g.fill(); }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 862, 240, 6, 6); g.fill(); }),
-    ]) };
-})();
-
 // ─── วาฬนาร์วาล · เทาอมฟ้า ลายจุด มีงาเกลียวยาวที่หัว ───
 (function(){
   const spots = [[640,262,13,9],[600,290,10,8],[560,254,14,10],[520,282,11,8],[480,262,13,9],[450,300,9,7],[410,272,11,8],[380,296,9,7],[350,268,10,7],[320,284,8,6],[590,326,9,7],[500,330,10,7],[430,334,8,6],[670,300,8,6],[700,280,7,5]];
@@ -7186,62 +7336,11 @@ function bgSym(g, sx, sy, segs){
     ]) };
 })();
 
-// ─── ปูแมงมุมญี่ปุ่น · แดงส้ม (ขายาวเดินสลับ ก้ามยาวไปด้านหน้า) ───
-(function(){
-  const leg = (pts, ph)=> bgPM(1, g=>{ bgLine(g, pts, 24); }, { t:'swing', px: pts[0][0], py: pts[0][1], amp: 0.13, spd: 1, ph: ph, alt: true });
-  const claw = ()=> bgPM(1, g=>{ bgLine(g, [[660, 262], [790, 222], [880, 196]], 26); g.beginPath(); bgEll(g, 902, 196, 34, 22, -0.18); g.fill(); }, { t:'swing', px: 650, py: 270, amp: 0.05, spd: 1, ph: 1 });
-  const finger = (a, ph)=> bgPM(1, g=>{ bgLine(g, a, 14); }, { t:'swing', px: a[0][0], py: a[0][1], amp: 0.16, spd: 1.4, ph: ph });
-  BG_ANIMALS['crab'] = { th: 'ปูแมงมุมญี่ปุ่น', en: 'Japanese Spider Crab', colors: ['#6E1D10', '#E0603A', '#FFD8BA'], sz: 1, speed: 0.5, wob: 0.8,
-    wave: { amp: 5, exp: 1, base: 1 }, tb: 0.24,
-    parts: bgFlat([
-      leg([[612, 224], [672, 130], [770, 36]], 0), leg([[576, 216], [604, 112], [616, 16]], Math.PI),
-      leg([[536, 216], [520, 112], [470, 24]], 0), leg([[496, 228], [430, 156], [330, 76]], Math.PI),
-      claw(), finger([[925, 190], [988, 176]], 0), finger([[925, 204], [988, 202]], Math.PI),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 560, 300, 112, 88); bgEll(g, 650, 300, 52, 46); g.fill(); }, null, { spine: [700, 60] }),
-      bgP(2, g=>{ g.beginPath(); bgPoly(g, [[690, 282], [756, 300], [690, 318]]); g.fill(); }),
-      bgPM(4, g=>{ g.beginPath(); bgEll(g, 520, 250, 17, 12); bgEll(g, 582, 246, 15, 11); bgEll(g, 548, 282, 12, 10); g.fill(); }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 674, 266, 7, 7); g.fill(); }),
-    ]) };
-})();
-
-// ─── หอยเชลล์ · ส้มทอง (เปลือกพัดกางสลับหุบ มีตาเรียงริมเปลือก) ───
-(function(){
-  const CX = 610, CY = 300, R = 262, HX = 362;
-  const rim = a=>{ const bx = HX - CX, c = bx*bx - R*R, b = 2*bx*Math.cos(a), d = (-b + Math.sqrt(b*b - 4*c))/2; return [HX + d*Math.cos(a), CY + d*Math.sin(a)]; };
-  const ang = []; for(let k = -6; k <= 6; k++) ang.push(k*0.2);
-  const clap = { t:'flap', py: 300, lo: 0.58, spd: 0.7, ph: 0 };
-  BG_ANIMALS['scallop'] = { th: 'หอยเชลล์', en: 'Scallop', colors: ['#7A3416', '#E8A23C', '#FFF1C8'], sz: 1, speed: 0.5, wob: 1.4,
-    wave: { amp: 0, exp: 1, base: 1 }, tb: 0.28,
-    parts: bgFlat([
-      bgP(1, g=>{ g.beginPath(); bgEll(g, CX, CY, R, R); ang.forEach(a=>{ const q = rim(a); bgEll(g, q[0], q[1], 22, 22); }); g.fill(); }, clap),
-      bgP(4, g=>{ g.lineWidth = 8; g.lineCap = 'round'; ang.forEach(a=>{ const q = rim(a); g.beginPath(); g.moveTo(HX + 34*Math.cos(a), CY + 34*Math.sin(a)); g.lineTo(q[0] - 8*Math.cos(a), q[1] - 8*Math.sin(a)); g.stroke(); }); }, clap),
-      bgP(2, g=>{ g.beginPath(); bgPoly(g, [[316, 176], [396, 232], [396, 368], [316, 424]]); g.fill(); }),
-      bgP(3, g=>{ g.beginPath(); for(let k = -5; k <= 5; k++){ const a = k*0.22, q = rim(a); bgEll(g, q[0] - 22*Math.cos(a), q[1] - 22*Math.sin(a), 6, 6); } g.fill(); }, clap),
-    ]) };
-})();
-
 // ─── 02 · วาฬนาร์วาล ผิว/สีการกะพริบแบบหอยเชลล์ (ส้มทองไล่เฉด) ───
-BG_ANIMALS['narwhal2'] = Object.assign({}, BG_ANIMALS['narwhal'], { th: 'วาฬนาร์วาล 2', en: 'Narwhal 2', colors: BG_ANIMALS['scallop'].colors.slice(), edgeDepth: 2, edgeKeep: 0.35 });
+BG_ANIMALS['narwhal2'] = Object.assign({}, BG_ANIMALS['narwhal'], { th: 'วาฬนาร์วาล 2', en: 'Narwhal 2', colors: ['#7A3416', '#E8A23C', '#FFF1C8'], edgeDepth: 2, edgeKeep: 0.35 });
 
 
 // ═══ สัตว์ทะเลชุดใหม่ 10 ตัว (เคลื่อนไหวช้าๆ ระดับเดียวกับแมงกะพรุน) ═══
-// ─── 2) เต่าทะเล · เขียวมะกอก ───
-(function(){
-  const fl = (pts, amp, ph)=> bgPM(1, g=>{ g.beginPath(); bgPoly(g, pts); g.fill(); }, { t:'swing', px: pts[0][0], py: pts[0][1], amp: amp, spd: 1, ph: ph, alt: true });
-  BG_ANIMALS['turtle'] = { th: 'เต่าทะเล', en: 'Sea Turtle', colors: ['#16301C', '#5E9A4A', '#E9F2B8'], sz: 1, speed: 0.5, wob: 0.9,
-    wave: { amp: 6, exp: 1, base: 1 }, tb: 0.3,
-    parts: bgFlat([
-      fl([[700, 224], [760, 160], [800, 60], [722, 100], [640, 190]], 0.18, 0),
-      fl([[420, 232], [380, 190], [330, 120], [300, 170], [352, 230]], 0.12, 1.5),
-      bgP(1, g=>{ g.beginPath(); bgChain(g, [[320, 300], [270, 300], [240, 300], [200, 304]], 14, 3, 12); g.fill(); }, { t:'swing', px: 330, py: 300, amp: 0.1, spd: 1, ph: 0 }),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 540, 300, 210, 160); g.fill(); }, null, { spine: [700, 40] }),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 850, 300, 74, 52); g.fill(); }, { t:'swing', px: 760, py: 300, amp: 0.07, spd: 0.7, ph: 0 }),
-      bgP(2, g=>{ g.beginPath(); [[540,300,70,52],[430,250,44,36],[430,350,44,36],[650,250,44,36],[650,350,44,36],[540,210,50,28],[540,390,50,28]].forEach(s=> bgEll(g, s[0], s[1], s[2], s[3])); g.fill(); }),
-      bgP(4, g=>{ g.beginPath(); bgEll(g, 540, 300, 28, 20); g.fill(); }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 880, 270, 7, 7); g.fill(); }),
-    ]) };
-})();
-
 // ─── 8) ปลาไหลมอเรย์ · เขียวมะกอก ลำตัวยาวส่ายเป็นคลื่น ───
 (function(){
   BG_ANIMALS['eel'] = { th: 'ปลาไหลมอเรย์', en: 'Moray Eel', colors: ['#2B2A0E', '#9A9A3A', '#F4F0B0'], sz: 1, speed: 0.55, wob: 1,
@@ -7268,88 +7367,6 @@ BG_ANIMALS['narwhal2'] = Object.assign({}, BG_ANIMALS['narwhal'], { th: 'วา�
       bgP(2, g=>{ g.beginPath(); for(let k = 0; k < 6; k++){ const x = 760 - k*70; bgPoly(g, [[x, 222], [x + 22, 222], [x + 12, 378], [x - 10, 378]]); } g.fill(); }),
       spn(),
       bgPM(3, g=>{ g.beginPath(); bgEll(g, 862, 262, 8, 8); g.fill(); }),
-    ]) };
-})();
-
-// ─── ออร์ก้า (วาฬเพชฌฆาต) · ดำขาว ───
-(function(){
-  BG_ANIMALS['orca'] = { th: 'วาฬเพชฌฆาต', en: 'Orca', colors: ['#1E2C45', '#506A90', '#F4F8FC'], sz: 1, speed: 0.6, wob: 0.9,
-    wave: { amp: 44, exp: 2, base: 0.04 }, tb: 0.22,
-    parts: bgFlat([
-      bgPM(2, g=>{ g.beginPath(); bgPoly(g, [[214, 300], [176, 268], [104, 226], [34, 160], [98, 170], [150, 200], [192, 250], [220, 282]]); g.fill(); }),
-      bgP(2, g=>bgSym(g, 988, 300, [[988, 262, 960, 224, 880, 214], [780, 202, 640, 196, 520, 206], [400, 218, 300, 248, 226, 286], [206, 294, 190, 298, 172, 300]]), null, { spine: [900, 90] }),
-      bgPM(2, g=>{ g.beginPath(); bgEll(g, 730, 176, 74, 20, 0.7); g.fill(); }, { t:'swing', px: 790, py: 222, amp: 0.12, spd: 1, ph: 0 }),
-      bgPM(4, g=>{ g.beginPath(); bgEll(g, 872, 238, 42, 13, -0.35); g.fill(); }),
-      bgPM(4, g=>{ g.beginPath(); bgEll(g, 470, 276, 190, 16, 0.07); g.fill(); }),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 600, 300, 120, 18); g.fill(); }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 920, 252, 6, 6); g.fill(); }),
-    ]) };
-})();
-
-// ─── ปลาการ์ตูน · ส้มลายขาว ───
-(function(){
-  BG_ANIMALS['clownfish'] = { th: 'ปลาการ์ตูน', en: 'Clownfish', colors: ['#6A2208', '#F2701F', '#FFF0DC'], sz: 1, speed: 0.55, wob: 1.1,
-    wave: { amp: 22, exp: 1.8, base: 0.1 }, tb: 0.26,
-    parts: bgFlat([
-      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[350, 300], [250, 220], [190, 240], [214, 300], [190, 360], [250, 380]]); g.fill(); }, { t:'swing', px: 350, py: 300, amp: 0.16, spd: 1, ph: 0 }),
-      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[760, 210], [700, 130], [560, 110], [470, 170], [430, 224]]); g.fill(); }, { t:'swing', px: 600, py: 210, amp: 0.05, spd: 1, ph: 0 }),
-      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[640, 390], [600, 450], [520, 430], [500, 380]]); g.fill(); }),
-      bgP(1, g=>bgSym(g, 900, 300, [[900, 250, 850, 204, 750, 196], [640, 188, 500, 206, 420, 244], [380, 266, 360, 288, 346, 300]]), null, { spine: [750, 70] }),
-      bgP(4, g=>{ g.beginPath(); bgEll(g, 770, 300, 17, 100); bgEll(g, 590, 300, 20, 112); bgEll(g, 430, 300, 12, 56); g.fill(); }),
-      bgP(2, g=>{ g.lineWidth = 4; g.lineCap = 'round'; [[752,300,100],[608,300,112],[444,300,58]].forEach(s=>{ [-1, 1].forEach(sd=>{ g.beginPath(); g.arc(s[0] + sd*17, s[1], s[2], -1.5, 1.5); g.stroke(); }); }); }),
-      bgPM(1, g=>{ g.beginPath(); bgEll(g, 700, 340, 44, 14, 0.5); g.fill(); }, { t:'swing', px: 740, py: 330, amp: 0.25, spd: 1.4, ph: 0 }),
-      bgP(3, g=>{ g.beginPath(); bgEll(g, 836, 268, 10, 10); g.fill(); }),
-    ]) };
-})();
-
-// ─── กุ้งมังกร · แดงส้ม ───
-(function(){
-  const leg = (x, ph)=> bgPM(1, g=>{ bgLine(g, [[x, 250], [x + 10, 190], [x - 20, 150]], 14); }, { t:'swing', px: x, py: 250, amp: 0.15, spd: 1, ph: ph, alt: true });
-  const claw = ()=> bgPM(1, g=>{ bgLine(g, [[760, 252], [850, 190], [930, 176]], 28); g.beginPath(); bgEll(g, 956, 176, 36, 22, -0.1); g.fill(); }, { t:'swing', px: 760, py: 260, amp: 0.06, spd: 1, ph: 1 });
-  const ant = ()=> bgPM(4, g=>{ bgLine(g, [[830, 286], [920, 250], [995, 200]], 6); }, { t:'swing', px: 830, py: 290, amp: 0.1, spd: 0.8, ph: 0.5 });
-  BG_ANIMALS['lobster'] = { th: 'กุ้งมังกร', en: 'Lobster', colors: ['#4A0C0C', '#C23A22', '#FFD2B0'], sz: 1, speed: 0.5, wob: 0.8,
-    wave: { amp: 8, exp: 1.2, base: 0.5 }, tb: 0.24,
-    parts: bgFlat([
-      leg(700, 0), leg(630, Math.PI), leg(560, 0), leg(490, Math.PI),
-      claw(), ant(),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 660, 300, 150, 62); bgEll(g, 800, 300, 70, 46); g.fill(); }, null, { spine: [800, 50] }),
-      bgP(1, g=>{ g.beginPath(); for(let k = 0; k < 5; k++){ bgEll(g, 460 - k*58, 300, 36 - k*3, 52 - k*7); } g.fill(); }, { t:'swing', px: 520, py: 300, amp: 0.05, spd: 1, ph: 0 }),
-      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[190, 300], [120, 240], [60, 270], [90, 300], [60, 330], [120, 360]]); g.fill(); }, { t:'swing', px: 200, py: 300, amp: 0.12, spd: 1, ph: 1 }),
-      bgP(2, g=>{ g.beginPath(); bgPoly(g, [[820, 282], [880, 300], [820, 318]]); g.fill(); }),
-      bgP(4, g=>{ g.beginPath(); for(let k = 0; k < 5; k++){ bgEll(g, 460 - k*58, 300, 8, 28 - k*4); } g.fill(); }),
-      bgPM(3, g=>{ g.beginPath(); bgEll(g, 836, 270, 7, 7); g.fill(); }),
-    ]) };
-})();
-
-// ─── ปลาตกเบ็ด · ม่วงเข้ม มีเหยื่อเรืองแสง ───
-(function(){
-  BG_ANIMALS['angler'] = { th: 'ปลาตกเบ็ด', en: 'Anglerfish', colors: ['#150C26', '#5A4686', '#FFE9A8'], sz: 1, speed: 0.5, wob: 1.1,
-    wave: { amp: 12, exp: 1.4, base: 0.3 }, tb: 0.3,
-    parts: bgFlat([
-      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[330, 300], [230, 220], [150, 250], [190, 300], [150, 350], [230, 380]]); g.fill(); }, { t:'swing', px: 330, py: 300, amp: 0.16, spd: 1, ph: 0 }),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 560, 310, 270, 210); bgEll(g, 780, 320, 130, 120); g.fill(); }, null, { spine: [700, 50] }),
-      bgP(2, g=>{ g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); g.moveTo(900, 330); g.quadraticCurveTo(760, 440, 600, 380); g.stroke(); }),
-      bgP(4, g=>{ g.beginPath(); for(let k = 0; k < 9; k++){ const t = k/8, x = 880 - t*250, y = 346 + Math.sin(t*3.0)*40 + t*30; bgPoly(g, [[x - 8, y - 4], [x + 8, y - 4], [x, y - 28]]); } g.fill(); }),
-      bgP(2, g=>{ g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(760, 140); g.quadraticCurveTo(800, 40, 900, 62); g.stroke(); }, { t:'swing', px: 760, py: 150, amp: 0.1, spd: 0.8, ph: 0 }),
-      bgP(4, g=>{ g.beginPath(); bgEll(g, 912, 66, 30, 30); g.fill(); }, { t:'swing', px: 760, py: 150, amp: 0.1, spd: 0.8, ph: 0 }),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 600, 450, 70, 20, 0.5); g.fill(); }, { t:'swing', px: 600, py: 440, amp: 0.2, spd: 1.3, ph: 0 }),
-      bgP(4, g=>{ g.beginPath(); bgEll(g, 780, 250, 24, 24); g.fill(); }),
-      bgP(3, g=>{ g.beginPath(); bgEll(g, 780, 250, 11, 11); g.fill(); }),
-    ]) };
-})();
-
-// ─── หอยงวงช้าง (นอติลุส) · ครีมส้ม ───
-(function(){
-  const tent = (y, ey, ph)=> bgP(4, g=>{ g.beginPath(); bgChain(g, [[860, y], [920, (y + ey)/2], [960, ey], [995, ey + (ey - y)*0.4]], 7, 2, 18); g.fill(); }, { t:'swing', px: 860, py: 330, amp: 0.1, spd: 1, ph: ph });
-  BG_ANIMALS['nautilus'] = { th: 'หอยงวงช้าง', en: 'Nautilus', colors: ['#5C2410', '#E2A66E', '#FFF6E6'], sz: 1, speed: 0.5, wob: 1.2,
-    wave: { amp: 6, exp: 1, base: 1 }, tb: 0.3,
-    parts: bgFlat([
-      tent(300, 250, 0), tent(320, 290, 0.8), tent(340, 340, 1.6), tent(356, 390, 2.4), tent(310, 220, 3.2),
-      bgP(1, g=>{ g.beginPath(); bgEll(g, 540, 300, 250, 235); bgEll(g, 780, 340, 100, 80); g.fill(); }, null, { spine: [700, 40] }),
-      bgP(2, g=>{ g.lineWidth = 13; g.lineCap = 'round'; for(let k = 0; k < 10; k++){ const a = 3.45 + k*0.27; g.beginPath(); g.moveTo(520 + Math.cos(a)*70, 330 + Math.sin(a)*70); g.lineTo(520 + Math.cos(a)*222, 330 + Math.sin(a)*222); g.stroke(); } }),
-      bgP(4, g=>{ g.lineWidth = 8; g.beginPath(); g.arc(520, 330, 52, 0, 5.2); g.stroke(); g.beginPath(); g.arc(520, 330, 24, 0, 4.4); g.stroke(); }),
-      bgP(2, g=>{ g.beginPath(); bgEll(g, 806, 336, 58, 34); g.fill(); }),
-      bgP(3, g=>{ g.beginPath(); bgEll(g, 836, 312, 10, 10); g.fill(); }),
     ]) };
 })();
 
@@ -7410,12 +7427,107 @@ BG_ANIMALS['narwhal2'] = Object.assign({}, BG_ANIMALS['narwhal'], { th: 'วา�
   }
   //            key              th                         en                  [เข้ม, ตัว, สว่าง]                    กว้าง/ยาว sz
   makeFish('carp',       'ปลาคาร์ป',               'Carp',                  ['#3D3428', '#8A7552', '#D8C49A'], 0.15, 0.62, { spots: true, speed: 0.9 });
-  makeFish('shark2',     'ฉลาม',                   'Shark',                 ['#4B5568', '#8794A8', '#C9D2E0'], 0.12, 0.95, { speed: 1.1 });
-  makeFish('hammer2',    'ฉลามหัวค้อน (ทรงเพรียว)', 'Hammerhead (slim)',     ['#585B60', '#9A9C9E', '#D4D6D8'], 0.10, 1.0,  { hammer: true, speed: 1.1 });
-  makeFish('whaleshark', 'ฉลามวาฬ',                'Whale Shark',           ['#34445C', '#6D83A0', '#DBE6F2'], 0.17, 1.3,  { spots: true, speed: 0.7, amp: 44 });
 })();
 
-const BG_ORDER = ['shark','jellyfish','whale','crab','narwhal','scallop','narwhal2','turtle','eel','lionfish','orca','clownfish','lobster','angler','nautilus','carp','shark2','hammer2','whaleshark'];  // ลำดับในรายการเลือก (dropdown)
+// ─── สัตว์ทะเลใหม่ 7 ตัว (มุมมองจากด้านบน หันหัวไปทางขวา) ───
+// ปลากระเบนราหู · ปักเป้า · ปลาหมึก · ปลาดาบ · โลมา · ปลาหมึกยักษ์ · ปลาดาว
+(function(){
+  const eye = (x, y, r)=> bgPM(3, g=>{ g.beginPath(); bgEll(g, x, y, r || 8, r || 8); g.fill(); });
+
+  // ปลากระเบนราหู: ปีกกว้างกระพือพร้อมกันทั้งสองข้าง
+  const wing = ()=> bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[820, 292], [700, 150], [520, 50], [380, 40], [430, 150], [470, 292]]); g.fill(); }, { t:'swing', px: 640, py: 292, amp: 0.13, spd: 0.8, ph: 0 });
+  BG_ANIMALS['manta'] = { th: 'ปลากระเบนราหู', en: 'Manta Ray', colors: ['#0F1A2B', '#2E4A6B', '#E8F0F8'], sz: 1, speed: 0.6, wob: 1,
+    wave: { amp: 14, exp: 1.4, base: 0.3 }, tb: 0.3,
+    parts: bgFlat([
+      wing(),
+      bgP(1, g=>{ g.beginPath(); bgChain(g, [[430, 300], [330, 300], [200, 300], [40, 300]], 12, 2, 20); g.fill(); }, { t:'swing', px: 440, py: 300, amp: 0.12, spd: 1, ph: 0 }),
+      bgP(1, g=>{ g.beginPath(); bgEll(g, 640, 300, 250, 66); bgEll(g, 840, 300, 110, 58); g.fill(); }, null, { spine: [820, 70] }),
+      bgPM(2, g=>{ g.beginPath(); bgPoly(g, [[935, 270], [985, 250], [950, 285]]); g.fill(); }, { t:'swing', px: 935, py: 280, amp: 0.2, spd: 1.2, ph: 0 }),
+      bgP(2, g=>{ g.beginPath(); bgEll(g, 600, 300, 150, 18); g.fill(); }),
+      bgP(4, g=>{ g.beginPath(); [[700, 220], [620, 190], [560, 240], [740, 260]].forEach(s=>{ bgEll(g, s[0], s[1], 11, 11); bgEll(g, s[0], 600 - s[1], 11, 11); }); g.fill(); }),
+      eye(905, 268, 8),
+    ]) };
+
+  // ปลาปักเป้า: ตัวกลมป้อม ครีบอกพัดเล็กๆ จุดด่างและหนามกระจาย
+  BG_ANIMALS['puffer'] = { th: 'ปลาปักเป้า', en: 'Pufferfish', colors: ['#4A3A12', '#D2A441', '#FFF4C9'], sz: 0.8, speed: 0.55, wob: 1.2,
+    wave: { amp: 12, exp: 1.5, base: 0.2 }, tb: 0.3,
+    parts: bgFlat([
+      bgP(1, g=>{ g.beginPath(); bgPoly(g, [[330, 300], [190, 215], [150, 255], [190, 300], [150, 345], [190, 385]]); g.fill(); }, { t:'swing', px: 330, py: 300, amp: 0.2, spd: 1.8, ph: 0 }),
+      bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[720, 160], [680, 70], [610, 60], [620, 130], [650, 180]]); g.fill(); }, { t:'swing', px: 700, py: 170, amp: 0.3, spd: 2.2, ph: 0, alt: true }),
+      bgP(1, g=>{ g.beginPath(); bgEll(g, 620, 300, 300, 250); bgEll(g, 820, 300, 150, 140); g.fill(); }, null, { spine: [800, 90] }),
+      bgP(2, g=>{ g.beginPath(); [[560, 230, 44], [470, 330, 38], [650, 360, 40], [380, 270, 28], [720, 230, 34], [540, 390, 30]].forEach(s=> bgEll(g, s[0], s[1], s[2], s[2]*0.8)); g.fill(); }),
+      bgP(4, g=>{ g.beginPath(); for(let k = 0; k < 16; k++){ const a = k*BG_TAU/16, x = 620 + Math.cos(a)*270, y = 300 + Math.sin(a)*222; bgPoly(g, [[x - 7, y - 7], [x + 7, y - 7], [x, y - 24]]); } g.fill(); }),
+      bgP(4, g=>{ g.beginPath(); bgEll(g, 860, 300, 70, 50); g.fill(); }),
+      bgPM(3, g=>{ g.beginPath(); bgEll(g, 880, 215, 20, 20); g.fill(); }),
+    ]) };
+
+  // ปลาหมึก: ลำตัวเรียวแหลม ครีบสามเหลี่ยมท้ายตัว หนวดยื่นไปข้างหน้า
+  const tentacle = (y0, ey, ph, len)=> bgP(4, g=>{ g.beginPath(); bgChain(g, [[780, y0], [850, (y0 + ey)/2], [(920 + len)/1, ey], [len + 40, ey + (ey - y0)*0.2]], 8, 2, 18); g.fill(); }, { t:'swing', px: 780, py: 300, amp: 0.1, spd: 1.2, ph: ph });
+  BG_ANIMALS['squid'] = { th: 'ปลาหมึก', en: 'Squid', colors: ['#5A1A3A', '#E27A9C', '#FFE6EE'], sz: 1, speed: 0.8, wob: 1,
+    wave: { amp: 22, exp: 1.8, base: 0.12 }, tb: 0.2,
+    parts: bgFlat([
+      tentacle(286, 240, 0, 940), tentacle(294, 270, 0.8, 960), tentacle(306, 330, 1.6, 960), tentacle(314, 360, 2.4, 940), tentacle(300, 300, 3.2, 990),
+      bgP(1, g=>bgSym(g, 40, 300, [[120, 262, 300, 210, 470, 212], [570, 214, 660, 232, 700, 270], [716, 284, 760, 296, 790, 300]]), null, { spine: [700, 70] }),
+      bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[200, 262], [90, 160], [60, 215], [110, 270]]); g.fill(); }, { t:'swing', px: 200, py: 262, amp: 0.14, spd: 1.4, ph: 0 }),
+      bgP(2, g=>{ g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(90, 300); g.lineTo(700, 300); g.stroke(); }),
+      bgP(4, g=>{ g.beginPath(); [[380, 262], [450, 340], [530, 270], [320, 340], [600, 330]].forEach(s=> bgEll(g, s[0], s[1], 9, 9)); g.fill(); }),
+      eye(745, 255, 13),
+    ]) };
+
+  // ปลาดาบ: จะงอยปากยาว หางเสี้ยวพระจันทร์
+  BG_ANIMALS['swordfish'] = { th: 'ปลาดาบ', en: 'Swordfish', colors: ['#14243F', '#4B78B5', '#E6EEF8'], sz: 1.1, speed: 1.3, wob: 0.8,
+    wave: { amp: 44, exp: 2.2, base: 0.05 }, tb: 0.14, finFlap: true,
+    parts: bgFlat([
+      bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[250, 296], [110, 150], [70, 150], [150, 290], [165, 298]]); g.fill(); }, { t:'swing', px: 240, py: 296, amp: 0.14, spd: 1.5, ph: 0 }),
+      bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[640, 244], [580, 150], [520, 120], [530, 200], [560, 248]]); g.fill(); }, { t:'swing', px: 620, py: 246, amp: 0.1, spd: 1, ph: 0.5 }),
+      bgP(1, g=>bgSym(g, 840, 300, [[800, 270, 760, 246, 660, 238], [500, 228, 340, 250, 250, 282], [230, 290, 210, 296, 190, 300]]), null, { spine: [780, 60] }),
+      bgP(2, g=>{ g.beginPath(); bgPoly(g, [[830, 294], [990, 299], [990, 301], [830, 306]]); g.fill(); }),
+      bgP(2, g=>{ g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(240, 300); g.lineTo(760, 300); g.stroke(); }),
+      eye(780, 270, 9),
+    ]) };
+
+  // โลมา: ตัวทรงตอร์ปิโด จมูกยื่น หางแนวนอนสะบัดขึ้นลง
+  BG_ANIMALS['dolphin'] = { th: 'โลมา', en: 'Dolphin', colors: ['#2B3A4C', '#7E95AD', '#EEF3F8'], sz: 1.05, speed: 1.1, wob: 1,
+    wave: { amp: 56, exp: 2, base: 0.06 }, tb: 0.16, finFlap: true,
+    parts: bgFlat([
+      bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[250, 298], [120, 200], [60, 220], [140, 300]]); g.fill(); }, { t:'swing', px: 240, py: 298, amp: 0.16, spd: 1.3, ph: 0 }),
+      bgPM(1, g=>{ g.beginPath(); bgPoly(g, [[700, 252], [640, 140], [580, 130], [600, 230]]); g.fill(); }, { t:'swing', px: 690, py: 254, amp: 0.12, spd: 1.1, ph: 0.4, alt: true }),
+      bgP(1, g=>bgSym(g, 920, 300, [[900, 268, 870, 248, 810, 244], [700, 238, 520, 234, 380, 254], [300, 266, 250, 284, 220, 298]]), null, { spine: [800, 60] }),
+      bgP(1, g=>{ g.beginPath(); bgEll(g, 940, 300, 54, 16); g.fill(); }),
+      bgP(4, g=>{ g.beginPath(); bgEll(g, 600, 300, 300, 26); g.fill(); }),
+      bgP(2, g=>{ g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(300, 300); g.lineTo(780, 300); g.stroke(); }),
+      eye(830, 268, 8),
+    ]) };
+
+  // ปลาหมึกยักษ์: หัวกลม แขน 8 เส้นพลิ้วไปด้านหลัง
+  const arm = (y0, ey, ph)=> bgP(1, g=>{ g.beginPath(); bgChain(g, [[640, y0], [480, y0 + (ey - y0)*0.2 + 40*(ph % 2 ? 1 : -1)], [300, ey], [80, ey + (ey - 300)*0.2]], 22, 3, 26); g.fill(); }, { t:'swing', px: 640, py: 300, amp: 0.12, spd: 1.1, ph: ph });
+  BG_ANIMALS['octopus'] = { th: 'ปลาหมึกยักษ์', en: 'Octopus', colors: ['#4A1208', '#D2543A', '#FFD8C8'], sz: 1, speed: 0.55, wob: 1.2,
+    wave: { amp: 18, exp: 1.3, base: 0.25 }, tb: 0.3,
+    parts: bgFlat([
+      arm(236, 140, 0), arm(262, 200, 0.8), arm(286, 250, 1.6), arm(308, 300, 2.4), arm(330, 350, 3.2), arm(346, 400, 4), arm(366, 450, 4.8), arm(246, 90, 5.6),
+      bgP(1, g=>{ g.beginPath(); bgEll(g, 760, 300, 210, 190); bgEll(g, 600, 300, 120, 140); g.fill(); }, null, { spine: [900, 120] }),
+      bgP(2, g=>{ g.beginPath(); [[720, 220, 40], [800, 340, 34], [680, 350, 28], [850, 250, 26]].forEach(s=> bgEll(g, s[0], s[1], s[2], s[2])); g.fill(); }),
+      bgP(4, g=>{ g.beginPath(); bgEll(g, 780, 300, 60, 44); g.fill(); }),
+      eye(880, 220, 17),
+    ]) };
+
+  // ปลาดาว: 5 แขน หมุนช้าๆ
+  (function(){
+    const CX = 560, CY = 300, R = 330, r = 100;
+    const star = [];
+    for(let k = 0; k < 10; k++){ const a = k*Math.PI/5, rr = k % 2 ? r : R; star.push([CX + Math.cos(a)*rr, CY + Math.sin(a)*rr]); }
+    const spin = { t:'swing', px: CX, py: CY, amp: 0.1, spd: 0.4, ph: 0 };
+    BG_ANIMALS['starfish'] = { th: 'ปลาดาว', en: 'Starfish', colors: ['#5E1B12', '#E0613A', '#FFE0B8'], sz: 0.9, speed: 0.35, wob: 1.4,
+      wave: { amp: 8, exp: 1, base: 0.6 }, tb: 0.4,
+      parts: bgFlat([
+        bgP(1, g=>{ g.beginPath(); bgPoly(g, star); bgEll(g, CX, CY, 150, 150); g.fill(); }, spin, { spine: [900, 60] }),
+        bgP(2, g=>{ g.lineWidth = 16; g.lineCap = 'round'; for(let k = 0; k < 5; k++){ const a = k*BG_TAU/5; g.beginPath(); g.moveTo(CX + Math.cos(a)*40, CY + Math.sin(a)*40); g.lineTo(CX + Math.cos(a)*(R - 50), CY + Math.sin(a)*(R - 50)); g.stroke(); } }, spin),
+        bgP(4, g=>{ g.beginPath(); for(let k = 0; k < 5; k++){ const a = k*BG_TAU/5; for(let j = 1; j < 5; j++){ const d = 60 + j*50; bgEll(g, CX + Math.cos(a)*d, CY + Math.sin(a)*d, 8, 8); } } bgEll(g, CX, CY, 24, 24); g.fill(); }, spin),
+      ]) };
+  })();
+})();
+
+const BG_ORDER = ['shark','jellyfish','narwhal2','eel','lionfish','carp','manta','puffer','squid','swordfish','dolphin','octopus','starfish'];  // ลำดับในรายการเลือก (dropdown)
 
 
 // ══════════ BG ART — ภาพพื้นหลังอนุภาคพิกเซล สัตว์ประจำเดือน (ว่ายอยู่ด้านหลังเนื้อหา) ══════════
