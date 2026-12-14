@@ -39,6 +39,20 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond','Noto Sans Thai','Noto Sans JP'
 }
 /* ปุ่มเลือกภาพพื้นหลัง (หน้า Login Progress — admin) */
 
+
+/* สวิตช์แนวตั้งธีมดำขาว (มุมมองสถานะ ปฏิทินลาพิเศษ): ลากวงกลม บน = อนุมัติแล้ว · กลาง = ทั้งคู่ · ล่าง = รออนุมัติ */
+.vsw{display:flex;align-items:flex-start;gap:12px;user-select:none;-webkit-user-select:none;outline:none}
+.vsw-track{position:relative;width:30px;height:92px;border-radius:999px;background:linear-gradient(180deg,#000 0%,#1b1b1b 100%);border:1.5px solid #000;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 0 0 3px rgba(255,255,255,.9),0 0 0 4.5px #111;touch-action:none;cursor:grab;flex:none;margin:5px 5px}
+.vsw-track:active{cursor:grabbing}
+.vsw-tick{position:absolute;left:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(255,255,255,.28)}
+.vsw-knob{position:absolute;left:3px;top:4px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#f1f1f1 55%,#cfcfcf 100%);box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 -2px 3px rgba(0,0,0,.18);transition:top .22s cubic-bezier(.3,1.4,.5,1)}
+.vsw.dragging .vsw-knob{transition:none}
+.vsw:focus-visible .vsw-track{box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 0 0 3px #fff,0 0 0 5px #6d28d9}
+.vsw-labels{position:relative;height:102px;display:flex;flex-direction:column;justify-content:space-between;padding:5px 0}
+.vsw-labels button{all:unset;cursor:pointer;font-size:.8rem;line-height:22px;height:22px;color:#8d8d8d;letter-spacing:.02em;transition:color .15s}
+.vsw-labels button:hover{color:#333}
+.vsw-labels button.on{color:#000;font-weight:700}
+
 /* ══════════ LOGIN SCREEN ══════════ */
 #loginScreen{
   /* รูปพื้นหลัง: เปลี่ยนตามวันในสัปดาห์ (ตั้งโดย admin ในหน้า Login Progress เท่านั้น) — ค่าเริ่มต้น/สำรอง: Nadezhda Moryak, Pexels (ฟรี ตาม Pexels License — https://www.pexels.com/photo/8677191/) */
@@ -1152,6 +1166,13 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
         <div class="lp-stats" id="loginStats"></div>
         <div id="loginBars"></div>
       </div>
+      <div class="card" id="ticketTipCard" style="display:none">
+        <h3 data-i18n="tt_title">💬 Leave ticket hover text</h3>
+        <p class="hint" style="margin-bottom:12px" data-i18n="tt_hint"></p>
+        <div class="tt-langs" id="ttLangs"></div>
+        <div id="ttList"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-primary btn-sm" onclick="saveTicketTips()" data-i18n="tt_save">Save</button><button class="btn btn-outline btn-sm" onclick="resetTicketTips()" data-i18n="tt_reset">Reset all to default</button></div>
+      </div>
       <div class="card" id="loginBgCard" style="display:none">
         <h3 data-i18n="lbg_title">🖼️ Login page pictures</h3>
         <p class="hint" style="margin-bottom:12px" data-i18n="lbg_hint"></p>
@@ -1194,7 +1215,10 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
           </select>
           <button class="btn btn-sm btn-outline" onclick="exportSpecialCalExcel()" data-i18n="btn_export_special">📥 Export Excel</button>
         </div>
-        <div class="ls-switch-row" style="margin:12px 0 0"><span style="display:flex;align-items:center;gap:6px;font-weight:600"><span data-i18n="sc_view_label">Show</span><select id="scStatusView" class="exp-select" onchange="setSpecialView(this.value)"><option value="approved" data-i18n="sc_view_approved">✅ Approved only</option><option value="both" data-i18n="sc_view_both">✅ + ⏳ Approved and pending</option><option value="pending" data-i18n="sc_view_pending">⏳ Pending only</option></select></span>
+        <div class="ls-switch-row" style="margin:12px 0 0"><div class="vsw" id="scViewSwitch" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0" aria-orientation="vertical">
+            <div class="vsw-track" id="scViewTrack"><i class="vsw-tick" style="top:15px"></i><i class="vsw-tick" style="top:46px"></i><i class="vsw-tick" style="top:77px"></i><div class="vsw-knob" id="scViewKnob"></div></div>
+            <div class="vsw-labels"><button type="button" data-v="approved" data-i18n="sc_view_approved">Approved only</button><button type="button" data-v="both" data-i18n="sc_view_both">Approved + pending</button><button type="button" data-v="pending" data-i18n="sc_view_pending">Pending only</button></div>
+          </div>
           <span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:600"><span data-i18n="sc_tip_label">Text style</span><select id="scTipStyle" class="exp-select" onchange="setScTipStyle(this.value)" style="max-width:300px"></select></span></div>
       </div>
 
@@ -1211,7 +1235,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
       <div class="card">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between"><h3 data-i18n="sc_chart_title" style="margin:0">📊 Employees on leave per day</h3>
           <select id="scChartLeave" class="exp-select" onchange="applySpecialCalFilters()" style="margin-left:auto"><option value="all" data-i18n="sc_leave_all">All leave types</option></select>
-          <select id="scChartType" class="exp-select" onchange="setSpecialChartType(this.value)"><option value="line" data-i18n="sc_ct_line">📈 Line</option><option value="bar" data-i18n="sc_ct_bar">📊 Bars</option><option value="area" data-i18n="sc_ct_area">🏔️ Area</option><option value="donut" data-i18n="sc_ct_donut">🍩 By leave type</option><option value="wday" data-i18n="sc_ct_wday">📅 By weekday</option></select>
+          <select id="scChartType" class="exp-select" onchange="setSpecialChartType(this.value)"><option value="line" data-i18n="sc_ct_line">📈 Line</option><option value="bar" data-i18n="sc_ct_bar">📊 Bars</option><option value="area" data-i18n="sc_ct_area">🏔️ Area</option><option value="donut" data-i18n="sc_ct_donut">🍩 By leave type</option><option value="wday" data-i18n="sc_ct_wday">📅 By weekday</option><option value="heat" data-i18n="sc_ct_heat">🟧 Calendar heatmap</option></select>
           <div class="seg" id="scChartMode"><button type="button" class="btn btn-sm btn-primary" data-mode="month" onclick="setSpecialChartMode('month')" data-i18n="sc_mode_month">Month</button><button type="button" class="btn btn-sm btn-outline" data-mode="year" onclick="setSpecialChartMode('year')" data-i18n="sc_mode_year">Year</button></div></div>
         <p class="hint" style="margin-bottom:6px"><span data-i18n="sc_chart_hint">Follows the month and filters selected above</span> · <span class="mono" id="specialChartMonth"></span></p>
         <div class="sc-summary" id="specialCalSummary"></div>
@@ -1338,6 +1362,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
             <option value="bar" data-i18n="freq_ct_bar">📊 Stacked bars</option>
             <option value="area" data-i18n="freq_ct_area">🏔️ Stacked area</option>
             <option value="donut" data-i18n="freq_ct_donut">🍩 Donut (share by type)</option>
+            <option value="heat" data-i18n="freq_ct_heat">🟧 Calendar heatmap</option>
           </select>
         </div>
         <div id="myFreqChart" style="width:100%;overflow-x:auto"></div>
@@ -2020,6 +2045,48 @@ function applyLoginBackground(){
 }
 applyLoginBackground();
 
+// ── ADMIN: แก้ข้อความที่ขึ้นเมื่อเอาเมาส์ชี้ตั๋ววันลา (ทุกประเภท · ปีนี้/ปีหน้า · 3 ภาษา) ──
+let ttState = {}, ttLang = null;
+function ttLabel(k){ return k==='annual_carry' ? t('leave_annual')+' (carry-over)' : stripLeadingSymbols(getLeaveTypeLabel(k)); }
+async function renderTicketTipAdmin(){
+  const card = document.getElementById('ticketTipCard'); if(!card) return;
+  try{ const d = await callApi('get_settings'); appSettingsCache = d.settings || appSettingsCache; }catch(e){ return; }
+  ttState = JSON.parse(JSON.stringify(ttCfg())); if(!ttLang) ttLang = currentLang;
+  card.style.display = ''; drawTicketTipAdmin();
+}
+function drawTicketTipAdmin(){
+  document.getElementById('ttLangs').innerHTML = [['th','TH'],['en','EN'],['ja','JP']].map(([l,n])=>`<button type="button" class="lang-btn${ttLang===l?' active':''}" style="color:var(--text);border-color:var(--line)" onclick="ttLang='${l}';drawTicketTipAdmin()">${n}</button>`).join('');
+  document.getElementById('ttList').innerHTML = TT_TYPES.map(k=>{
+    const e = ttState[k]||{}, def = TICKET_TIP_KEYS[k] ? I18N[ttLang][TICKET_TIP_KEYS[k]] : '';
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px">
+      <b style="font-size:.88rem">${escHtml(ttLabel(k))}</b>
+      <label style="display:block;font-size:.74rem;color:var(--text-dim);margin:8px 0 3px">${escHtml(t('tt_this_year'))}</label>
+      <textarea rows="2" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.84rem" placeholder="${escAttr(def || t('tt_none_ph'))}" oninput="ttSet('${k}',false,this.value)">${escHtml((e[ttLang]||''))}</textarea>
+      <label style="display:block;font-size:.74rem;color:var(--text-dim);margin:8px 0 3px">${escHtml(t('tt_next_year'))}</label>
+      <textarea rows="2" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.84rem" placeholder="${escAttr(t('tt_next_ph'))}" oninput="ttSet('${k}',true,this.value)">${escHtml(((e.ny||{})[ttLang]||''))}</textarea>
+    </div>`;
+  }).join('');
+}
+function ttSet(k, ny, v){ const s = ttState[k] || (ttState[k] = {}); if(ny){ (s.ny = s.ny || {})[ttLang] = v; } else s[ttLang] = v; }
+async function saveTicketTips(){
+  const out = {};
+  Object.keys(ttState).forEach(k=>{
+    const e = ttState[k], o = {}, ny = {};
+    ['th','en','ja'].forEach(l=>{ const a = String(e[l]||'').trim(), b = String((e.ny||{})[l]||'').trim(); if(a) o[l] = a; if(b) ny[l] = b; });
+    if(Object.keys(ny).length) o.ny = ny;
+    if(Object.keys(o).length) out[k] = o;
+  });
+  try{
+    await callApi('update_setting', { key:'ticket_tips', value: JSON.stringify(out) });
+    appSettingsCache['ticket_tips'] = JSON.stringify(out);
+    showToast(t('lbg_saved'));
+  }catch(e){ showToast(e.message,'err'); }
+}
+async function resetTicketTips(){
+  if(!confirm(t('tt_reset_confirm'))) return;
+  ttState = {}; await saveTicketTips(); drawTicketTipAdmin();
+}
+
 // ── ADMIN: จัดการรูปหน้า Login รายวัน ──
 let loginBgState = [];
 async function loadLoginBgAdmin(){
@@ -2310,7 +2377,7 @@ function showPage(id, el){
   if(id==='logs'){ loadLogs(); ensureEmployeesLoaded(); }
   if(id==='holidays'){ loadHolidays(); loadCompanyEvents(); }
   if(id==='next_year'){ initYearQuotas(); loadNextYearPlan(); ensureEmployeesLoaded(); }
-  if(id==='login_progress'){ loadNeverLoggedIn(); loadLoginStats(); if(!isScopedAdmin()){ loadBgPicker(); loadLoginBgAdmin(); } ensureEmployeesLoaded(); }
+  if(id==='login_progress'){ loadNeverLoggedIn(); loadLoginStats(); if(!isScopedAdmin()){ loadBgPicker(); loadLoginBgAdmin(); renderTicketTipAdmin(); } ensureEmployeesLoaded(); }
   if(id==='special_calendar'){ loadSpecialCalendar(); loadLeaveStrip('sc'); }
   if(id==='send_document'){ initSendDocPicker(); renderSendDocQueue(); loadSendDocSchedules(); }
 }
@@ -2454,6 +2521,22 @@ function renderMyFreq(){
   const offOf = base => yearMode ? (baseList.indexOf(base) - (baseList.length-1)/2) * 3 : 0;   // เลื่อนเส้นเล็กน้อยกันเส้นทับกัน
   if(!types.length){ box.innerHTML = `<div class="empty-msg">${escHtml(t('freq_none'))}</div>`; legend.innerHTML=''; return; }
   const ctype = document.getElementById('myFreqChartType')?.value || 'line';
+  if(ctype==='heat'){   // ปฏิทินเน้นความเข้ม: รายวันตลอดปี/เดือนที่เลือก (นับวันทำงานที่ลา)
+    const pad2 = x=>String(x).padStart(2,'0');
+    const from = m ? `${y}-${pad2(m)}-01` : `${y}-01-01`, to = m ? `${y}-${pad2(m)}-${pad2(n)}` : `${y}-12-31`;
+    const cnt = {};
+    myFreqCache.forEach(r=>{
+      const s = r.start_date < from ? from : r.start_date, e = r.end_date > to ? to : r.end_date; if(s > e) return;
+      const v = (metric==='days' && r.leave_unit==='hour') ? Number(r.hours_count||0)/8 : 1;
+      for(let c = new Date(s+'T00:00:00Z'), ed = new Date(e+'T00:00:00Z'); c <= ed; c.setUTCDate(c.getUTCDate()+1)){
+        const dw = c.getUTCDay(); if(dw===0 || dw===6) continue;
+        const k = c.toISOString().slice(0,10); cnt[k] = (cnt[k]||0) + v;
+      }
+    });
+    const daily = []; for(let c = new Date(from+'T00:00:00Z'), ed = new Date(to+'T00:00:00Z'); c <= ed; c.setUTCDate(c.getUTCDate()+1)){ const k = c.toISOString().slice(0,10); daily.push({ date:k, count: Math.round((cnt[k]||0)*100)/100 }); }
+    box.innerHTML = renderLoginHeatSvg(daily); legend.innerHTML = '';
+    return;
+  }
   if(ctype!=='line'){ renderFreqAlt(ctype, { series, types, labels, n, colOf, legend, box, metric }); return; }
   const W=640, H=240, L=36, R=12, T=14, B=28;
   // รายปี: รวมทุกประเภทเป็น "เส้นเดียว" (อนุมัติแล้ว) + เส้นประอ่อน (รออนุมัติ) สีไล่ผสมตามสัดส่วนประเภทของแต่ละเดือน
@@ -2702,7 +2785,8 @@ function renderNextYearBlock(ny){
       const f = fmtSignedDH(rem);
       const pct = b.total_days>0 ? Math.min(100,(b.used_days/b.total_days)*100) : 0;
       const acc = getTicketAccent(b.leave_type);
-      return `<div class="ticket" style="--tk-a:${acc.a};--tk-b:${acc.b}">
+      const nyTip = ticketTipText(b.leave_type, true);
+      return `<div class="ticket" style="--tk-a:${acc.a};--tk-b:${acc.b}"${nyTip?` data-tkbox="${escAttr(nyTip)}"`:''}>
         <div class="ticket-main">
           <div class="ticket-type">${getLeaveTypeLabel(b.leave_type)} <span class="ticket-nextyear-badge">${ny.year}</span></div>
           <div class="ticket-bar"><div class="ticket-bar-fill" style="width:${pct}%"></div></div>
@@ -2715,6 +2799,17 @@ function renderNextYearBlock(ny){
 
 // คำอธิบายประเภทการลา: เอาเมาส์ชี้การ์ดวันลา → ขึ้นกล่องข้อความ
 const TICKET_TIP_KEYS = { annual:'tip_annual', annual_prev:'tip_annual_prev', personal:'tip_personal' };
+// ข้อความเมื่อเอาเมาส์ชี้ตั๋ว: admin แก้ได้ที่หน้า Login Progress (เก็บใน setting ticket_tips = {ประเภท:{th,en,ja, ny:{th,en,ja}}}) — ว่าง = ใช้ข้อความเริ่มต้นของระบบ
+const TT_TYPES = ['annual','annual_prev','annual_urgent','sick','personal','personal_unpaid','wfh','maternity','paternity','priesthood','other','annual_carry'];
+function ttCfg(){ try{ const o = JSON.parse(appSettingsCache['ticket_tips']||'{}'); return o && typeof o==='object' ? o : {}; }catch(e){ return {}; } }
+function ticketTipText(type, ny){
+  const key = /^annual_carry_/.test(type) ? 'annual_carry' : type;
+  const e = ttCfg()[key] || {}, L = currentLang, g = (o,l)=>String((o && o[l])||'').trim();
+  const v = (ny && g(e.ny,L)) || g(e,L);
+  if(v) return v;
+  const k = TICKET_TIP_KEYS[key]; if(k) return t(k);
+  return (ny && (g(e.ny,'en')||g(e.ny,'th'))) || g(e,'en') || g(e,'th') || '';
+}
 (function(){
   let box = null;
   const get = () => box || (box = Object.assign(document.body.appendChild(document.createElement('div')), { id:'tkTipBox' }));
@@ -2734,9 +2829,9 @@ function renderBalances(balances){
     const remFmt = formatDaysHoursNice(remaining);
     const pct = b.total_days>0 ? Math.min(100,(b.used_days/b.total_days)*100) : 0;
     const acc = getTicketAccent(b.leave_type);
-    const tipKey = TICKET_TIP_KEYS[b.leave_type];
+    const tipTxt = ticketTipText(b.leave_type, false);
     return `
-      <div class="ticket" style="--tk-a:${acc.a};--tk-b:${acc.b}"${tipKey?` data-tkbox="${escAttr(t(tipKey))}"`:''}>
+      <div class="ticket" style="--tk-a:${acc.a};--tk-b:${acc.b}"${tipTxt?` data-tkbox="${escAttr(tipTxt)}"`:''}>
         <div class="ticket-main">
           <div class="ticket-type">${getLeaveTypeLabel(b.leave_type)}</div>
           <div class="ticket-bar"><div class="ticket-bar-fill" style="width:${pct}%"></div></div>
@@ -2983,6 +3078,8 @@ const I18N = {
     cal_team_title:'🗓 Team Leave Calendar', cal_my_title:'🗓️ My Leave Calendar',
     cal_team_sub_admin:'Approved leave across the whole organization',
     cal_team_sub_mgr:'Approved leave for employees who report to you (at any approval step)',
+    sc_ct_heat:'🟧 Calendar heatmap', freq_ct_heat:'🟧 Calendar heatmap',
+    tt_title:'💬 Leave ticket hover text', tt_hint:'The message shown when an employee hovers over a leave ticket on My Leave. Edit each leave type per language (TH / EN / JP). Leave a box empty to use the system default. The "next year" box is for the next-year ticket; empty = same as this year.', tt_this_year:'This year\'s ticket', tt_next_year:'Next year\'s ticket', tt_next_ph:'Empty = same as this year\'s ticket', tt_none_ph:'(no message — type one to show a tooltip)', tt_save:'Save', tt_reset:'Reset all to default', tt_reset_confirm:'Clear all custom ticket messages and use the system defaults?',
     sc_view_label:'Show', sc_view_approved:'✅ Approved only', sc_view_both:'✅ + ⏳ Approved and pending', sc_view_pending:'⏳ Pending only', sc_leave_all:'All leave types',
     sc_show_pending:'Show pending requests (hollow dots)', sc_mode_month:'Month', sc_mode_year:'Year', sc_cal_title:'🗓 Calendar', sc_chart_hint:'Follows the month and filters selected above',
     exp_title:'Export Data', exp_sub:'Download reports as Excel files',
@@ -3184,6 +3281,8 @@ const I18N = {
     cal_team_title:'🗓 ปฏิทินการลาของทีม', cal_my_title:'🗓️ ปฏิทินการลาของฉัน',
     cal_team_sub_admin:'วันลาที่อนุมัติแล้วของพนักงานทั้งองค์กร',
     cal_team_sub_mgr:'วันลาที่อนุมัติแล้วของพนักงานที่อยู่ภายใต้การอนุมัติของคุณ (ทุกลำดับขั้น)',
+    sc_ct_heat:'🟧 ปฏิทินเน้นความเข้ม', freq_ct_heat:'🟧 ปฏิทินเน้นความเข้ม',
+    tt_title:'💬 ข้อความบนตั๋ววันลา (ตอนเอาเมาส์ชี้)', tt_hint:'ข้อความที่ขึ้นเมื่อพนักงานเอาเมาส์ไปชี้ตั๋ววันลาในหน้า "วันลาของฉัน" แก้แยกตามประเภทตั๋วและภาษา (TH / EN / JP) ช่องไหนเว้นว่างจะใช้ข้อความเริ่มต้นของระบบ ช่อง "ตั๋วปีหน้า" ใช้กับตั๋วโควตาปีหน้า ถ้าเว้นว่างจะใช้ข้อความเดียวกับตั๋วปีนี้', tt_this_year:'ตั๋วปีนี้', tt_next_year:'ตั๋วปีหน้า', tt_next_ph:'เว้นว่าง = ใช้ข้อความเดียวกับตั๋วปีนี้', tt_none_ph:'(ยังไม่มีข้อความ — พิมพ์เพื่อให้ขึ้นคำอธิบาย)', tt_save:'บันทึก', tt_reset:'รีเซ็ตทั้งหมดเป็นค่าเริ่มต้น', tt_reset_confirm:'ล้างข้อความที่แก้ไว้ทั้งหมดและกลับไปใช้ข้อความเริ่มต้นของระบบ?',
     sc_view_label:'แสดง', sc_view_approved:'✅ เฉพาะอนุมัติแล้ว', sc_view_both:'✅ + ⏳ อนุมัติแล้ว และรออนุมัติ', sc_view_pending:'⏳ เฉพาะที่รออนุมัติ', sc_leave_all:'ทุกประเภทการลา',
     sc_show_pending:'แสดงรายการที่รออนุมัติ (จุดวงกลมกลวง)', sc_mode_month:'รายเดือน', sc_mode_year:'รายปี', sc_cal_title:'🗓 ปฏิทิน', sc_chart_hint:'แสดงตามเดือนและตัวกรองด้านบน',
     exp_title:'Export ข้อมูล', exp_sub:'ดาวน์โหลดรายงานเป็นไฟล์ Excel',
@@ -3422,6 +3521,17 @@ const I18N = {
     "cal_my_title": "🗓️ マイ休暇カレンダー",
     "cal_team_sub_admin": "全社の承認済み休暇",
     "cal_team_sub_mgr": "あなたに報告する社員の承認済み休暇（承認ステップを問わず）",
+    "sc_ct_heat": "🟧 カレンダーヒートマップ",
+    "tt_title": "💬 休暇チケットのホバーメッセージ",
+    "tt_hint": "「マイ休暇」で社員が休暇チケットにカーソルを合わせたときに表示されるメッセージです。休暇種別と言語（TH / EN / JP）ごとに編集できます。空欄の場合はシステム標準のメッセージを使用します。「来年のチケット」欄は来年分のチケット用で、空欄の場合は今年のチケットと同じです。",
+    "tt_this_year": "今年のチケット",
+    "tt_next_year": "来年のチケット",
+    "tt_next_ph": "空欄 = 今年のチケットと同じ",
+    "tt_none_ph": "（メッセージなし — 入力するとツールチップが表示されます）",
+    "tt_save": "保存",
+    "tt_reset": "すべて標準に戻す",
+    "tt_reset_confirm": "カスタムメッセージをすべて消去し、システム標準を使用しますか？",
+    "freq_ct_heat": "🟧 カレンダーヒートマップ",
     "sc_view_label": "表示",
     "sc_view_approved": "✅ 承認済みのみ",
     "sc_view_both": "✅ + ⏳ 承認済みと承認待ち",
@@ -5612,7 +5722,7 @@ let specialCalDeptPopulated = false;
 let specialLoadKey = '';
 let specialChartMode = 'month';
 let specialChartType = 'line';
-try{ const v = localStorage.getItem('loi_sc_ctype'); if(['line','bar','area','donut','wday'].includes(v)) specialChartType = v; }catch(e){}
+try{ const v = localStorage.getItem('loi_sc_ctype'); if(['line','bar','area','donut','wday','heat'].includes(v)) specialChartType = v; }catch(e){}
 function setSpecialChartType(v){
   specialChartType = v;
   try{ localStorage.setItem('loi_sc_ctype', v); }catch(e){}
@@ -5620,6 +5730,7 @@ function setSpecialChartType(v){
 }
 // กราฟจำนวนคนลาต่อวัน แบบอื่นๆ (ใช้ได้ทั้งโหมดเดือนและปี) daily = [{date,count}]
 function scAltChartHtml(type, daily, requests, yearMode){
+  if(type === 'heat') return renderLoginHeatSvg(daily);   // ปฏิทินเน้นความเข้ม (ใช้ตัวเดียวกับหน้า Login Progress)
   const W = 680, H = 200, padL = 34, padR = 14, padT = 14, padB = 26, innerW = W - padL - padR, innerH = H - padT - padB, n = daily.length;
   const max = Math.max(1, ...daily.map(d=>d.count));
   const y = v => padT + innerH - (v/max)*innerH;
@@ -5684,9 +5795,39 @@ function specialPendingOn(){ return specialView !== 'approved'; }   // ต้อ
 function specialViewFilter(list){
   return specialView==='both' ? list : specialView==='pending' ? list.filter(r=>r.status && r.status!=='approved') : list.filter(r=>!r.status || r.status==='approved');
 }
+const SV_ORDER = ['approved','both','pending'], SV_Y = [4, 35, 66];   // ตำแหน่งบนสุด/กลาง/ล่างสุดของวงกลม (px)
+function syncViewSwitch(){
+  const sw = document.getElementById('scViewSwitch'); if(!sw) return;
+  const i = SV_ORDER.indexOf(specialView);
+  const knob = document.getElementById('scViewKnob'); if(knob && !sw.classList.contains('dragging')) knob.style.top = SV_Y[i] + 'px';
+  sw.setAttribute('aria-valuenow', String(i)); sw.setAttribute('aria-valuetext', t('sc_view_'+specialView));
+  sw.querySelectorAll('.vsw-labels button').forEach(b=>b.classList.toggle('on', b.dataset.v===specialView));
+}
+(function initViewSwitch(){
+  const sw = document.getElementById('scViewSwitch'), track = document.getElementById('scViewTrack'), knob = document.getElementById('scViewKnob');
+  if(!sw || !track) return;
+  let dragging = false;
+  const yOf = e => Math.max(SV_Y[0], Math.min(SV_Y[2], e.clientY - track.getBoundingClientRect().top - 11));
+  track.addEventListener('pointerdown', e=>{ dragging = true; sw.classList.add('dragging'); try{ track.setPointerCapture(e.pointerId); }catch(_){} knob.style.top = yOf(e)+'px'; });
+  track.addEventListener('pointermove', e=>{ if(dragging) knob.style.top = yOf(e)+'px'; });
+  const end = e=>{
+    if(!dragging) return; dragging = false; sw.classList.remove('dragging');
+    const y = yOf(e); let best = 0; SV_Y.forEach((v,i)=>{ if(Math.abs(v-y) < Math.abs(SV_Y[best]-y)) best = i; });
+    knob.style.top = SV_Y[best]+'px';
+    if(SV_ORDER[best] !== specialView) setSpecialView(SV_ORDER[best]); else syncViewSwitch();
+  };
+  track.addEventListener('pointerup', end); track.addEventListener('pointercancel', end);
+  sw.querySelectorAll('.vsw-labels button').forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.v!==specialView) setSpecialView(b.dataset.v); }));
+  sw.addEventListener('keydown', e=>{
+    const i = SV_ORDER.indexOf(specialView);
+    if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ e.preventDefault(); if(i>0) setSpecialView(SV_ORDER[i-1]); }
+    if(e.key==='ArrowDown'||e.key==='ArrowRight'){ e.preventDefault(); if(i<2) setSpecialView(SV_ORDER[i+1]); }
+  });
+})();
 function setSpecialView(v){
   specialView = v;
   try{ localStorage.setItem('loi_sc_view', v); }catch(e){}
+  syncViewSwitch();
   loadSpecialCalendar();
 }
 function setSpecialChartMode(m){
@@ -5744,7 +5885,7 @@ async function loadSpecialCalendar(){
       specialCalDeptPopulated = true;
     }catch(e){ /* non-fatal */ }
   }
-  { const sv = document.getElementById('scStatusView'); if(sv && sv.value!==specialView) sv.value = specialView; }
+  syncViewSwitch();
   const dept = document.getElementById('specialCalDept').value;
   try{
     const key = `${specialCalYear}|${dept}|${specialPendingOn()}`;
