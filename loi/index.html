@@ -220,12 +220,11 @@ nav.tabs{background:var(--white);border-bottom:1px solid var(--line);padding:0 2
 .ls-dots .cal-dot{position:relative;width:11px;height:11px;cursor:pointer}
 .ls-dots .cal-dot:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;background:#000;color:#fff;border:1px solid #ef4444;border-radius:6px;padding:4px 8px;font-size:.72rem;z-index:40;pointer-events:none}
 .ls-dots .cal-dot.cal-dot-pending{box-shadow:inset 0 0 0 2.5px var(--dc),0 2px 3px rgba(0,0,0,.5)}
-/* ธีมเหลืองทองออกส้ม (ปฏิทินลาพิเศษ) */
-.ls-ticket.ls-yellow{background:linear-gradient(145deg,#fcd34d 0%,#f59e0b 50%,#ea580c 100%);border-color:#c2410c;box-shadow:0 4px 12px rgba(234,88,12,.3);color:#3b1500}
-.ls-ticket.ls-yellow.ls-today{border-color:#7c2d12;box-shadow:0 4px 18px rgba(234,88,12,.55)}
-.ls-yellow .ls-lbl{color:#5a1f00}.ls-yellow .ls-date{color:rgba(59,21,0,.75)}.ls-yellow .ls-num{color:#3b1500}.ls-yellow .ls-dots{border-top-color:rgba(90,31,0,.35)}
-.ls-yellow .ls-dots .cal-dot:hover::after{border-color:#ea580c}
-/* ธีมฟ้าดำ ขนาดเล็ก (คำขอของทีม) */
+/* ธีมทองดำ (ปฏิทินลาพิเศษ) */
+.ls-ticket.ls-yellow{background:linear-gradient(145deg,#0d0d0d 0%,#1c1608 100%);border-color:#c9a227;box-shadow:0 4px 12px rgba(201,162,39,.3);color:#f5e6b0}
+.ls-ticket.ls-yellow.ls-today{border-color:#f5c842;box-shadow:0 4px 18px rgba(245,200,66,.5)}
+.ls-yellow .ls-lbl{color:#e6c04f}.ls-yellow .ls-date{color:rgba(245,230,176,.7)}.ls-yellow .ls-num{color:#f5c842}.ls-yellow .ls-num small{color:#e8dcb0}.ls-yellow .ls-dots{border-top-color:rgba(230,192,79,.35)}
+.ls-yellow .ls-dots .cal-dot:hover::after{border-color:#f5c842}
 .ls-ticket.ls-blue{background:linear-gradient(145deg,#0b0f14 0%,#0a1a2e 100%);border-color:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,.28)}
 .ls-ticket.ls-blue.ls-today{border-color:#38bdf8;box-shadow:0 4px 16px rgba(56,189,248,.45)}
 .ls-blue .ls-lbl{color:#93c5fd}.ls-blue .ls-num{color:#38bdf8}.ls-blue .ls-dots{border-top-color:rgba(147,197,253,.35)}
@@ -1843,6 +1842,7 @@ const MSG_TH_TO_EN_EXACT = {
 const _UNIT_EN = x => String(x).replace(/(\d+)\s*วัน/g,'$1 day(s)').replace(/(\d+)\s*ชม\./g,'$1 hr').replace(/(\d+)\s*นาที/g,'$1 min');
 const _LT_EN = {'ลาพักร้อน':'Annual leave','ลาพักร้อนฉุกเฉิน':'Emergency annual leave','ลาพักร้อนปีที่แล้ว':'Annual leave (last year)','ลาป่วย':'Sick leave','ลากิจ':'Personal leave'};
 const MSG_TH_TO_EN_RULES = [
+  [/^ลาได้ถึงวันที่ (.*) เท่านั้น$/, 'Leave is only allowed up to $1'],
   [/^วันลาคงเหลือไม่พอ: (.+) ปี (\d+) เหลือ (.+) \(รวมใบที่รออนุมัติแล้ว\) แต่ขอลา (.+)$/s, (_,lt,y,left,need)=>`Not enough leave balance: ${_LT_EN[lt]||lt} ${y} has ${_UNIT_EN(left)} left (including pending requests) but you requested ${_UNIT_EN(need)}`],
   [/^มีคำขอลาวันนี้อยู่แล้ว( \(รออนุมัติ\))? กรุณายกเลิกคำขอเดิมก่อนจึงจะขอใหม่ได้ \((.*)\)$/s, (_,p,d)=>`You already have a${p?' pending':''} leave request on this day. Please cancel the existing request first (${d})`],
   [/^ช่วงเวลานี้ทับกับคำขอลาที่มีอยู่แล้ว \((.*)\)$/s, 'This time overlaps an existing leave request ($1)'],
@@ -1884,7 +1884,7 @@ async function callApi(action, params={}){
   const res = await fetch(API_URL, {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+SUPABASE_ANON_KEY },
-    body: JSON.stringify({ action, token, ...params }),
+    body: JSON.stringify({ action, token, lang: currentLang, ...params }),
   });
   const data = await res.json();
   if(!res.ok) throw Object.assign(new Error(localizeMsg(data.error || 'Something went wrong')), { raw: data.error || '' });
@@ -1997,7 +1997,7 @@ async function callApi_noToken(action, params){
   const res = await fetch(API_URL, {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+SUPABASE_ANON_KEY },
-    body: JSON.stringify({ action, ...params }),
+    body: JSON.stringify({ action, lang: currentLang, ...params }),
   });
   const data = await res.json();
   if(!res.ok) throw Object.assign(new Error(localizeMsg(data.error || 'Login failed')), { raw: data.error || '' });
@@ -3151,6 +3151,7 @@ const I18N = {
     cf_ny_cancel:'Cancel the scheduled transfer?', loading_ny:'Saving...',
     bg_title:'🎨 Background Art', bg_hint:'Choose the animal swimming in the background of LOI for everyone. People see a change the next time they sign in or reload.',
     bg_off:'Off (no background)', bg_saved:'✅ Background saved',
+    set_curmax_title:'Latest allowed leave date', set_curmax_desc:'Leave starting or ending after this date is blocked (e.g. 31 Mar 2027). Leave empty to use the current-year rule above.', set_curmax_clear:'Clear',
     set_curyear_title:'Leave only within the current year', set_curyear_desc:'When ON, both the start and end date must fall in the current calendar year. Use this until next year\'s quotas are in place.',
     dot_pending:'{n} request(s) waiting for your approval',
     msg_pick_one_date:'⚠️ Please pick at least one date', grp_all_apply:'one decision applies to all dates', er_note_lbl:'Reason for this edit (included in the notification email & log)', er_note_ph:'e.g. Employee selected the wrong time', er_warn_approved:'⚠️ This request is already approved. Saving will automatically adjust the leave balance and email the employee and every approver who acted on it.', set_annualthr_title:'Threshold (days)', set_annualthr_desc:'Admin is required when the total annual leave is over this many days', set_annualthr_opt:'Over {n} days ({m}+ days)', cal_show_pending:'Show pending leave (hollow dots)', sc_tip_label:'Text style', sc_tip_full:'📋 Full (name · code · type · reason)', sc_tip_name:'👤 Names only', sc_tip_code:'🔢 Employee codes only', sc_tip_chips:'🏷️ Colour chips by leave type', sc_tip_grouped:'🗂️ Grouped by leave type', sc_tip_count:'📊 Count per leave type', sc_tip_col2:'▥ 2 columns (names)', sc_tip_col3:'▦ 3 columns (small names)', sc_tip_top5:'🔝 First 5 + “and N more”', sc_tip_panel:'🖱️ Click a day → details below the calendar', sc_tip_more:'and {n} more', sc_tip_hint:'Click a day to see who is on leave', sc_tip_total:'on leave', msg_multi_ok:'✅ Submitted {ok} of {total} date(s)', msg_multi_fail:'⚠️ {n} failed: {err}',
@@ -3350,6 +3351,7 @@ const I18N = {
     cf_ny_cancel:'ยกเลิกการตั้งเวลาย้ายข้อมูล?', loading_ny:'กำลังบันทึก...',
     bg_title:'🎨 ภาพพื้นหลัง', bg_hint:'เลือกสัตว์ที่ว่ายเป็นพื้นหลังของ LOI สำหรับทุกคน ผู้ใช้จะเห็นการเปลี่ยนแปลงเมื่อเข้าสู่ระบบหรือโหลดหน้าใหม่ครั้งถัดไป',
     bg_off:'ปิด (ไม่มีพื้นหลัง)', bg_saved:'✅ บันทึกภาพพื้นหลังแล้ว',
+    set_curmax_title:'วันที่ลาได้ไกลสุด', set_curmax_desc:'ห้ามลาที่เริ่มหรือสิ้นสุดหลังวันที่นี้ (เช่น 31/03/2027) ถ้าเว้นว่างจะใช้กฎ "ภายในปีปัจจุบัน" ด้านบน', set_curmax_clear:'ล้าง',
     set_curyear_title:'ลาได้เฉพาะภายในปีปัจจุบัน', set_curyear_desc:'เมื่อเปิด วันเริ่มและวันสิ้นสุดการลาต้องอยู่ในปีปัจจุบันเท่านั้น (ใช้ระหว่างที่ยังไม่ได้ย้ายโควตาปีหน้า)',
     dot_pending:'มี {n} คำขอรอการอนุมัติจากคุณ',
     msg_pick_one_date:'⚠️ กรุณาเลือกอย่างน้อย 1 วัน', grp_all_apply:'กดครั้งเดียวมีผลทุกวัน', er_note_lbl:'เหตุผลที่แก้ไข (แสดงในอีเมลแจ้งและบันทึกใน log)', er_note_ph:'เช่น พนักงานเลือกเวลาผิด', er_warn_approved:'⚠️ คำขอนี้อนุมัติแล้ว เมื่อบันทึก ระบบจะปรับโควตาวันลาให้อัตโนมัติ และส่งอีเมลแจ้งพนักงานกับผู้อนุมัติทุกคนที่เคยพิจารณา', set_annualthr_title:'เกณฑ์จำนวนวัน', set_annualthr_desc:'ต้องให้ Admin อนุมัติเมื่อลาพักร้อนรวมเกินจำนวนวันที่เลือก', set_annualthr_opt:'เกิน {n} วัน (ตั้งแต่ {m} วันขึ้นไป)', cal_show_pending:'แสดงวันลาที่รออนุมัติ (จุดวงกลมกลวง)', sc_tip_label:'รูปแบบข้อความ', sc_tip_full:'📋 เต็ม (ชื่อ · รหัส · ประเภท · เหตุผล)', sc_tip_name:'👤 เฉพาะชื่อ', sc_tip_code:'🔢 เฉพาะรหัสพนักงาน', sc_tip_chips:'🏷️ ชิปสีตามประเภทลา', sc_tip_grouped:'🗂️ จัดกลุ่มตามประเภทลา', sc_tip_count:'📊 สรุปจำนวนต่อประเภทลา', sc_tip_col2:'▥ 2 คอลัมน์ (ชื่อ)', sc_tip_col3:'▦ 3 คอลัมน์ (ชื่อตัวเล็ก)', sc_tip_top5:'🔝 5 คนแรก + “อีก N คน”', sc_tip_panel:'🖱️ กดที่วัน → ดูรายละเอียดใต้ปฏิทิน', sc_tip_more:'และอีก {n} คน', sc_tip_hint:'กดที่วันเพื่อดูว่าใครลา', sc_tip_total:'คนลา', msg_multi_ok:'✅ ยื่นสำเร็จ {ok} จาก {total} วัน', msg_multi_fail:'⚠️ ล้มเหลว {n} รายการ: {err}',
@@ -3994,6 +3996,9 @@ const I18N = {
     "bg_hint": "LOIの背景を泳ぐ動物を全員分選択します。次回のログイン時または再読み込み時に反映されます。",
     "bg_off": "オフ（背景なし）",
     "bg_saved": "✅ 背景を保存しました",
+    "set_curmax_title": "休暇を取得できる最終日",
+    "set_curmax_desc": "この日付より後に開始・終了する休暇はブロックされます（例：2027年3月31日）。空欄の場合は上記の「当年内」ルールを使用します。",
+    "set_curmax_clear": "クリア",
     "set_curyear_title": "当年内のみ休暇を許可",
     "set_curyear_desc": "ONの場合、開始日と終了日の両方が当年の暦年内である必要があります。来年の付与日数が設定されるまで使用してください。",
     "dot_pending": "あなたの承認待ちの申請が {n} 件あります",
@@ -4048,7 +4053,7 @@ function monthShort(){
        : currentLang==='ja' ? ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']
        : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 }
-function syncMyLang(){ try{ if(localStorage.getItem('loi_token')) callApi('set_my_language',{lang:currentLang}).catch(()=>{}); }catch(e){} }
+function syncMyLang(){}   // ไม่ใช้แล้ว: ภาษาอีเมลส่งไปกับทุกคำขอ (lang) แทน
 
 function t(key){
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
@@ -6892,6 +6897,24 @@ function renderSettingsGroups(settings){
     </div>`;
   return exemptHtml + warnHtml + attachHtml;
 }
+// ตั้งวันที่สูงสุดที่ลาได้ (ใต้สวิตช์ "ลาเฉพาะภายในปีปัจจุบัน") — ว่าง = ใช้กฎเดิม คือต้องอยู่ในปีปัจจุบัน
+function curMaxHtml(settings){
+  const v = /^\d{4}-\d{2}-\d{2}$/.test(String((settings||{})['leave_max_date']||'')) ? settings['leave_max_date'] : '';
+  return `<div class="setting-sublist" style="margin:0 0 10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <span style="font-size:.84rem"><b>${escHtml(t('set_curmax_title'))}</b><small style="display:block;color:var(--text-dim);font-size:.74rem">${escHtml(t('set_curmax_desc'))}</small></span>
+      <span style="display:flex;gap:6px;align-items:center">
+        <input type="date" id="curMaxDate" class="exp-select" value="${v}" onchange="saveCurMaxDate()"/>
+        <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('curMaxDate').value='';saveCurMaxDate()">${escHtml(t('set_curmax_clear'))}</button>
+      </span></div>`;
+}
+async function saveCurMaxDate(){
+  const v = document.getElementById('curMaxDate').value || '';
+  try{
+    await callApi('update_setting', { key:'leave_max_date', value: v });
+    appSettingsCache['leave_max_date'] = v;
+    showToast(t('msg_nyq_saved'));
+  }catch(e){ showToast(e.message,'err'); }
+}
 async function savePrevCloseDate(){
   const m = Number(document.getElementById('prevCloseMonth').value), dMax = new Date(2024, m, 0).getDate();   // ปีอธิกสุรทินเพื่อให้ 29 ก.พ. เลือกได้
   let d = Number(document.getElementById('prevCloseDay').value); if(d > dMax){ d = dMax; document.getElementById('prevCloseDay').value = d; }
@@ -6930,8 +6953,9 @@ async function loadSettings(){
           <input type="checkbox" ${on?'checked':''} onchange="toggleSetting('${def.key}', this.checked)"/>
           <span class="toggle-track"></span>
         </label>
-      </div>${def.key==='leave_prev_year_annual' ? prevCloseHtml(data.settings) : ''}${def.key==='annual_over_3_days_needs_admin' ? annualThrHtml(data.settings) : ''}`;
+      </div>${def.key==='leave_prev_year_annual' ? prevCloseHtml(data.settings) : ''}${def.key==='leave_current_year_only' ? curMaxHtml(data.settings) : ''}${def.key==='annual_over_3_days_needs_admin' ? annualThrHtml(data.settings) : ''}`;
     }).join('');
+    try{ wireAllDateOverlays(); }catch(e){}
   }catch(e){ showToast(e.message,'err'); }
 }
 
