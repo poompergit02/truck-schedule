@@ -418,6 +418,18 @@ tr:hover td{background:var(--cream)}
 .yg-list{margin-top:14px;display:flex;flex-direction:column;gap:6px;font-size:.84rem}
 .cal-daynum{font-size:.72rem;color:var(--text-dim);font-family:'IBM Plex Mono',monospace}
 .cal-dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#calendarGrid .cal-dot{--sh:transparent}   /* ปฏิทินทีม: สีเหมือนปฏิทินลาพิเศษ — เฉดเดียวตามประเภทการลา ไม่ไล่เฉดตามลำดับ */
+#calendarGrid .cal-dots-sm{gap:3px}#calendarGrid .cal-dots-sm .cal-dot{width:8px;height:8px}
+#calendarGrid .cal-dots-xs{gap:2px}#calendarGrid .cal-dots-xs .cal-dot{width:6px;height:6px}
+.cal-face{--dc:var(--plum-600);width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:2.5px solid var(--dc);box-shadow:0 2px 3px rgba(0,0,0,.4);overflow:hidden;flex:0 0 auto;background:var(--dc);display:inline-flex;align-items:center;justify-content:center}
+.cal-face .avatar-img,.cal-face .avatar-ini{width:100%!important;height:100%!important;border-radius:50%;font-size:9px!important}
+.cal-face.cal-face-pending{border-style:dashed;opacity:.62}
+#calendarGrid .cal-dots-face{gap:3px}
+#calendarGrid .cal-dots-face.cal-faces-sm .cal-face{width:20px;height:20px}
+#calendarGrid .cal-dots-face.cal-faces-xs .cal-face{width:15px;height:15px;border-width:2px}
+.cal-view-sw{display:inline-flex;gap:4px;background:var(--line-soft);padding:3px;border-radius:999px;margin-left:14px;vertical-align:middle}
+.cal-view-sw button{all:unset;cursor:pointer;font-size:.76rem;font-weight:600;padding:5px 12px;border-radius:999px;color:var(--text-dim)}
+.cal-view-sw button.on{background:var(--plum-600);color:#fff}
 #specialCalGrid .cal-dots-sm{gap:3px}#specialCalGrid .cal-dots-sm .cal-dot{width:8px;height:8px}
 #specialCalGrid .cal-dots-xs{gap:2px}#specialCalGrid .cal-dots-xs .cal-dot{width:6px;height:6px}
 .cal-more{font-size:.62rem;font-weight:700;color:var(--text-dim);align-self:center}
@@ -432,17 +444,17 @@ tr:hover td{background:var(--cream)}
 .cal-dots .cal-dot:not(:only-child):nth-child(3n+3){--sh:rgba(255,255,255,.42)}
 /* คำขอที่ยังไม่อนุมัติ = วงกลมกลวง (สีขอบตามประเภทการลา) */
 .cal-dot.cal-dot-pending{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 40%),transparent;box-shadow:inset 0 0 0 2.5px var(--dc),0 2px 3px rgba(0,0,0,.5)}
-.cal-dot-annual{--dc:var(--plum-600)}
-.cal-dot-sick{--dc:var(--success)}
-.cal-dot-personal{--dc:#2AA9A0}
-.cal-dot-other{--dc:var(--text-faint)}
-.cal-dot-maternity{--dc:#E0679A}
-.cal-dot-paternity{--dc:#3B82C4}
-.cal-dot-priesthood{--dc:#C9A227}
-.cal-dot-personal_unpaid{--dc:#E58F2A}
-.cal-dot-annual_prev{--dc:#8B5CF6}
-.cal-dot-annual_urgent{--dc:#DC2626}
-.cal-dot-wfh{--dc:#6366F1}
+.cal-face-annual,.cal-dot-annual{--dc:var(--plum-600)}
+.cal-face-sick,.cal-dot-sick{--dc:var(--success)}
+.cal-face-personal,.cal-dot-personal{--dc:#2AA9A0}
+.cal-face-other,.cal-dot-other{--dc:var(--text-faint)}
+.cal-face-maternity,.cal-dot-maternity{--dc:#E0679A}
+.cal-face-paternity,.cal-dot-paternity{--dc:#3B82C4}
+.cal-face-priesthood,.cal-dot-priesthood{--dc:#C9A227}
+.cal-face-personal_unpaid,.cal-dot-personal_unpaid{--dc:#E58F2A}
+.cal-face-annual_prev,.cal-dot-annual_prev{--dc:#8B5CF6}
+.cal-face-annual_urgent,.cal-dot-annual_urgent{--dc:#DC2626}
+.cal-face-wfh,.cal-dot-wfh{--dc:#6366F1}
 .cal-cell[data-names]:hover::after{
   content:attr(data-names);position:absolute;bottom:100%;left:0;margin-bottom:4px;
   background:var(--ink);color:#fff;padding:6px 10px;border-radius:8px;font-size:.74rem;
@@ -819,7 +831,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
           <div class="mono" id="calendarMonthLabel" style="font-weight:600;min-width:140px;text-align:center"></div>
           <button class="btn btn-sm btn-outline" onclick="shiftCalendarMonth(1)" data-i18n="btn_next">Next →</button>
         </div>
-        <div class="ls-switch-row" style="margin:0 0 12px"><button type="button" class="ls-switch" id="calShowPending" role="switch" aria-checked="true" onclick="toggleCalPending()"><span class="ls-knob"></span></button><span data-i18n="cal_show_pending">Show pending leave (hollow dots)</span></div>
+        <div class="ls-switch-row" style="margin:0 0 12px"><button type="button" class="ls-switch" id="calShowPending" role="switch" aria-checked="true" onclick="toggleCalPending()"><span class="ls-knob"></span></button><span data-i18n="cal_show_pending">Show pending leave (hollow dots)</span><span class="cal-view-sw" id="calViewSw"><button type="button" data-v="dot" onclick="setCalView('dot')" data-i18n="cal_view_dot">● Dots</button><button type="button" data-v="face" onclick="setCalView('face')" data-i18n="cal_view_face">🙂 Faces</button></span></div>
         <div id="calendarGrid" class="cal-grid"></div>
         <div id="calendarLegend" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:.78rem;color:var(--text-dim)"></div>
       </div>
@@ -838,6 +850,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
             <option value="desc" data-i18n="opt_sort_last">Latest submitted first</option>
           </select>
           <label style="display:flex;align-items:center;gap:6px;margin:0 0 0 12px;font-size:.82rem;font-weight:600;color:var(--plum-700);cursor:pointer"><input type="checkbox" id="teamResultsShowPending" onchange="renderTeamResults()"/> <span data-i18n="lbl_show_pending">Show pending requests</span></label>
+          <input type="search" id="teamResultsSearch" class="exp-select" style="min-width:190px" data-i18n-ph="ph_team_search" placeholder="🔍 Search name / code / department" oninput="renderTeamResults()"/>
           <button class="btn btn-outline btn-sm" onclick="exportTeamResultsExcel()" data-i18n="btn_export_team">📥 Export Excel</button>
         </div>
         <div class="table-wrap" style="border:none"><table>
@@ -3015,6 +3028,8 @@ function teamResultsFiltered(){
     const a = `${y}-${String(m).padStart(2,'0')}-01`, b = `${y}-${String(m).padStart(2,'0')}-31`;
     rows = rows.filter(r => (r.start_date||'') <= b && (r.end_date||r.start_date||'') >= a);
   }
+  const q = String((document.getElementById('teamResultsSearch')||{}).value||'').trim().toLowerCase();
+  if(q) rows = rows.filter(r=>[r.employee?.name, r.employee?.employee_code, r.employee?.department].some(x=>String(x||'').toLowerCase().includes(q)));
   return rows.sort((a,b)=> dir==='asc' ? new Date(a.created_at)-new Date(b.created_at) : new Date(b.created_at)-new Date(a.created_at));
 }
 function exportTeamResultsExcel(){
@@ -3152,7 +3167,7 @@ const I18N = {
     exp_scope_all:'All requests', exp_scope_month:'By month', exp_scope_year:'By year',
     emp_all_depts:'All departments', emp_all_positions:'All branches', emp_all_roles:'All roles', btn_emp_reset:'Clear filters', ph_emp_search:'Search code, name or email', th_position:'Branch', emp_count:'Showing {n} of {m}', tk_none2:'No employees match the filters',
     exp_entitle:'Entitlement: ', exp_sfx_used:' — used', exp_sfx_remaining:' — remaining',
-    exp_tot_annual:'Entitlement: Annual leave this year', exp_tot_prev:'Annual leave carried over from last year', exp_pick_move:'Reorder with ▲▼', tab_events:'🎉 Company Events', pg_events_title:'🎉 Company Events', pg_events_sub:'Announce an event on everyone\'s calendar — it is NOT a holiday, people can still take leave. Choose which branch sees it.', h3_add_event:'➕ Add an Event', btn_add_event:'Add Event', th_scope:'Visible to', scope_all:'All', ph_event_label:'e.g. New Year party / Company trip', ev_none:'No events yet', ev_fill:'Please fill in the date and label', ev_added:'✅ Event added', ev_deleted:'✅ Event deleted', ev_del_confirm:'Delete event "{x}"?', ev_upcoming:'📣 Upcoming company events', ev_note:'Announcements only — you can still request leave on these days.', bridge_title:'⚠️ Please avoid taking leave right before/after the company holiday', bridge_body:'Your leave is adjacent to a long company holiday ({h} holiday days: {from} – {to}). We kindly ask you not to take leave at the start or end of the holiday, as it affects our work.', bridge_confirm:'Confirm leave', bridge_cancel:'Understood — I will not take leave', set_tab_events:'🎉 Company Events', bridge_title:'Warn when leave is adjacent to a long company holiday', set_bridge_desc:'When ON, a confirmation window appears if the leave date is right before/after 3+ consecutive company holiday days (weekends in between count as part of the break). If the employee confirms, admins are also emailed.', appr_title:'Your approvers', appr_none:'No approver assigned — requests go to the administrator', appr_admin_note:'Annual leave over {n} days is finally approved by the administrator', appr_change_photo:'📷 Change photo', btn_multi_pick:'📅 Pick non-consecutive dates (calendar)', rp_hint_multi:'Click each leave date (turns red). Click again to remove it.', rp_title_multi:'Select specific dates', exp_scope_range:'Date range', btn_range_export:'📅 Select date range', btn_range_pick:'📅 Pick date range (2 months)', rp_title:'Select leave period', rp_hint:'Click the start date, then the end date', rp_apply:'Apply', rp_cancel:'Cancel', rp_days:'{n} day(s) selected', btn_ny_import_plan:'⬆ Import prepared quotas (Excel)', msg_ny_import_done:'Imported {n} employees into the table — review, then press Save quotas', msg_ny_import_bad:'File format not recognised — use the file from "Export prepared quotas"', msg_ny_import_skip:' ({n} skipped: unknown code or negative value)', exp_pick_pat01:'Annual leave 01 (preset: 5 columns)',
+    exp_tot_annual:'Entitlement: Annual leave this year', exp_tot_prev:'Annual leave carried over from last year', exp_pick_move:'Reorder with ▲▼', tab_events:'🎉 Company Events', pg_events_title:'🎉 Company Events', pg_events_sub:'Announce an event on everyone\'s calendar — it is NOT a holiday, people can still take leave. Choose which branch sees it.', h3_add_event:'➕ Add an Event', btn_add_event:'Add Event', th_scope:'Visible to', scope_all:'All', ph_event_label:'e.g. New Year party / Company trip', ev_none:'No events yet', ev_fill:'Please fill in the date and label', ev_added:'✅ Event added', ev_deleted:'✅ Event deleted', ev_del_confirm:'Delete event "{x}"?', ev_upcoming:'📣 Upcoming company events', ev_note:'Announcements only — you can still request leave on these days.', bridge_title:'⚠️ Please avoid taking leave right before/after the company holiday', bridge_body:'Your leave is adjacent to a long company holiday ({h} holiday days: {from} – {to}). We kindly ask you not to take leave at the start or end of the holiday, as it affects our work.', bridge_confirm:'Confirm leave', bridge_cancel:'Understood — I will not take leave', set_tab_events:'🎉 Company Events', bridge_title:'Warn when leave is adjacent to a long company holiday', set_bridge_desc:'When ON, a confirmation window appears if the leave date is right before/after 3+ consecutive company holiday days (weekends in between count as part of the break). If the employee confirms, admins are also emailed.', appr_title:'Your approvers', appr_none:'No approver assigned — requests go to the administrator', appr_admin_note:'Annual leave over {n} days is finally approved by the administrator', cal_view_dot:'● Dots', cal_view_face:'🙂 Faces', ph_team_search:'🔍 Search name / code / department', appr_longhol_note:'Leave adjacent to a long holiday: Admin gives the final approval', set_longhol_title:'Leave next to a long holiday needs Admin as the last approver', set_longhol_desc:'When ON, leave right before/after a long company holiday (3+ consecutive company holiday days, weekends in between count — same rule as the long-holiday warning, e.g. holiday 12–14 Apr: leave on 9 or 15 Apr) is sent to Admin for the final approval after all managers approve. Applies to every leave type except Work From Home.', appr_change_photo:'📷 Change photo', btn_multi_pick:'📅 Pick non-consecutive dates (calendar)', rp_hint_multi:'Click each leave date (turns red). Click again to remove it.', rp_title_multi:'Select specific dates', exp_scope_range:'Date range', btn_range_export:'📅 Select date range', btn_range_pick:'📅 Pick date range (2 months)', rp_title:'Select leave period', rp_hint:'Click the start date, then the end date', rp_apply:'Apply', rp_cancel:'Cancel', rp_days:'{n} day(s) selected', btn_ny_import_plan:'⬆ Import prepared quotas (Excel)', msg_ny_import_done:'Imported {n} employees into the table — review, then press Save quotas', msg_ny_import_bad:'File format not recognised — use the file from "Export prepared quotas"', msg_ny_import_skip:' ({n} skipped: unknown code or negative value)', exp_pick_pat01:'Annual leave 01 (preset: 5 columns)',
     exp_pick_all:'All leave types', exp_pick_n:'{n} selected', exp_pick_others:'Other types', exp_pick_none:'Select at least one leave type',
     ls_show_pending:'Show pending leave', ls_yesterday:'Yesterday', ls_today:'Today', ls_tomorrow:'Tomorrow', ls_people:'on leave', ls_pending:'pending', ls_none:'No one',
     exr_code:'Code', exr_name:'Name', exr_dept:'Department', exr_type:'Leave type', exr_unit:'Unit', exr_start:'Start date', exr_end:'End date', exr_stime:'Start time', exr_etime:'End time', exr_days:'Days', exr_hours:'Hours', exr_status:'Status', exr_reason:'Reason', exr_sub:'Submitted at', exr_unit_day:'Day', exr_unit_hour:'Hour',
@@ -3358,7 +3373,7 @@ const I18N = {
     exp_scope_all:'ทุกคำขอ', exp_scope_month:'รายเดือน', exp_scope_year:'รายปี',
     emp_all_depts:'ทุกแผนก', emp_all_positions:'ทุกสาขา', emp_all_roles:'ทุกบทบาท', btn_emp_reset:'ล้างตัวกรอง', ph_emp_search:'ค้นหารหัส ชื่อ หรืออีเมล', th_position:'สาขา', emp_count:'แสดง {n} จาก {m} คน', tk_none2:'ไม่พบพนักงานตามตัวกรอง',
     exp_entitle:'สิทธิ์', exp_sfx_used:'ใช้ไป', exp_sfx_remaining:'คงเหลือ',
-    exp_tot_annual:'สิทธิ์วันลาพักร้อนปีนี้', exp_tot_prev:'วันลาพักร้อนสะสมจากปีที่แล้ว', exp_pick_move:'ใช้ ▲▼ เพื่อสลับลำดับ', bridge_title:'⚠️ ขอความร่วมือไม่ลาหัวท้ายวันหยุดบริษัท', bridge_body:'วันที่คุณลาอยู่ติดกับช่วงวันหยุดบริษัทที่ต่อเนื่อง ({h} วันหยุด: {from} – {to}) ขอความร่วมือไม่ลาหัวท้ายวันหยุด เนื่องจากมีผลกระทบต่องาน', bridge_confirm:'ยืนยันลา', bridge_cancel:'รับทราบ ไม่ลาแล้ว', set_bridge_title:'เตือนเมื่อลาติดหัวท้ายวันหยุดบริษัทที่ยาว', set_bridge_desc:'เมื่อเปิด จะขึ้นหน้าต่างให้ยืนยันเมื่อวันลาอยู่ติดก่อน/หลังวันหยุดบริษัทต่อเนื่อง 3 วันขึ้นไป (นับเสาร์-อาทิตย์ที่คั่นเป็นส่วนของช่วงหยุด) ถ้าพนักงานกดยืนยัน ระบบจะส่งอีเมลแจ้ง admin เพิ่มด้วย', appr_title:'ผู้อนุมัติของคุณ', appr_none:'ยังไม่ได้กำหนดผู้อนุมัติ — คำขอจะส่งถึงผู้ดูแลระบบ', appr_admin_note:'ลาพักร้อนเกิน {n} วัน ผู้ดูแลระบบอนุมัติขั้นสุดท้าย', appr_change_photo:'📷 เปลี่ยนรูป', btn_multi_pick:'📅 เลือกหลายวันไม่ติดกัน (ปฏิทิน)', rp_hint_multi:'คลิกวันที่ลา (จะเป็นปุ่มสีแดง) คลิกซ้ำเพื่อเอาออก', rp_title_multi:'เลือกวันลาแบบไม่ติดกัน', exp_scope_range:'เลือกช่วงวัน', btn_range_export:'📅 เลือกช่วงวันที่', btn_range_pick:'📅 เลือกช่วงวัน (ดู 2 เดือน)', rp_title:'เลือกช่วงวันลา', rp_hint:'คลิกวันเริ่มต้น แล้วคลิกวันสิ้นสุด', rp_apply:'ตกลง', rp_cancel:'ยกเลิก', rp_days:'เลือก {n} วัน', btn_ny_import_plan:'⬆ Import โควตาที่เตรียมไว้ (Excel)', msg_ny_import_done:'นำเข้า {n} คนลงตารางแล้ว — ตรวจสอบ แล้วกด "บันทึกโควตา"', msg_ny_import_bad:'รูปแบบไฟล์ไม่ถูกต้อง — ใช้ไฟล์จากปุ่ม Export โควตาที่เตรียมไว้', msg_ny_import_skip:' (ข้าม {n} รายการ: ไม่พบรหัส หรือค่าติดลบ)', exp_pick_pat01:'ลาพักร้อน01 (ชุดสำเร็จรูป 5 คอลัมน์)',
+    exp_tot_annual:'สิทธิ์วันลาพักร้อนปีนี้', exp_tot_prev:'วันลาพักร้อนสะสมจากปีที่แล้ว', exp_pick_move:'ใช้ ▲▼ เพื่อสลับลำดับ', bridge_title:'⚠️ ขอความร่วมือไม่ลาหัวท้ายวันหยุดบริษัท', bridge_body:'วันที่คุณลาอยู่ติดกับช่วงวันหยุดบริษัทที่ต่อเนื่อง ({h} วันหยุด: {from} – {to}) ขอความร่วมือไม่ลาหัวท้ายวันหยุด เนื่องจากมีผลกระทบต่องาน', bridge_confirm:'ยืนยันลา', bridge_cancel:'รับทราบ ไม่ลาแล้ว', set_bridge_title:'เตือนเมื่อลาติดหัวท้ายวันหยุดบริษัทที่ยาว', set_bridge_desc:'เมื่อเปิด จะขึ้นหน้าต่างให้ยืนยันเมื่อวันลาอยู่ติดก่อน/หลังวันหยุดบริษัทต่อเนื่อง 3 วันขึ้นไป (นับเสาร์-อาทิตย์ที่คั่นเป็นส่วนของช่วงหยุด) ถ้าพนักงานกดยืนยัน ระบบจะส่งอีเมลแจ้ง admin เพิ่มด้วย', appr_title:'ผู้อนุมัติของคุณ', appr_none:'ยังไม่ได้กำหนดผู้อนุมัติ — คำขอจะส่งถึงผู้ดูแลระบบ', appr_admin_note:'ลาพักร้อนเกิน {n} วัน ผู้ดูแลระบบอนุมัติขั้นสุดท้าย', cal_view_dot:'● จุด', cal_view_face:'🙂 หน้าคน', ph_team_search:'🔍 ค้นหาชื่อ / รหัส / แผนก', appr_longhol_note:'ลาติดหยุดยาว Admin จะเป็นคนอนุมัติลำดับสุดท้าย', set_longhol_title:'ลาติดวันหยุดยาว ให้ Admin อนุมัติเป็นคนสุดท้าย', set_longhol_desc:'เมื่อเปิด ถ้าวันลาอยู่ติดก่อน/หลังวันหยุดบริษัทที่ยาว (วันหยุดบริษัทต่อเนื่อง 3 วันขึ้นไป นับเสาร์-อาทิตย์ที่คั่น — เกณฑ์เดียวกับหน้าต่างเตือนลาหัวท้ายวันหยุด) เช่น บริษัทหยุด 12-14 เม.ย. แล้วลาวันที่ 9 หรือ 15 เม.ย. เมื่อหัวหน้าอนุมัติครบทุกลำดับแล้ว จะส่งให้ Admin อนุมัติเป็นคนสุดท้ายอีกขั้น ใช้กับทุกประเภทการลา ยกเว้น Work From Home', appr_change_photo:'📷 เปลี่ยนรูป', btn_multi_pick:'📅 เลือกหลายวันไม่ติดกัน (ปฏิทิน)', rp_hint_multi:'คลิกวันที่ลา (จะเป็นปุ่มสีแดง) คลิกซ้ำเพื่อเอาออก', rp_title_multi:'เลือกวันลาแบบไม่ติดกัน', exp_scope_range:'เลือกช่วงวัน', btn_range_export:'📅 เลือกช่วงวันที่', btn_range_pick:'📅 เลือกช่วงวัน (ดู 2 เดือน)', rp_title:'เลือกช่วงวันลา', rp_hint:'คลิกวันเริ่มต้น แล้วคลิกวันสิ้นสุด', rp_apply:'ตกลง', rp_cancel:'ยกเลิก', rp_days:'เลือก {n} วัน', btn_ny_import_plan:'⬆ Import โควตาที่เตรียมไว้ (Excel)', msg_ny_import_done:'นำเข้า {n} คนลงตารางแล้ว — ตรวจสอบ แล้วกด "บันทึกโควตา"', msg_ny_import_bad:'รูปแบบไฟล์ไม่ถูกต้อง — ใช้ไฟล์จากปุ่ม Export โควตาที่เตรียมไว้', msg_ny_import_skip:' (ข้าม {n} รายการ: ไม่พบรหัส หรือค่าติดลบ)', exp_pick_pat01:'ลาพักร้อน01 (ชุดสำเร็จรูป 5 คอลัมน์)',
     exp_pick_all:'ทุกประเภทการลา', exp_pick_n:'เลือก {n} รายการ', exp_pick_others:'ประเภทอื่นๆ', exp_pick_none:'กรุณาเลือกประเภทการลาอย่างน้อย 1 รายการ',
     ls_show_pending:'แสดงวันลาที่ยังไม่อนุมัติ', ls_yesterday:'เมื่อวาน', ls_today:'วันนี้', ls_tomorrow:'พรุ่งนี้', ls_people:'คนลา', ls_pending:'รออนุมัติ', ls_none:'ไม่มีผู้ลา',
     exr_code:'รหัสพนักงาน', exr_name:'ชื่อ', exr_dept:'แผนก', exr_type:'ประเภทการลา', exr_unit:'หน่วย', exr_start:'วันที่เริ่มลา', exr_end:'วันที่สิ้นสุด', exr_stime:'เวลาเริ่ม', exr_etime:'เวลาสิ้นสุด', exr_days:'จำนวนวัน', exr_hours:'จำนวนชั่วโมง', exr_status:'สถานะ', exr_reason:'เหตุผล', exr_sub:'วันเวลาที่ยื่น', exr_unit_day:'วัน', exr_unit_hour:'ชั่วโมง',
@@ -3677,6 +3692,12 @@ const I18N = {
     "appr_title": "あなたの承認者",
     "appr_none": "承認者が未設定です — 申請は管理者に送られます",
     "appr_admin_note": "{n} 日を超える年次有給休暇は管理者が最終承認します",
+    "cal_view_dot": "● ドット",
+    "cal_view_face": "🙂 顔",
+    "ph_team_search": "🔍 氏名・コード・部署で検索",
+    "appr_longhol_note": "長期休暇に隣接する休暇：最終承認は管理者が行います",
+    "set_longhol_title": "長期休暇に隣接する休暇は管理者が最終承認",
+    "set_longhol_desc": "ONの場合、会社の長期休暇（会社休日が3日以上連続、間の土日を含む）の直前・直後の休暇は、全ての上長が承認した後に管理者が最終承認します。Work From Home を除く全ての休暇種別に適用されます。",
     "appr_change_photo": "📷 写真を変更",
     "btn_multi_pick": "📅 連続しない日付を選択（カレンダー）",
     "rp_hint_multi": "休暇日を1つずつクリックしてください（赤くなります）。もう一度クリックすると解除されます。",
@@ -4526,14 +4547,14 @@ function renderOwnRequestsTable(bodyId, requests, showActions){
 
 // ลารายชั่วโมงอิสระ: เฉพาะลาพักร้อน | ลาป่วย/ลากิจ/ลากิจไม่รับค่าจ้าง: เลือกครึ่งวันเช้า(3.5 ชม.)/บ่าย(4.5 ชม.) | ประเภทอื่น: เต็มวัน/หลายวันเท่านั้น
 // เวลาครึ่งวันต้องตรงกับ HALF_DAY_SLOTS ใน backend (loi-api)
-const HALF_DAY_TYPES = ['sick','personal','personal_unpaid'];
+const HALF_DAY_TYPES = ['sick','personal'];
 const HALF_DAY_SLOTS = { am:{start:'08:30',end:'12:00'}, pm:{start:'13:00',end:'17:30'} };
 function rebuildUnitOptions(){
   const type = document.getElementById('reqType').value;
   const sel = document.getElementById('reqUnit');
   const prev = sel.value;
   const opts = [['day','eo_unit_day']];
-  if(['annual','annual_prev','annual_urgent'].includes(type)) opts.push(['hour','eo_unit_hour']);
+  if(['annual','annual_prev','annual_urgent','personal_unpaid'].includes(type)) opts.push(['hour','eo_unit_hour']);
   else if(HALF_DAY_TYPES.includes(type)) opts.push(['half','lbl_unit_half']);
   opts.push(['multi','lbl_unit_multi']);
   sel.innerHTML = opts.map(([v,k])=>`<option value="${v}" data-i18n="${k}">${escHtml(t(k))}</option>`).join('');
@@ -5797,8 +5818,9 @@ function approverPopHtml(){
     ? list.map((a,i)=>`<div class="ap-row"><b>${i+1}.</b> ${avatarHtml(a,26)} <span>${escHtml(a.name)}</span></div>`).join('')
     : `<div class="ap-row ap-none">${escHtml(t('appr_none'))}</div>`;
   const note = appSettingsCache['annual_over_3_days_needs_admin']==='true' ? `<div class="ap-note">${escHtml(t('appr_admin_note').replace('{n}', annualThrOf(appSettingsCache)))}</div>` : '';
+  const note2 = appSettingsCache['long_holiday_admin_last']==='true' ? `<div class="ap-note">${escHtml(t('appr_longhol_note'))}</div>` : '';
   const team = (myApprovees||[]).length ? `<div class="ap-title" style="margin-top:10px">${escHtml(t('appr_team_title'))} <small style="font-weight:400">(${myApprovees.length})</small></div><div class="ap-scroll">${myApprovees.map(a=>`<div class="ap-row">${avatarHtml(a,26)} <span>${escHtml(a.name)}${a.step?` <small>${escHtml(t('appr_step').replace('{n}', a.step))}</small>`:''}</span></div>`).join('')}</div>` : '';
-  return `<div class="ap-title">${escHtml(t('appr_title'))}</div>${rows}${note}${team}<button type="button" class="ap-photo" onclick="hideApproverPop();openPhotoModal(null)">${escHtml(t('appr_change_photo'))}</button>`;
+  return `<div class="ap-title">${escHtml(t('appr_title'))}</div>${rows}${note}${note2}${team}<button type="button" class="ap-photo" onclick="hideApproverPop();openPhotoModal(null)">${escHtml(t('appr_change_photo'))}</button>`;
 }
 function showApproverPop(){
   const av = document.getElementById('userAvatar'); if(!av) return;
@@ -7152,6 +7174,7 @@ const SETTING_DEFS = [
   { key: 'notify_on_admin_cancel', titleKey: 'set_notifycancel_title', descKey: 'set_notifycancel_desc' },
   { key: 'notify_on_balance_edit2', titleKey: 'set_notifybalance_title', descKey: 'set_notifybalance_desc' },
   { key: 'annual_over_3_days_needs_admin', titleKey: 'set_annualadmin_title', descKey: 'set_annualadmin_desc' },
+  { key: 'long_holiday_admin_last', titleKey: 'set_longhol_title', descKey: 'set_longhol_desc' },
   { key: 'leave_current_year_only', titleKey: 'set_curyear_title', descKey: 'set_curyear_desc' },
   { key: 'leave_prev_year_annual', titleKey: 'set_prevannual_title', descKey: 'set_prevannual_desc' },
   { key: 'notify_admin_final_approval', titleKey: 'set_adminfinal_title', descKey: 'set_adminfinal_desc' },
@@ -8212,11 +8235,31 @@ async function loadLeaveCalendar(){
     const data = await callApi('get_leave_calendar', { year: calYear, month: calMonth, include_pending: true });
     await fetchHolidaysCache();
     calRequestsCache = data.requests || [];
+    syncCalViewSw();
+    if(calView==='face') await ensureCalPhotos();
     renderCalendar(calPendingOn() ? calRequestsCache : calRequestsCache.filter(r=>!r.status || r.status==='approved'));
   }catch(e){ showToast(e.message,'err'); }
 }
 // ปฏิทินทีม: สวิตช์แสดง/ซ่อนวันลาที่รออนุมัติ (ค่าเริ่มต้น = แสดง) — สลับได้ทันทีไม่ต้องโหลดใหม่
 let calRequestsCache = [];
+// ปฏิทินทีม: เลือกแสดงเป็น "จุด" หรือ "หน้าคน" (รูปลูกน้อง) — จำค่าไว้ในเครื่อง
+let calView = 'dot', calPhotoMap = {}, calPhotosLoaded = false;
+try{ calView = localStorage.getItem('loi_cal_view')==='face' ? 'face' : 'dot'; }catch(e){}
+function syncCalViewSw(){ document.querySelectorAll('#calViewSw button').forEach(b=>b.classList.toggle('on', b.dataset.v===calView)); }
+async function ensureCalPhotos(){
+  (myApprovees||[]).forEach(a=>{ if(a.employee_code && a.photo) calPhotoMap[a.employee_code] = a.photo; });
+  if(calPhotosLoaded) return; calPhotosLoaded = true;
+  try{   // admin (หรือหัวหน้าที่ปฏิทินมีคนนอกสายตัวเอง): เติมรูปจากรายชื่อพนักงาน
+    const d = await callApi('get_notify_directory');
+    (d.people||[]).forEach(p=>{ if(p.photo && !calPhotoMap[p.employee_code]) calPhotoMap[p.employee_code] = p.photo; });
+  }catch(e){}
+}
+async function setCalView(v){
+  calView = v==='face' ? 'face' : 'dot'; try{ localStorage.setItem('loi_cal_view', calView); }catch(e){}
+  syncCalViewSw();
+  if(calView==='face') await ensureCalPhotos();
+  renderCalendar(calPendingOn() ? calRequestsCache : calRequestsCache.filter(r=>!r.status || r.status==='approved'));
+}
 function calPendingOn(){ return document.getElementById('calShowPending')?.getAttribute('aria-checked')!=='false'; }
 function toggleCalPending(){
   const sw = document.getElementById('calShowPending'); const on = !calPendingOn();
@@ -8265,12 +8308,19 @@ function renderCalendar(requests){
     });
     const allNames = [...(holiday ? [`🏖️ ${holiday.label}`] : []), ...evTitles, ...peopleNames];
     const names = allNames.join('\n');
-    const dots = people.slice(0,8).map(p=>`<span class="cal-dot cal-dot-${p.leaveType}${p.pending?' cal-dot-pending':''}"></span>`).join('');
+    let dots, dotsCls;
+    if(calView==='face'){
+      const FACE_CAP = 60; dotsCls = ' cal-dots-face' + (people.length>24 ? ' cal-faces-xs' : people.length>10 ? ' cal-faces-sm' : '');
+      dots = people.slice(0,FACE_CAP).map(p=>`<span class="cal-face cal-face-${p.leaveType}${p.pending?' cal-face-pending':''}">${avatarHtml({name:p.name, photo:calPhotoMap[p.code]}, 26)}</span>`).join('') + (people.length>FACE_CAP ? `<span class="cal-more">+${people.length-FACE_CAP}</span>` : '');
+    } else {
+      const DOT_CAP = 80; dotsCls = people.length>40 ? ' cal-dots-xs' : people.length>16 ? ' cal-dots-sm' : '';   // เกิน 8 คนก็แสดงทุกจุด ย่อจุดอัตโนมัติเมื่อคนเยอะ
+      dots = people.slice(0,DOT_CAP).map(p=>`<span class="cal-dot cal-dot-${p.leaveType}${p.pending?' cal-dot-pending':''}"></span>`).join('') + (people.length>DOT_CAP ? `<span class="cal-more">+${people.length-DOT_CAP}</span>` : '');
+    }
     const holidayCls = holiday ? ' cal-cell-holiday' : '';
     const cx = cellExtra(holiday, dateStr);
     html += `<div class="cal-cell${holidayCls}${cx.cls}"${cx.style}${allNames.length?` data-names="${escAttr(names)}"`:''}>
       <div class="cal-daynum">${d}</div>${evBadge}
-      <div class="cal-dots">${dots}</div>
+      <div class="cal-dots${dotsCls}">${dots}</div>
     </div>`;
   }
   grid.innerHTML = html;
