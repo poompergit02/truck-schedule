@@ -55,6 +55,30 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond','Noto Sans Thai','Noto Sans JP'
 .vsw-labels button:hover{color:#333}
 .vsw-labels button.on{color:#000;font-weight:700}
 
+
+/* ── แจ้งเพื่อน: ลูกบอลรูปหน้า โยนเข้ากล่อง ── */
+.nf-badge{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:999px;background:var(--plum-600);color:#fff;font-size:.72rem;font-weight:700;line-height:20px;text-align:center}
+.nf-panel{margin-top:14px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface,#fff)}
+.nf-hint{font-size:.78rem;color:var(--text-dim);margin:0 0 10px;line-height:1.5}
+.nf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.nf-tabs{display:flex;gap:4px;background:var(--line-soft);padding:3px;border-radius:999px}
+.nf-tabs button{all:unset;cursor:pointer;font-size:.76rem;font-weight:600;padding:5px 12px;border-radius:999px;color:var(--text-dim)}
+.nf-tabs button.on{background:var(--plum-600);color:#fff}
+.nf-balls{display:flex;flex-wrap:wrap;gap:6px 4px;max-height:230px;overflow:auto;padding:4px 2px}
+.nf-grp{width:100%;font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--plum-700);margin:8px 0 2px;text-transform:uppercase}
+.nf-ball{width:66px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;user-select:none;border-radius:12px;padding:4px 0;transition:transform .15s,opacity .15s}
+.nf-ball:hover{transform:translateY(-3px)}
+.nf-ball .avatar-img,.nf-ball .avatar-ini{border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fff}
+.nf-ball span.nm{font-size:.68rem;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.nf-ball.in{opacity:.35;pointer-events:none}
+.nf-basket{margin-top:12px;border:2px dashed var(--plum-600);border-radius:16px;padding:8px 10px;min-height:62px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(124,58,237,.04),rgba(124,58,237,.09))}
+.nf-basket.bump{animation:nfBump .35s}
+@keyframes nfBump{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+.nf-basket .nf-ball{width:50px}
+.nf-basket .nf-ball .avatar-img,.nf-basket .nf-ball .avatar-ini{width:38px!important;height:38px!important;font-size:15px!important}
+.nf-basket-empty{font-size:.8rem;color:var(--text-dim)}
+.nf-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.78rem;color:var(--text-dim)}
+
 /* ══════════ LOGIN SCREEN ══════════ */
 #loginScreen{
   /* รูปพื้นหลัง: เปลี่ยนตามวันในสัปดาห์ (ตั้งโดย admin ในหน้า Login Progress เท่านั้น) — ค่าเริ่มต้น/สำรอง: Nadezhda Moryak, Pexels (ฟรี ตาม Pexels License — https://www.pexels.com/photo/8677191/) */
@@ -394,6 +418,9 @@ tr:hover td{background:var(--cream)}
 .yg-list{margin-top:14px;display:flex;flex-direction:column;gap:6px;font-size:.84rem}
 .cal-daynum{font-size:.72rem;color:var(--text-dim);font-family:'IBM Plex Mono',monospace}
 .cal-dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#specialCalGrid .cal-dots-sm{gap:3px}#specialCalGrid .cal-dots-sm .cal-dot{width:8px;height:8px}
+#specialCalGrid .cal-dots-xs{gap:2px}#specialCalGrid .cal-dots-xs .cal-dot{width:6px;height:6px}
+.cal-more{font-size:.62rem;font-weight:700;color:var(--text-dim);align-self:center}
 .sc-blue-note{display:none}
 #specialCalGrid .cal-dot{--sh:transparent}   /* ปฏิทินลาพิเศษ: จุดมีแสงเงาเหมือนปฏิทินของฉัน สีเฉดเดียวตามประเภทการลา ไม่ไล่เฉดตามลำดับ */   /* ปฏิทินลาพิเศษ: สีตามประเภทการลา แต่ไม่ไล่เฉดมืด/สว่างตามลำดับ */
 .cal-ev{position:absolute;top:3px;right:4px;font-size:.78rem;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));cursor:help}
@@ -711,7 +738,11 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
           <label data-i18n="lbl_reason">Reason</label>
           <textarea id="reqReason" data-i18n-ph="ph_reason" placeholder="Briefly explain the reason for leave..."></textarea>
         </div>
-        <button class="btn btn-primary" onclick="submitLeaveRequest()" data-i18n="btn_submit_request">Submit Request</button>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="submitLeaveRequest()" data-i18n="btn_submit_request">Submit Request</button>
+          <button type="button" class="btn btn-outline" id="nfToggle" onclick="toggleNotifyPanel()"><span data-i18n="nf_btn">🔔 Notify others</span><span id="nfBadge" class="nf-badge" style="display:none"></span></button>
+        </div>
+        <div id="nfPanel" class="nf-panel" style="display:none"></div>
       </div>
 
       <div class="card">
@@ -1011,9 +1042,13 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
             <option value="week">This week</option>
             <option value="month">This month</option>
           </select>
+          <input id="logsSearch" class="exp-select" style="min-width:230px" list="logsSearchList" autocomplete="off" oninput="logsSearchDebounce()" data-i18n-ph="ph_logs_search" placeholder="🔍 Search a person: code or name"/>
+          <datalist id="logsSearchList"></datalist>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('logsSearch').value='';loadLogs()" data-i18n="logs_clear">Clear</button>
           <select id="exportLogsPos" class="exp-select exp-pos"></select>
           <button class="btn btn-outline" onclick="exportLogsExcel()">📥 Export</button>
         </div>
+        <div id="logsSummary" style="font-size:.84rem;margin:-6px 0 12px;color:var(--plum-700);font-weight:600"></div>
         <div id="logsCard" style="font-family:'IBM Plex Mono',monospace;font-size:.82rem;line-height:1.9"></div>
       </div>
     </div>
@@ -3104,6 +3139,9 @@ const I18N = {
     cal_team_sub_admin:'Approved leave across the whole organization',
     cal_team_sub_mgr:'Approved leave for employees who report to you (at any approval step)',
     sc_ct_heat:'🟧 Calendar heatmap', freq_ct_heat:'🟧 Calendar heatmap',
+    set_warn_event:'🎉 Leave on a company event day', set_warn_event_note:'Asks the requester to confirm when the leave includes a company event of their own branch (or an all-branch event). On by default.', event_warn_title:'🎉 Company event day', event_warn_body:'Your leave includes a company event day:', event_warn_cancel:'Cancel — I will not take leave', event_warn_confirm:'Yes, I still want to take leave',
+    nf_btn:'🔔 Notify others', nf_hint:'Throw colleagues into the box. They get an email only after your leave is fully approved — nothing is sent if it is rejected.', nf_search:'Search name, code or department', nf_tab_freq:'Often', nf_tab_az:'A–Z', nf_tab_dept:'Department', nf_box_empty:'Click a ball to throw it in', nf_count:'{n} people in the box', nf_clear:'Empty the box', nf_no_freq:'No frequent contacts yet — people you notify often will appear here.', nf_none:'No colleagues found', nf_max:'You can notify up to 30 people',
+    ph_logs_search:'🔍 Search a person: code or name', logs_clear:'Clear', logs_sum:'{n} events · {l} logins · last login: {last}',
     tt_title:'💬 Leave ticket messages', tt_hint:'The message shown when an employee hovers over a leave ticket on My Leave. Edit each leave type per language (TH / EN / JP). Leave a box empty to use the system default. The "next year" box is for the next-year ticket; empty = same as this year.', tt_this_year:'This year\'s ticket', tt_next_year:'Next year\'s ticket', tt_next_ph:'Empty = same as this year\'s ticket', tt_none_ph:'(no message — type one to show a tooltip)', tt_save:'Save', tt_reset:'Reset all to default', tt_reset_confirm:'Clear all custom ticket messages and use the system defaults?',
     sc_view_label:'Show', sc_view_approved:'Approved only', sc_view_both:'Approved and pending', sc_view_pending:'Pending only', sc_leave_all:'All leave types',
     sc_show_pending:'Show pending requests (hollow dots)', sc_mode_month:'Month', sc_mode_year:'Year', sc_cal_title:'🗓 Calendar', sc_chart_hint:'Follows the month and filters selected above',
@@ -3307,6 +3345,9 @@ const I18N = {
     cal_team_sub_admin:'วันลาที่อนุมัติแล้วของพนักงานทั้งองค์กร',
     cal_team_sub_mgr:'วันลาที่อนุมัติแล้วของพนักงานที่อยู่ภายใต้การอนุมัติของคุณ (ทุกลำดับขั้น)',
     sc_ct_heat:'🟧 ปฏิทินเน้นความเข้ม', freq_ct_heat:'🟧 ปฏิทินเน้นความเข้ม',
+    set_warn_event:'🎉 ลาในวันกิจกรรมบริษัท (Event)', set_warn_event_note:'ขึ้นหน้าต่างให้ผู้ขอยืนยันเมื่อวันลาตรงกับ Event ของสาขาตัวเอง (หรือ Event ของทุกสาขา) เปิดไว้เป็นค่าเริ่มต้น', event_warn_title:'🎉 วันกิจกรรมบริษัท', event_warn_body:'วันลาของคุณตรงกับวันกิจกรรมของบริษัท:', event_warn_cancel:'ยกเลิก — ไม่ลาแล้ว', event_warn_confirm:'ยืนยัน — ยังต้องการลา',
+    nf_btn:'🔔 แจ้งคนอื่น', nf_hint:'โยนเพื่อนเข้ากล่อง คนในกล่องจะได้อีเมลแจ้งเมื่อคำขอลาของคุณ "อนุมัติครบแล้ว" เท่านั้น — ถ้าถูกปฏิเสธจะไม่ส่งอะไร', nf_search:'ค้นหาชื่อ รหัส หรือแผนก', nf_tab_freq:'โยนบ่อย', nf_tab_az:'ชื่อ ก–ฮ', nf_tab_dept:'แผนก', nf_box_empty:'คลิกลูกบอลเพื่อโยนเข้ากล่อง', nf_count:'{n} คนในกล่อง', nf_clear:'ล้างกล่อง', nf_no_freq:'ยังไม่มีคนที่โยนบ่อย — คนที่คุณแจ้งบ่อยๆ จะมาอยู่ตรงนี้', nf_none:'ไม่พบเพื่อนร่วมงาน', nf_max:'แจ้งได้สูงสุด 30 คน',
+    ph_logs_search:'🔍 ค้นหาคน: รหัสหรือชื่อ', logs_clear:'ล้าง', logs_sum:'{n} รายการ · เข้าสู่ระบบ {l} ครั้ง · ล่าสุด: {last}',
     tt_title:'💬 ข้อความบนตั๋ววันลา', tt_hint:'ข้อความที่ขึ้นเมื่อพนักงานเอาเมาส์ไปชี้ตั๋ววันลาในหน้า "วันลาของฉัน" แก้แยกตามประเภทตั๋วและภาษา (TH / EN / JP) ช่องไหนเว้นว่างจะใช้ข้อความเริ่มต้นของระบบ ช่อง "ตั๋วปีหน้า" ใช้กับตั๋วโควตาปีหน้า ถ้าเว้นว่างจะใช้ข้อความเดียวกับตั๋วปีนี้', tt_this_year:'ตั๋วปีนี้', tt_next_year:'ตั๋วปีหน้า', tt_next_ph:'เว้นว่าง = ใช้ข้อความเดียวกับตั๋วปีนี้', tt_none_ph:'(ยังไม่มีข้อความ — พิมพ์เพื่อให้ขึ้นคำอธิบาย)', tt_save:'บันทึก', tt_reset:'รีเซ็ตทั้งหมดเป็นค่าเริ่มต้น', tt_reset_confirm:'ล้างข้อความที่แก้ไว้ทั้งหมดและกลับไปใช้ข้อความเริ่มต้นของระบบ?',
     sc_view_label:'แสดง', sc_view_approved:'เฉพาะอนุมัติแล้ว', sc_view_both:'อนุมัติแล้ว และรออนุมัติ', sc_view_pending:'เฉพาะที่รออนุมัติ', sc_leave_all:'ทุกประเภทการลา',
     sc_show_pending:'แสดงรายการที่รออนุมัติ (จุดวงกลมกลวง)', sc_mode_month:'รายเดือน', sc_mode_year:'รายปี', sc_cal_title:'🗓 ปฏิทิน', sc_chart_hint:'แสดงตามเดือนและตัวกรองด้านบน',
@@ -3547,6 +3588,27 @@ const I18N = {
     "cal_team_sub_admin": "全社の承認済み休暇",
     "cal_team_sub_mgr": "あなたに報告する社員の承認済み休暇（承認ステップを問わず）",
     "sc_ct_heat": "🟧 カレンダーヒートマップ",
+    "set_warn_event": "🎉 会社イベント日の休暇",
+    "set_warn_event_note": "休暇が自分の支店（または全支店）の会社イベント日を含む場合に、申請者へ確認を求めます。デフォルトでON。",
+    "event_warn_title": "🎉 会社イベント日",
+    "event_warn_body": "休暇日に会社のイベントが含まれています：",
+    "event_warn_cancel": "キャンセル — 休暇を取りません",
+    "event_warn_confirm": "はい、休暇を取ります",
+    "nf_btn": "🔔 他の人に知らせる",
+    "nf_hint": "同僚をボックスに投げ入れてください。休暇が最終承認された後にのみメールが届きます（却下された場合は送信されません）。",
+    "nf_search": "氏名・コード・部署で検索",
+    "nf_tab_freq": "よく使う",
+    "nf_tab_az": "名前順",
+    "nf_tab_dept": "部署別",
+    "nf_box_empty": "ボールをクリックして投げ入れます",
+    "nf_count": "ボックス内：{n} 人",
+    "nf_clear": "ボックスを空にする",
+    "nf_no_freq": "よく知らせる相手はまだいません。",
+    "nf_none": "同僚が見つかりません",
+    "nf_max": "最大30人まで知らせられます",
+    "ph_logs_search": "🔍 個人検索：コードまたは氏名",
+    "logs_clear": "クリア",
+    "logs_sum": "{n} 件 · ログイン {l} 回 · 最終ログイン：{last}",
     "tt_title": "💬 休暇チケットのメッセージ",
     "tt_hint": "「マイ休暇」で社員が休暇チケットにカーソルを合わせたときに表示されるメッセージです。休暇種別と言語（TH / EN / JP）ごとに編集できます。空欄の場合はシステム標準のメッセージを使用します。「来年のチケット」欄は来年分のチケット用で、空欄の場合は今年のチケットと同じです。",
     "tt_this_year": "今年のチケット",
@@ -4206,6 +4268,7 @@ function setLang(lang){
   syncMyLang();
   applyTranslations();
   try{ refreshDateConfirms(); updateLeavePickBtn(); }catch(e){}
+  try{ drawNotifyPanel(); }catch(e){}
   updateLangButtons();
   // อัพเดตค่าคงที่ที่ผูกกับภาษา แล้วรีเฟรชหน้าปัจจุบันถ้าล็อกอินอยู่
   refreshLangDependentConstants();
@@ -4662,6 +4725,27 @@ function confirmUrgentIfNeeded(leaveType){
     document.getElementById('urgentYes').onclick = ()=>{ ov.style.display='none'; resolve(true); };
   });
 }
+// เตือนเมื่อวันลาตรงกับ Event บริษัทของสาขาตัวเอง (eventsCache จาก backend กรองให้เฉพาะ Event ของสาขาเรา + Event ของทุกคนแล้ว)
+async function confirmEventIfNeeded(dates){
+  if(appSettingsCache['event_leave_warning']==='false') return true;
+  if(!eventsCache.length){ try{ const d = await callApi('get_company_events'); eventsCache = d.events || []; }catch(e){ return true; } }
+  const set = new Set(dates), hits = eventsCache.filter(e=>set.has(String(e.event_date).slice(0,10)));
+  if(!hits.length) return true;
+  const list = hits.map(e=>`${formatDMY(String(e.event_date).slice(0,10))} — 🎉 ${e.label}`);
+  return new Promise(resolve=>{
+    let ov = document.getElementById('eventOverlay');
+    if(!ov){ ov = document.createElement('div'); ov.id = 'eventOverlay'; ov.className = 'rp-ov'; document.body.appendChild(ov); }
+    ov.innerHTML = `<div class="rp-box" style="max-width:440px"><div class="rp-head"><b>${escHtml(t('event_warn_title'))}</b></div>
+      <p style="margin:10px 0 8px;font-size:.9rem;line-height:1.55">${escHtml(t('event_warn_body'))}</p>
+      <ul style="margin:0 0 16px 18px;font-size:.88rem;line-height:1.7;font-weight:600">${list.map(x=>`<li>${escHtml(x)}</li>`).join('')}</ul>
+      <div class="rp-foot" style="justify-content:flex-end">
+        <button type="button" class="btn btn-sm btn-outline" id="eventNo">${escHtml(t('event_warn_cancel'))}</button>
+        <button type="button" class="btn btn-sm btn-danger" id="eventYes">${escHtml(t('event_warn_confirm'))}</button></div></div>`;
+    ov.style.display = 'flex';
+    document.getElementById('eventNo').onclick = ()=>{ ov.style.display='none'; resolve(false); };
+    document.getElementById('eventYes').onclick = ()=>{ ov.style.display='none'; resolve(true); };
+  });
+}
 // คืน {proceed:boolean, confirmed:boolean}
 async function confirmBridgeIfNeeded(dates){
   if(appSettingsCache['bridge_leave_warning']!=='true') return { proceed:true, confirmed:false };
@@ -4684,7 +4768,78 @@ async function confirmBridgeIfNeeded(dates){
 }
 
 // ส่งคำขอสำเร็จ → ล้างฟอร์มทั้งหมดให้ว่าง (ไม่รีโหลดหน้า ไม่ต้องล็อกอินใหม่) แล้วโหลดข้อมูลวันลาใหม่
+
+// ── แจ้งเพื่อน: โยนลูกบอล (รูปหน้า) เข้ากล่อง → คนในกล่องได้อีเมลเมื่อคำขอลาถูกอนุมัติครบ (ถูกปฏิเสธ = ไม่ส่ง) ──
+const NF = { codes: [], dir: null, freq: [], mode: 'az', q: '', open: false, loading: false };
+function nfPerson(code){ return (NF.dir||[]).find(p=>p.employee_code===code); }
+function nfShort(p){ return String(p.name||p.employee_code).trim().split(/\s+/)[0]; }
+function nfBallHtml(p, inBox){
+  return `<div class="nf-ball${!inBox && NF.codes.includes(p.employee_code)?' in':''}" data-code="${escAttr(p.employee_code)}" title="${escAttr((p.name||'')+' ('+p.employee_code+')'+(p.department?' · '+p.department:''))}" onclick="${inBox?'nfRemove':'nfThrow'}('${escAttr(p.employee_code)}', this)">${avatarHtml(p,44)}<span class="nm">${escHtml(nfShort(p))}</span></div>`;
+}
+async function toggleNotifyPanel(){
+  NF.open = !NF.open;
+  const panel = document.getElementById('nfPanel'); panel.style.display = NF.open ? '' : 'none';
+  if(!NF.open) return;
+  if(!NF.dir && !NF.loading){
+    NF.loading = true; panel.innerHTML = `<div class="nf-hint">${escHtml(t('lp_loading'))}</div>`;
+    try{ const d = await callApi('get_notify_directory'); NF.dir = d.people || []; NF.freq = d.frequent || []; if(!NF.freq.length) NF.mode = 'az'; else NF.mode = 'freq'; }
+    catch(e){ NF.dir = []; showToast(e.message,'err'); }
+    NF.loading = false;
+  }
+  drawNotifyPanel();
+}
+function drawNotifyPanel(){
+  const panel = document.getElementById('nfPanel'); if(!panel || !NF.open || !NF.dir) return;
+  const q = NF.q.trim().toLowerCase();
+  let list = NF.dir.filter(p=>!q || (p.name||'').toLowerCase().includes(q) || String(p.employee_code).toLowerCase().includes(q) || (p.department||'').toLowerCase().includes(q));
+  let balls = '';
+  if(NF.mode==='freq'){
+    const order = NF.freq; list = order.map(c=>list.find(p=>p.employee_code===c)).filter(Boolean);
+    balls = list.length ? list.map(p=>nfBallHtml(p)).join('') : `<div class="nf-hint">${escHtml(t('nf_no_freq'))}</div>`;
+  } else if(NF.mode==='dept'){
+    const g = {}; list.forEach(p=>{ (g[p.department||'—'] = g[p.department||'—'] || []).push(p); });
+    balls = Object.keys(g).sort().map(d=>`<div class="nf-grp">${escHtml(d)}</div>` + g[d].map(p=>nfBallHtml(p)).join('')).join('');
+  } else {
+    list = list.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''), currentLang==='th'?'th':undefined));
+    balls = list.map(p=>nfBallHtml(p)).join('');
+  }
+  if(!list.length && NF.mode!=='freq') balls = `<div class="nf-hint">${escHtml(t('nf_none'))}</div>`;
+  const box = NF.codes.map(c=>nfPerson(c)).filter(Boolean).map(p=>nfBallHtml(p,true)).join('');
+  panel.innerHTML = `<p class="nf-hint">${escHtml(t('nf_hint'))}</p>
+    <div class="nf-bar">
+      <input class="exp-select" style="min-width:150px;flex:1" placeholder="${escAttr(t('nf_search'))}" value="${escAttr(NF.q)}" oninput="NF.q=this.value;drawNotifyPanel();document.querySelector('#nfPanel input').focus()"/>
+      <div class="nf-tabs">${[['freq','nf_tab_freq'],['az','nf_tab_az'],['dept','nf_tab_dept']].map(([m,k])=>`<button type="button" class="${NF.mode===m?'on':''}" onclick="NF.mode='${m}';drawNotifyPanel()">${escHtml(t(k))}</button>`).join('')}</div>
+    </div>
+    <div class="nf-balls">${balls}</div>
+    <div class="nf-basket" id="nfBasket">${box || `<span class="nf-basket-empty">🧺 ${escHtml(t('nf_box_empty'))}</span>`}</div>
+    <div class="nf-foot"><span>${escHtml(t('nf_count').replace('{n}', NF.codes.length))}</span>${NF.codes.length?`<button type="button" class="btn btn-sm btn-outline" onclick="nfClear()">${escHtml(t('nf_clear'))}</button>`:''}</div>`;
+  const qi = panel.querySelector('input'); if(qi && document.activeElement===document.body && NF.q) { /* keep focus handled in oninput */ }
+  nfUpdateBadge();
+}
+function nfUpdateBadge(){ const b = document.getElementById('nfBadge'); if(!b) return; b.textContent = NF.codes.length; b.style.display = NF.codes.length ? '' : 'none'; }
+function nfThrow(code, el){
+  if(NF.codes.includes(code)) return;
+  if(NF.codes.length >= 30){ showToast(t('nf_max'),'err'); return; }
+  const done = ()=>{ NF.codes.push(code); drawNotifyPanel(); const bk = document.getElementById('nfBasket'); if(bk){ bk.classList.add('bump'); setTimeout(()=>bk.classList.remove('bump'),380); } };
+  const bk = document.getElementById('nfBasket');
+  if(!el || !bk || !el.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ done(); return; }
+  const a = el.getBoundingClientRect(), b = bk.getBoundingClientRect();
+  const g = el.cloneNode(true); g.classList.remove('in'); g.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;z-index:1000;pointer-events:none;margin:0`;
+  document.body.appendChild(g); el.style.opacity = '.35';
+  const dx = (b.left + 20) - a.left, dy = (b.top + b.height/2 - 22) - a.top;
+  const an = g.animate([
+    { transform:'translate(0,0) scale(1) rotate(0deg)', opacity:1 },
+    { transform:`translate(${dx*0.5}px,${Math.min(dy*0.5,0)-70}px) scale(.9) rotate(200deg)`, offset:.5, opacity:1 },
+    { transform:`translate(${dx}px,${dy}px) scale(.45) rotate(380deg)`, opacity:.85 }
+  ], { duration:560, easing:'cubic-bezier(.25,.1,.4,1)' });
+  an.onfinish = ()=>{ g.remove(); done(); };
+}
+function nfRemove(code){ NF.codes = NF.codes.filter(c=>c!==code); drawNotifyPanel(); }
+function nfClear(){ NF.codes = []; drawNotifyPanel(); }
+function nfReset(){ NF.codes = []; NF.dir = null; NF.q = ''; NF.open = false; const p = document.getElementById('nfPanel'); if(p) p.style.display = 'none'; nfUpdateBadge(); }
+
 function resetLeaveForm(){
+  nfReset();
   const $ = id => document.getElementById(id);
   ['reqStart','reqEnd','reqHourDate','reqHalfDate','reqReason'].forEach(id=>{ const el=$(id); if(el){ el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); } });
   ['reqStartConfirm','reqEndConfirm','reqHourDateConfirm','reqHalfDateConfirm'].forEach(id=>{ const el=$(id); if(el) el.textContent=''; });
@@ -4728,12 +4883,14 @@ async function _submitLeaveRequest(){
     if(!uniqueDates.length){ showToast(t('msg_pick_one_date'),'err'); return; }
     const att = await readRequiredAttachment(); if(!att.ok) return;
     if(!(await confirmUrgentIfNeeded(document.getElementById('reqType').value))) return;
+    if(!(await confirmEventIfNeeded(uniqueDates))) return;
     const bch = await confirmBridgeIfNeeded(uniqueDates); if(!bch.proceed) return;
 
     // ส่งครั้งเดียวเป็นคำขอกลุ่ม → อีเมลถึงผู้อนุมัติ 1 ฉบับ, อนุมัติทีเดียวทั้งกลุ่ม (ถ้าวันไหนไม่ผ่านเงื่อนไข ระบบยกเลิกทั้งชุด)
     let okCount=0;
     try{
       const p = { leave_type, reason, dates:uniqueDates };
+      if(NF.codes.length) p.notify_codes = NF.codes.slice();
       if(bch.confirmed) p.bridge_confirmed = true;
       if(att.dataUrl) p.attachment_base64 = att.dataUrl;
       await withLoading(()=>callApi('submit_leave_batch', p), 'Submitting leave request...');
@@ -4770,8 +4927,10 @@ async function _submitLeaveRequest(){
   const att = await readRequiredAttachment(); if(!att.ok) return;
   if(att.dataUrl) payload.attachment_base64 = att.dataUrl;
   if(!(await confirmUrgentIfNeeded(document.getElementById('reqType').value))) return;
+  if(!(await confirmEventIfNeeded(expandDates(payload.start_date, payload.end_date)))) return;
   const bch2 = await confirmBridgeIfNeeded(expandDates(payload.start_date, payload.end_date)); if(!bch2.proceed) return;
   if(bch2.confirmed) payload.bridge_confirmed = true;
+  if(NF.codes.length) payload.notify_codes = NF.codes.slice();
 
   try{
     await withLoading(()=>callApi('submit_leave_request', payload), 'Submitting leave request...');
@@ -6191,12 +6350,13 @@ function renderSpecialCalendar(requests){
     people.sort((a,b)=>(a.pending?1:0)-(b.pending?1:0));   // ลำดับเดียวกันทั้งจุดและรายชื่อใน tooltip
     const hasInfo = !!(holiday || evTitles.length || people.length);
     if(hasInfo) scDayInfo[dateStr] = { holiday: holiday ? holiday.label : '', ev: evTitles.slice(), people: people.slice() };
-    const dots = people.slice(0,8).map(p=>`<span class="cal-dot cal-dot-${p.leaveType}${p.pending?' cal-dot-pending':''}"></span>`).join('');
+    const DOT_CAP = 80, dotSz = people.length>40 ? ' cal-dots-xs' : people.length>16 ? ' cal-dots-sm' : '';   // เกิน 8 คนก็แสดงทุกจุด (ย่อจุดอัตโนมัติเมื่อคนเยอะ)
+    const dots = people.slice(0,DOT_CAP).map(p=>`<span class="cal-dot cal-dot-${p.leaveType}${p.pending?' cal-dot-pending':''}"></span>`).join('') + (people.length>DOT_CAP ? `<span class="cal-more">+${people.length-DOT_CAP}</span>` : '');
     const holidayCls = holiday ? ' cal-cell-holiday' : '';
     const cx = cellExtra(holiday, dateStr);
     html += `<div class="cal-cell${holidayCls}${cx.cls}${scPanelDay===dateStr?' sc-sel':''}"${cx.style}${hasInfo?` data-day="${dateStr}"`:''}>
       <div class="cal-daynum">${d}</div>${evBadge}
-      <div class="cal-dots">${dots}</div>
+      <div class="cal-dots${dotSz}">${dots}</div>
     </div>`;
   }
   grid.innerHTML = html;
@@ -7007,6 +7167,7 @@ const EXEMPT_GROUPS = [
 const WARN_LIST = [
   { key:'bridge_leave_warning', titleKey:'set_warn_bridge', noteKey:'set_bridge_desc' },
   { key:'urgent_leave_warning', titleKey:'set_warn_urgent', noteKey:'set_warn_urgent_note' },
+  { key:'event_leave_warning', titleKey:'set_warn_event', noteKey:'set_warn_event_note', defOn:true },   // ค่าเริ่มต้น = เปิด (ปิดเมื่อเป็น 'false')
 ];
 const ATTACH_LIST = [
   { key:'sick_leave_monfri_requires_attachment', type:'sick', noteKey:'set_att_sick_note' },
@@ -7070,7 +7231,7 @@ function renderSettingsGroups(settings){
       <div class="setting-row" style="border-bottom:none;padding-bottom:6px"><div class="setting-text"><h4>${escHtml(t('set_grp_warn_title'))}</h4><p>${escHtml(t('set_grp_warn_desc'))}</p></div></div>
       <details class="setting-details" open><summary>${escHtml(t('set_warn_list_hdr'))}</summary>
       <div class="setting-sublist">
-        ${WARN_LIST.map(a=>`<div class="setting-subrow"><span>${escHtml(t(a.titleKey))}<small>${escHtml(t(a.noteKey))}</small></span>${settingsToggleHtml(settings[a.key]==='true', `toggleSetting('${a.key}', this.checked)`, true)}</div>`).join('')}
+        ${WARN_LIST.map(a=>`<div class="setting-subrow"><span>${escHtml(t(a.titleKey))}<small>${escHtml(t(a.noteKey))}</small></span>${settingsToggleHtml(a.defOn ? settings[a.key]!=='false' : settings[a.key]==='true', `toggleSetting('${a.key}', this.checked)`, true)}</div>`).join('')}
       </div></details>
     </div>`;
   return exemptHtml + warnHtml + attachHtml;
@@ -7527,12 +7688,24 @@ function formatLogTimestamp(iso){
 
 let logsCache = [];
 
+let logsSearchTimer = null;
+function logsSearchDebounce(){ clearTimeout(logsSearchTimer); logsSearchTimer = setTimeout(loadLogs, 350); }
 async function loadLogs(){
   const range = document.getElementById('logsRange').value;
+  const q = ((document.getElementById('logsSearch')||{}).value || '').trim();
   try{
-    const data = await callApi('get_access_logs', { range });
+    // รายชื่อให้เลือกในช่องค้นหา (รหัส · ชื่อ)
+    const dl = document.getElementById('logsSearchList');
+    if(dl && !dl.children.length && typeof employeesCache !== 'undefined' && employeesCache.length) dl.innerHTML = employeesCache.map(e=>`<option value="${escAttr(e.employee_code)}">${escHtml(e.name||'')}</option>`).join('');
+    const data = await callApi('get_access_logs', { range, q });
     logsCache = data.logs || [];
-    const card = document.getElementById('logsCard');
+    const card = document.getElementById('logsCard'), sum = document.getElementById('logsSummary');
+    if(sum){
+      if(q){
+        const logins = logsCache.filter(l=>l.event_type==='login');
+        sum.textContent = t('logs_sum').replace('{n}', logsCache.length).replace('{l}', logins.length).replace('{last}', logins[0] ? formatLogTimestamp(logins[0].created_at) : '—');
+      } else sum.textContent = '';
+    }
     if(!logsCache.length){ card.innerHTML = '<div class="empty-msg">No logs in this range</div>'; return; }
     card.innerHTML = logsCache.map(l=>
       `<div>${formatLogTimestamp(l.created_at)} — ${escHtml(l.name||'?')} (${escHtml(l.employee_code||'?')}) — ${escHtml(l.event_type)}${l.detail?` — ${escHtml(l.detail)}`:''}</div>`
@@ -7634,13 +7807,32 @@ function renderLoginLollipopSvg(daily){
   return `<svg viewBox="0 0 ${a.W} ${a.H}" style="width:100%;height:auto;display:block">${a.yTicks}${g}${a.labels}</svg>`;
 }
 function renderLoginCumSvg(daily){
-  let run = 0; const cum = daily.map(d=> (run += d.count));
-  const a = loginAxes(daily, cum), base = a.padT + a.innerH;
-  const pts = cum.map((v,i)=>[a.x(i), a.y(v)]);
-  const line = pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
-  const area = `${line} L${pts[pts.length-1][0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base} Z`;
-  const last = pts[pts.length-1];
-  return `<svg viewBox="0 0 ${a.W} ${a.H}" style="width:100%;height:auto;display:block"><defs><linearGradient id="lpCumGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--plum-600)" stop-opacity=".35"/><stop offset="100%" stop-color="var(--plum-600)" stop-opacity="0"/></linearGradient></defs>${a.yTicks}<path d="${area}" fill="url(#lpCumGrad)"/><path d="${line}" fill="none" stroke="var(--plum-600)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="var(--plum-700)"/><text x="${(last[0]-10).toFixed(1)}" y="${(last[1]+4).toFixed(1)}" font-size="10" text-anchor="end" font-weight="700" fill="var(--plum-700)">${run}</text>${a.labels}</svg>`;
+  // กราฟสะสม: เส้นโค้งนุ่ม + พื้นไล่สี + แท่งรายวันจางๆ ด้านหลัง + ป้ายยอดรวม + วันที่สูงสุด + ตัดเส้นที่ "วันนี้" (ไม่ลากเส้นแบนไปอนาคต)
+  const W = 680, H = 250, padL = 40, padR = 22, padT = 38, padB = 28, iw = W - padL - padR, ih = H - padT - padB, n = daily.length;
+  const today = new Date(Date.now() + 7*3600*1000).toISOString().slice(0,10);
+  let last = n - 1; for(let i=0;i<n;i++){ if(daily[i].date > today){ last = i - 1; break; } }
+  if(last < 0) last = 0;
+  let run = 0; const cum = daily.slice(0, last+1).map(d=> (run += d.count));
+  const total = run, maxD = Math.max(1, ...daily.map(d=>d.count));
+  const top = Math.max(4, Math.ceil(total/4)*4);                       // แกน Y ลงตัว 4 ช่อง
+  const step = iw / n, x = i => padL + step*(i + 0.5), y = v => padT + ih - (v/top)*ih, base = padT + ih;
+  const grid = [0,1,2,3,4].map(k=>{ const v = top*k/4, yy = y(v);
+    return `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W-padR}" y2="${yy.toFixed(1)}" stroke="var(--line-soft)" ${k?'stroke-dasharray="3 4"':''}/><text x="${padL-6}" y="${(yy+3).toFixed(1)}" font-size="9" text-anchor="end" fill="var(--text-dim)">${Math.round(v)}</text>`; }).join('');
+  const bw = Math.max(3, step*0.5);
+  const bars = daily.map((d,i)=> d.count ? `<rect x="${(x(i)-bw/2).toFixed(1)}" y="${(base - (d.count/maxD)*ih*0.38).toFixed(1)}" width="${bw.toFixed(1)}" height="${((d.count/maxD)*ih*0.38).toFixed(1)}" rx="2" fill="var(--plum-600)" opacity=".16"/>` : '').join('');
+  const pts = cum.map((v,i)=>[x(i), y(v)]);
+  let line = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for(let i=1;i<pts.length;i++){ const [x0,y0] = pts[i-1], [x1,y1] = pts[i], mx = (x0+x1)/2; line += ` C${mx.toFixed(1)},${y0.toFixed(1)} ${mx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`; }
+  const lp = pts[pts.length-1];
+  const area = `${line} L${lp[0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base} Z`;
+  const peakI = daily.findIndex(d=>d.count === maxD && maxD > 0);
+  const peak = peakI >= 0 ? `<g><circle cx="${x(peakI).toFixed(1)}" cy="${(base - (maxD/maxD)*ih*0.38 - 7).toFixed(1)}" r="8" fill="var(--plum-700)"/><text x="${x(peakI).toFixed(1)}" y="${(base - ih*0.38 - 4).toFixed(1)}" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">+${maxD}</text></g>` : '';
+  const todayLine = (today >= daily[0].date && today <= daily[n-1].date) ? `<line x1="${lp[0].toFixed(1)}" y1="${padT-6}" x2="${lp[0].toFixed(1)}" y2="${base}" stroke="var(--plum-600)" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/>` : '';
+  const pillW = 14 + String(total).length*9, pillX = Math.min(W - padR - pillW, Math.max(padL, lp[0] - pillW/2)), pillY = Math.max(4, lp[1] - 32);
+  const pill = `<g><rect x="${pillX.toFixed(1)}" y="${pillY.toFixed(1)}" width="${pillW}" height="22" rx="11" fill="var(--plum-700)"/><text x="${(pillX+pillW/2).toFixed(1)}" y="${(pillY+15).toFixed(1)}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">${total}</text></g>`;
+  const hits = daily.map((d,i)=>`<rect x="${(x(i)-step/2).toFixed(1)}" y="${padT-6}" width="${step.toFixed(1)}" height="${ih+6}" fill="transparent"><title>${escAttr(formatDMY(d.date))}: +${d.count}${i<=last ? ' · Σ '+cum[i] : ''}</title></rect>`).join('');
+  const labels = daily.map((d,i)=>`<text x="${x(i).toFixed(1)}" y="${H-9}" font-size="8" text-anchor="middle" fill="var(--text-dim)">${Number(d.date.slice(8))}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><defs><linearGradient id="lpCumGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--plum-600)" stop-opacity=".42"/><stop offset="100%" stop-color="var(--plum-600)" stop-opacity=".02"/></linearGradient></defs>${grid}${bars}${todayLine}<path d="${area}" fill="url(#lpCumGrad)"/><path d="${line}" fill="none" stroke="var(--plum-600)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>${peak}<circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="8" fill="var(--plum-600)" opacity=".18"/><circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="4.5" fill="#fff" stroke="var(--plum-700)" stroke-width="2.5"/>${pill}${labels}${hits}</svg>`;
 }
 // ปฏิทินความเข้ม: แถว = วันในสัปดาห์ (อา–ส) คอลัมน์ = สัปดาห์ของเดือน สีเข้ม = login เยอะ
 function renderLoginHeatSvg(daily){
