@@ -605,6 +605,8 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
 }
 #nyTable.ny-nohours .ny-h,#nyTable.ny-nohours .ny-hu,#nyTable.ny-nohours .ny-m{display:none}
 .nyq-neg{color:#DC2626;font-weight:700}
+#nyBody td.ny-frac input,#nyBody td.ny-frac select{color:#DC2626;font-weight:700;border-color:#DC2626}
+#nyBody tr.ny-frac-row td:nth-child(-n+3){color:#DC2626;font-weight:700}
 .nyq-sub{color:#9ca3af;font-size:.74rem}
 .nyq-months{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .nyq-months label{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px solid var(--line);border-radius:999px;font-size:.82rem;cursor:pointer}
@@ -1313,7 +1315,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
         <div class="table-wrap scroll-box" style="border:none;margin-top:10px"><table id="nyqTable">
           <thead><tr>
             <th data-i18n="ny_col_code">Code</th><th data-i18n="ny_col_name">Name</th><th data-i18n="ny_col_dept">Department</th>
-            <th data-i18n="ny_col_annual">Annual</th><th data-i18n="ny_col_sick">Sick</th><th data-i18n="ny_col_personal">Personal</th><th data-i18n="ny_col_prevannual">Annual from last year (max 3)</th>
+            <th class="ny-th-annual">Annual</th><th class="ny-th-prev">Annual from last year (max 3)</th><th data-i18n="ny_col_sick">Sick</th><th data-i18n="ny_col_personal">Personal</th>
           </tr></thead>
           <tbody id="nyqBody"></tbody>
         </table></div>
@@ -1323,7 +1325,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
         <h3 data-i18n="h3_ny_transfer">🔄 Transfer to live quotas</h3>
         <p class="hint" data-i18n="hint_ny_transfer">At 00:01 (Thai time) on the effective date, the quotas below replace the employees' live quotas for that year. Days already used are kept. Employees with no quota entered here are left unchanged.</p>
         <div class="form-grid">
-          <div class="field"><label data-i18n="lbl_ny_target">Transfer into the quotas of year</label><select id="nyTargetYear" onchange="nyTargetTouched=true"></select></div>
+          <div class="field"><label data-i18n="lbl_ny_target">Transfer into the quotas of year</label><select id="nyTargetYear" onchange="nyTargetTouched=true;nyUpdateHeads()"></select></div>
         </div>
         <div class="ny-mode">
           <label><input type="radio" name="nyWhen" value="schedule" checked onchange="renderNyWhen()"/><span data-i18n="ny_when_sched">Schedule — runs at 00:01 (Thai time) on the date below</span></label>
@@ -1374,7 +1376,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
         <div class="table-wrap scroll-box" style="border:none"><table id="nyTable" class="ny-nohours">
           <thead><tr>
             <th data-i18n="ny_col_code">Code</th><th data-i18n="ny_col_name">Name</th><th data-i18n="ny_col_dept">Department</th>
-            <th data-i18n="ny_col_annual">Annual</th><th data-i18n="ny_col_sick">Sick</th><th data-i18n="ny_col_personal">Personal</th><th data-i18n="ny_col_prevannual">Annual from last year (max 3)</th>
+            <th class="ny-th-annual">Annual</th><th class="ny-th-prev">Annual from last year (max 3)</th><th data-i18n="ny_col_sick">Sick</th><th data-i18n="ny_col_personal">Personal</th>
           </tr></thead>
           <tbody id="nyBody"></tbody>
         </table></div>
@@ -3297,7 +3299,7 @@ const I18N = {
     leave_personal_unpaid:'💸 Unpaid Leave', leave_wfh:'💻 Work From Home', leave_annual_prev:'📆 Annual leave from last year', leave_annual_urgent:'🚨 Emergency Annual Leave',
     set_prevfirst_title:'Use carried-over annual leave first', set_prevfirst_desc:'When ON, an employee who still has annual leave from last year left (not counting requests awaiting approval) cannot request normal annual leave until it is used up. Applies only to dates up to 31 March; Emergency accounts are exempt. Requires the carry-over setting above to be ON.',
     set_prevannual_title:'Annual leave carried over from last year', set_prevannual_desc:'When ON, employees can use the carried-over annual leave (up to 3 days, set in Next Year Planning or Edit Balances). It can be used only until the day before the closing date set below (default: 31 March), then it disappears.',
-    ny_col_prevannual:'Annual from last year (max 3)', btn_ny_carry:'Calculate carry-over from remaining annual', cf_ny_carry:'Overwrite the “Annual from last year” cells with the calculated carry-over, and set Sick = 30 days and Personal = 4 days for everyone in the table?', msg_ny_carry_done:'✅ Calculated (carry-over max 3 days; Sick 30, Personal 4) — review, then press Save', eb_prev_max:'Annual leave from last year can be at most 3 days',
+    ny_col_prevannual:'Annual from last year (max 3)', ny_col_annual_y:'Annual {y}', ny_col_prev_y:'Annual from {y} (max 3)', btn_ny_carry:'Calculate carry-over from remaining annual', cf_ny_carry:'Overwrite the “Annual from last year” cells with the calculated carry-over, and set Sick = 30 days and Personal = 4 days for everyone in the table?', msg_ny_carry_done:'✅ Calculated (carry-over max 3 days; Sick 30, Personal 4) — review, then press Save', eb_prev_max:'Annual leave from last year can be at most 3 days',
     lbl_unit_half:'Half day (morning / afternoon)', lbl_half_session:'Session', opt_half_am:'Morning (3.5 hrs)', opt_half_pm:'Afternoon (4.5 hrs)',
     lbl_wfh_photo:'📷 Photo (required for Work From Home)', btn_attachment:'Attachment',
     set_wfhphoto_title:'Work From Home requires a photo', set_wfhphoto_desc:'When ON, a Work From Home request cannot be submitted without attaching a photo.',
@@ -3503,7 +3505,7 @@ const I18N = {
     leave_personal_unpaid:'💸 ลาโดยไม่รับค่าจ้าง', leave_wfh:'💻 ทำงานที่บ้าน (Work From Home)', leave_annual_prev:'📆 ลาพักร้อนจากปีที่แล้ว', leave_annual_urgent:'🚨 ลาพักร้อนฉุกเฉิน',
     set_prevfirst_title:'ต้องใช้ลาพักร้อนยกยอดให้หมดก่อน', set_prevfirst_desc:'เมื่อเปิด พนักงานที่ยังมีลาพักร้อนจากปีที่แล้วเหลือ (ไม่นับคำขอที่รออนุมัติ) จะลาพักร้อนปกติไม่ได้จนกว่าจะใช้ยกยอดหมด ใช้กับวันลาที่ไม่เกิน 31 มีนาคมเท่านั้น บัญชี Emergency ได้รับยกเว้น และต้องเปิดสวิตช์ลาพักร้อนยกยอดด้านบนด้วย',
     set_prevannual_title:'ลาพักร้อนจากปีที่แล้ว (ยกยอด)', set_prevannual_desc:'เมื่อเปิด พนักงานจะใช้วันลาพักร้อนที่ยกมาจากปีที่แล้วได้ (สูงสุด 3 วัน ตั้งที่หน้าเตรียมข้อมูลปีหน้า หรือแก้ไขโควตา) ใช้ได้ถึงก่อน “วันปิดใช้” ที่ตั้งด้านล่าง 1 วัน (ค่าเริ่มต้น 31 มีนาคม) จากนั้นจะหายไป',
-    ny_col_prevannual:'พักร้อนจากปีที่แล้ว (สูงสุด 3)', btn_ny_carry:'คำนวณยกยอดจากพักร้อนคงเหลือ', cf_ny_carry:'เขียนทับช่อง “พักร้อนจากปีที่แล้ว” ด้วยค่ายกยอดที่คำนวณ และตั้งลาป่วย 30 วัน / ลากิจ 4 วัน ให้ทุกคนในตารางหรือไม่?', msg_ny_carry_done:'✅ คำนวณแล้ว (ยกยอดสูงสุด 3 วัน, ลาป่วย 30, ลากิจ 4) ตรวจสอบแล้วกดบันทึก', eb_prev_max:'ลาพักร้อนจากปีที่แล้วตั้งได้สูงสุด 3 วัน',
+    ny_col_prevannual:'พักร้อนจากปีที่แล้ว (สูงสุด 3)', ny_col_annual_y:'พักร้อน {y}', ny_col_prev_y:'พักร้อนจากปี {y} (สูงสุด 3)', btn_ny_carry:'คำนวณยกยอดจากพักร้อนคงเหลือ', cf_ny_carry:'เขียนทับช่อง “พักร้อนจากปีที่แล้ว” ด้วยค่ายกยอดที่คำนวณ และตั้งลาป่วย 30 วัน / ลากิจ 4 วัน ให้ทุกคนในตารางหรือไม่?', msg_ny_carry_done:'✅ คำนวณแล้ว (ยกยอดสูงสุด 3 วัน, ลาป่วย 30, ลากิจ 4) ตรวจสอบแล้วกดบันทึก', eb_prev_max:'ลาพักร้อนจากปีที่แล้วตั้งได้สูงสุด 3 วัน',
     lbl_unit_half:'ครึ่งวัน (เช้า / บ่าย)', lbl_half_session:'ช่วงเวลา', opt_half_am:'เช้า (3.5 ชม.)', opt_half_pm:'บ่าย (4.5 ชม.)',
     lbl_wfh_photo:'📷 รูปภาพ (ต้องแนบสำหรับ Work From Home)', btn_attachment:'ไฟล์แนบ',
     set_wfhphoto_title:'Work From Home ต้องแนบรูปภาพ', set_wfhphoto_desc:'เมื่อเปิด จะส่งคำขอ Work From Home ไม่ได้ถ้าไม่แนบรูปภาพ',
@@ -4165,6 +4167,8 @@ const I18N = {
     "set_prevannual_title": "前年から繰り越した年次有給休暇",
     "set_prevannual_desc": "ONの場合、社員は繰り越した年次有給休暇（最大3日、「来年の計画」または「残日数を編集」で設定）を使用できます。下で設定する締切日（デフォルト：3月31日）の前日までのみ使用でき、その後は失効します。",
     "ny_col_prevannual": "前年からの年休（最大3）",
+    "ny_col_annual_y": "年休 {y}",
+    "ny_col_prev_y": "{y}年からの年休（最大3）",
     "btn_ny_carry": "年休の残りから繰越を計算",
     "cf_ny_carry": "「前年からの年休」の欄を計算した繰越日数で上書きし、表内の全員の病気休暇を30日、私用休暇を4日に設定しますか？",
     "msg_ny_carry_done": "✅ 計算しました（繰越は最大3日、病気休暇30日、私用休暇4日）— 確認してから保存を押してください",
@@ -4291,6 +4295,7 @@ function setLang(lang){
   applyTranslations();
   try{ refreshDateConfirms(); updateLeavePickBtn(); }catch(e){}
   try{ drawNotifyPanel(); }catch(e){}
+  try{ nyUpdateHeads(); }catch(e){}
   updateLangButtons();
   // อัพเดตค่าคงที่ที่ผูกกับภาษา แล้วรีเฟรชหน้าปัจจุบันถ้าล็อกอินอยู่
   refreshLangDependentConstants();
@@ -7371,6 +7376,7 @@ async function loadYearQuotas(){
 function renderYearQuotas(){
   const body = document.getElementById('nyqBody');
   if(!body || !nyqState.ready) return;
+  nyUpdateHeads();
   const showH = document.getElementById('nyqShowHours').checked;
   const q = (document.getElementById('nyqSearch').value||'').trim().toLowerCase();
   const map = {};
@@ -7384,7 +7390,8 @@ function renderYearQuotas(){
       const r = Math.round(Math.abs(v)*1000)/1000, d = Math.floor(r+1e-9), frac = r-d>1e-6;
       return (v<-1e-9?'−':'') + d + (frac?'+':'');
     };
-    return `<td><span class="${rem<-1e-9?'nyq-neg':''}">${escHtml(fmt(rem))}</span> <span class="nyq-sub">/ ${escHtml(fmt(total))}</span></td>`;
+    const fracPrev = type==='annual_prev' && (Math.abs(rem-Math.round(rem))>1e-6 || Math.abs(total-Math.round(total))>1e-6);
+    return `<td><span class="${rem<-1e-9||fracPrev?'nyq-neg':''}">${escHtml(fmt(rem))}</span> <span class="nyq-sub">/ ${escHtml(fmt(total))}</span></td>`;
   };
   const rows = nyqState.employees.filter(e=>!q || [e.employee_code,e.name,e.department].some(x=>String(x||'').toLowerCase().includes(q)));
   body.innerHTML = rows.length ? rows.map(e=>`<tr><td>${escHtml(e.employee_code||'')}</td><td>${escHtml(e.name||'')}</td><td>${escHtml(e.department||'')}</td>${NY_TYPES.map(tp=>cell(e,tp)).join('')}</tr>`).join('')
@@ -7424,6 +7431,7 @@ function importNextYearPlanExcel(ev){
         });
         if(touched) n++;
       });
+      nyMarkFrac();
       showToast(t('msg_ny_import_done').replace('{n}', n) + (skipped ? t('msg_ny_import_skip').replace('{n}', skipped) : ''));
     }catch(err){ showToast(t('msg_ny_import_bad'),'err'); }
   };
@@ -7485,7 +7493,26 @@ function updateNyPickCount(){
 
 // ── ADMIN: NEXT YEAR PLANNING ──
 let nyState = { employees: [], plan: {}, cur: {}, curYear: null, transfers: [] };
-const NY_TYPES = ['annual','sick','personal','annual_prev'];
+const NY_TYPES = ['annual','annual_prev','sick','personal'];
+// หัวคอลัมน์พักร้อนบอกปีจริง: พักร้อน {ปีของโควตา} / พักร้อนจากปี {ปีก่อนหน้า} (ตารางโควตาตามปีที่เลือก, ตารางย้ายโควตาตามปีปลายทาง)
+function nyUpdateHeads(){
+  const set = (tableId, y)=>{
+    const tb = document.getElementById(tableId); if(!tb || !y) return;
+    const a = tb.querySelector('.ny-th-annual'), pv = tb.querySelector('.ny-th-prev');
+    if(a) a.textContent = t('ny_col_annual_y').replace('{y}', y);
+    if(pv) pv.textContent = t('ny_col_prev_y').replace('{y}', y-1).replace('{n}', tableId==='nyTable' ? 3 : 3);
+  };
+  set('nyqTable', Number((document.getElementById('nyqYear')||{}).value));
+  set('nyTable', Number((document.getElementById('nyTargetYear')||{}).value));
+}
+// ช่องพักร้อนจากปีที่แล้วที่เป็นเศษ (มีชั่วโมง/นาที) → สีแดงให้เห็นง่าย
+function nyMarkFrac(){
+  document.querySelectorAll('#nyBody .ny-cell[data-type="annual_prev"]').forEach(td=>{
+    const v = nyRead(td); const frac = v!==null && Number.isFinite(v) && Math.abs(v-Math.round(v))>1e-6;
+    td.classList.toggle('ny-frac', frac);
+    const tr = td.closest('tr'); if(tr) tr.classList.toggle('ny-frac-row', !!tr.querySelector('.ny-cell.ny-frac'));
+  });
+}
 
 async function loadNextYearPlan(){
   try{
@@ -7547,6 +7574,8 @@ function renderNextYearTable(){
   const hasHours = Object.values(nyState.plan).some(v=>nySplit(v).hr>0);
   const sw = document.getElementById('nyShowHours');
   // ค่าเริ่มต้นซ่อนช่องชั่วโมงเสมอ (ไม่เปิดเองแม้มีเศษวัน) — ติ๊ก "แสดงช่องชั่วโมง" เมื่ออยากดู/แก้
+  nyMarkFrac();
+  if(!body._fracBound){ body._fracBound = true; body.addEventListener('input', nyMarkFrac); body.addEventListener('change', nyMarkFrac); }
   filterNextYearRows();
 }
 
@@ -7578,6 +7607,7 @@ function fillNextYearCarry(){
     const rem = Math.max(0, Math.round((total-used)*1000)/1000);
     nyWrite(td, Math.min(3, rem));
   });
+  nyMarkFrac();
   // ยกยอดแล้วตั้งค่ามาตรฐานของปีใหม่ให้อัตโนมัติ: ลาป่วย 30 วัน, ลากิจ 4 วัน (ทุกคนในตาราง)
   document.querySelectorAll('#nyBody .ny-cell[data-type="sick"]').forEach(td=>nyWrite(td, NY_DEFAULT_SICK));
   document.querySelectorAll('#nyBody .ny-cell[data-type="personal"]').forEach(td=>nyWrite(td, NY_DEFAULT_PERSONAL));
@@ -7643,10 +7673,12 @@ function initNyTargetYear(){
     sel.value = String(cy+1);
   }
   renderNyWhen();
+  nyUpdateHeads();
 }
 function syncNyTargetYear(){
   const d = document.getElementById('nyEffectiveDate').value, sel = document.getElementById('nyTargetYear');
   if(d && sel && !nyTargetTouched && [...sel.options].some(o=>o.value===d.slice(0,4))) sel.value = d.slice(0,4);
+  nyUpdateHeads();
 }
 
 async function confirmYearTransfer(){
