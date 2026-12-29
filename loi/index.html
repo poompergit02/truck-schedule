@@ -1360,8 +1360,8 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
       <div class="card">
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <input type="text" id="nySearch" oninput="filterNextYearRows()" data-i18n-ph="ph_ny_search" placeholder="Search code, name or department" style="flex:1;min-width:200px;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:.88rem"/>
-          <button class="btn btn-outline" onclick="fillNextYearFromCurrent()" data-i18n="btn_ny_fill">Fill empty cells from this year</button>
-          <button class="btn btn-outline" onclick="fillNextYearCarry()" data-i18n="btn_ny_carry">Calculate carry-over from remaining annual</button>
+          <button class="btn btn-outline" onclick="fillNextYearFromCurrent()" data-i18n="btn_ny_fill">Prepare Annual leave data</button>
+          <button class="btn btn-outline" onclick="fillNextYearCarry()" data-i18n="btn_ny_carry">Prepare Annual from last year, Sick and Personal</button>
           <select id="exportNyPos" class="exp-select exp-pos"></select>
           <button class="btn btn-outline" onclick="exportNextYearPlanExcel()" data-i18n="btn_ny_export_plan">⬇ Export prepared quotas (Excel)</button>
           <button class="btn btn-outline" onclick="document.getElementById('nyImportFile').click()" data-i18n="btn_ny_import_plan">⬆ Import prepared quotas (Excel)</button>
@@ -3299,7 +3299,7 @@ const I18N = {
     leave_personal_unpaid:'💸 Unpaid Leave', leave_wfh:'💻 Work From Home', leave_annual_prev:'📆 Annual leave from last year', leave_annual_urgent:'🚨 Emergency Annual Leave',
     set_prevfirst_title:'Use carried-over annual leave first', set_prevfirst_desc:'When ON, an employee who still has annual leave from last year left (not counting requests awaiting approval) cannot request normal annual leave until it is used up. Applies only to dates up to 31 March; Emergency accounts are exempt. Requires the carry-over setting above to be ON.',
     set_prevannual_title:'Annual leave carried over from last year', set_prevannual_desc:'When ON, employees can use the carried-over annual leave (up to 3 days, set in Next Year Planning or Edit Balances). It can be used only until the day before the closing date set below (default: 31 March), then it disappears.',
-    ny_col_prevannual:'Annual from last year (max 3)', ny_col_annual_y:'Annual {y}', ny_col_prev_y:'Annual from {y} (max 3)', btn_ny_carry:'Calculate carry-over from remaining annual', cf_ny_carry:'Overwrite the “Annual from last year” cells with the calculated carry-over, and set Sick = 30 days and Personal = 4 days for everyone in the table?', msg_ny_carry_done:'✅ Calculated (carry-over max 3 days; Sick 30, Personal 4) — review, then press Save', eb_prev_max:'Annual leave from last year can be at most 3 days',
+    ny_col_prevannual:'Annual from last year (max 3)', msg_ny_fill_done:'✅ Filled {n} empty cells from this year (Annual from last year is not filled — use the carry-over button)', msg_ny_fill_none:'No empty cells to fill — every cell already has a value', msg_ny_fill_nosrc:'There are empty cells but this year has no quota for them to copy from', ny_col_annual_y:'Annual {y}', ny_col_prev_y:'Annual from {y} (max 3)', btn_ny_carry:'Prepare Annual from last year, Sick and Personal', cf_ny_carry:'Overwrite the “Annual from last year” cells with the calculated carry-over, and set Sick = 30 days and Personal = 4 days for everyone in the table?', msg_ny_carry_done:'✅ Calculated (carry-over max 3 days; Sick 30, Personal 4) — review, then press Save', eb_prev_max:'Annual leave from last year can be at most 3 days',
     lbl_unit_half:'Half day (morning / afternoon)', lbl_half_session:'Session', opt_half_am:'Morning (3.5 hrs)', opt_half_pm:'Afternoon (4.5 hrs)',
     lbl_wfh_photo:'📷 Photo (required for Work From Home)', btn_attachment:'Attachment',
     set_wfhphoto_title:'Work From Home requires a photo', set_wfhphoto_desc:'When ON, a Work From Home request cannot be submitted without attaching a photo.',
@@ -3308,7 +3308,7 @@ const I18N = {
     h3_ny_transfer:'🔄 Transfer to live quotas',
     hint_ny_transfer:'At 00:01 (Thai time) on the effective date, the quotas below replace the employees\' live quotas for that year. Days already used are kept. Employees with no quota entered here are left unchanged.',
     lbl_ny_date:'Effective date', btn_ny_confirm:'✅ Confirm transfer', btn_ny_cancel:'Cancel scheduled transfer',
-    btn_ny_save:'💾 Save quotas', btn_ny_fill:'Fill empty cells from this year', ph_ny_search:'Search code, name or department',
+    btn_ny_save:'💾 Save quotas', btn_ny_fill:'Prepare Annual leave data', cf_ny_zero:'Replace the Annual column of everyone in the table with 0 days 0 hrs 00 min?', msg_ny_zero_done:'✅ Annual column set to 0 days 0 hrs 00 min for {n} people — review, then press Save', ph_ny_search:'Search code, name or department',
     hint_ny_table:'Grey numbers show this year\'s quota. Leave a cell empty to keep that employee\'s quota unchanged.',
     ny_col_code:'Code', ny_col_name:'Name', ny_col_dept:'Department', ny_col_annual:'Annual', ny_col_sick:'Sick', ny_col_personal:'Personal',
     ny_status_none:'No transfer is scheduled.', ny_status_pending:'Scheduled: quotas for {y} will be applied on {d} at 00:01.',
@@ -3505,7 +3505,7 @@ const I18N = {
     leave_personal_unpaid:'💸 ลาโดยไม่รับค่าจ้าง', leave_wfh:'💻 ทำงานที่บ้าน (Work From Home)', leave_annual_prev:'📆 ลาพักร้อนจากปีที่แล้ว', leave_annual_urgent:'🚨 ลาพักร้อนฉุกเฉิน',
     set_prevfirst_title:'ต้องใช้ลาพักร้อนยกยอดให้หมดก่อน', set_prevfirst_desc:'เมื่อเปิด พนักงานที่ยังมีลาพักร้อนจากปีที่แล้วเหลือ (ไม่นับคำขอที่รออนุมัติ) จะลาพักร้อนปกติไม่ได้จนกว่าจะใช้ยกยอดหมด ใช้กับวันลาที่ไม่เกิน 31 มีนาคมเท่านั้น บัญชี Emergency ได้รับยกเว้น และต้องเปิดสวิตช์ลาพักร้อนยกยอดด้านบนด้วย',
     set_prevannual_title:'ลาพักร้อนจากปีที่แล้ว (ยกยอด)', set_prevannual_desc:'เมื่อเปิด พนักงานจะใช้วันลาพักร้อนที่ยกมาจากปีที่แล้วได้ (สูงสุด 3 วัน ตั้งที่หน้าเตรียมข้อมูลปีหน้า หรือแก้ไขโควตา) ใช้ได้ถึงก่อน “วันปิดใช้” ที่ตั้งด้านล่าง 1 วัน (ค่าเริ่มต้น 31 มีนาคม) จากนั้นจะหายไป',
-    ny_col_prevannual:'พักร้อนจากปีที่แล้ว (สูงสุด 3)', ny_col_annual_y:'พักร้อน {y}', ny_col_prev_y:'พักร้อนจากปี {y} (สูงสุด 3)', btn_ny_carry:'คำนวณยกยอดจากพักร้อนคงเหลือ', cf_ny_carry:'เขียนทับช่อง “พักร้อนจากปีที่แล้ว” ด้วยค่ายกยอดที่คำนวณ และตั้งลาป่วย 30 วัน / ลากิจ 4 วัน ให้ทุกคนในตารางหรือไม่?', msg_ny_carry_done:'✅ คำนวณแล้ว (ยกยอดสูงสุด 3 วัน, ลาป่วย 30, ลากิจ 4) ตรวจสอบแล้วกดบันทึก', eb_prev_max:'ลาพักร้อนจากปีที่แล้วตั้งได้สูงสุด 3 วัน',
+    ny_col_prevannual:'พักร้อนจากปีที่แล้ว (สูงสุด 3)', msg_ny_fill_done:'✅ เติม {n} ช่องว่างจากโควตาปีนี้แล้ว (ช่อง "พักร้อนจากปีที่แล้ว" ไม่เติมให้ ใช้ปุ่มคำนวณยกยอดแทน)', msg_ny_fill_none:'ไม่มีช่องว่างให้เติม — ทุกช่องมีค่าอยู่แล้ว', msg_ny_fill_nosrc:'มีช่องว่าง แต่ปีนี้ไม่มีโควตาให้คัดลอก', ny_col_annual_y:'พักร้อน {y}', ny_col_prev_y:'พักร้อนจากปี {y} (สูงสุด 3)', btn_ny_carry:'เตรียมข้อมูลลาพักร้อนจากปีที่แล้ว ลาป่วย ลากิจ', cf_ny_carry:'เขียนทับช่อง “พักร้อนจากปีที่แล้ว” ด้วยค่ายกยอดที่คำนวณ และตั้งลาป่วย 30 วัน / ลากิจ 4 วัน ให้ทุกคนในตารางหรือไม่?', msg_ny_carry_done:'✅ คำนวณแล้ว (ยกยอดสูงสุด 3 วัน, ลาป่วย 30, ลากิจ 4) ตรวจสอบแล้วกดบันทึก', eb_prev_max:'ลาพักร้อนจากปีที่แล้วตั้งได้สูงสุด 3 วัน',
     lbl_unit_half:'ครึ่งวัน (เช้า / บ่าย)', lbl_half_session:'ช่วงเวลา', opt_half_am:'เช้า (3.5 ชม.)', opt_half_pm:'บ่าย (4.5 ชม.)',
     lbl_wfh_photo:'📷 รูปภาพ (ต้องแนบสำหรับ Work From Home)', btn_attachment:'ไฟล์แนบ',
     set_wfhphoto_title:'Work From Home ต้องแนบรูปภาพ', set_wfhphoto_desc:'เมื่อเปิด จะส่งคำขอ Work From Home ไม่ได้ถ้าไม่แนบรูปภาพ',
@@ -3514,7 +3514,7 @@ const I18N = {
     h3_ny_transfer:'🔄 ย้ายไปเป็นโควตาจริง',
     hint_ny_transfer:'เวลา 00:01 น. (เวลาไทย) ของวันที่กำหนด โควตาด้านล่างจะไปแทนที่โควตาจริงของปีนั้น โดยวันที่ใช้ไปแล้วยังคงอยู่ พนักงานที่ไม่ได้กรอกโควตาไว้จะไม่ถูกเปลี่ยนแปลง',
     lbl_ny_date:'วันที่มีผล', btn_ny_confirm:'✅ ยืนยันย้ายข้อมูล', btn_ny_cancel:'ยกเลิกการตั้งเวลาย้ายข้อมูล',
-    btn_ny_save:'💾 บันทึกโควตา', btn_ny_fill:'เติมช่องว่างจากโควตาปีนี้', ph_ny_search:'ค้นหารหัส ชื่อ หรือแผนก',
+    btn_ny_save:'💾 บันทึกโควตา', btn_ny_fill:'เตรียมข้อมูลลาพักร้อน', cf_ny_zero:'แทนที่ข้อมูลช่อง "พักร้อน" ของทุกคนในตารางเป็น 0 วัน 0 ชม. 00 นาที ใช่หรือไม่?', msg_ny_zero_done:'✅ ตั้งช่องพักร้อนเป็น 0 วัน 0 ชม. 00 นาที ให้ {n} คนแล้ว — ตรวจสอบแล้วกดบันทึก', ph_ny_search:'ค้นหารหัส ชื่อ หรือแผนก',
     hint_ny_table:'ตัวเลขสีเทาคือโควตาปีนี้ เว้นช่องว่างไว้ = ไม่เปลี่ยนโควตาของพนักงานคนนั้น',
     ny_col_code:'รหัส', ny_col_name:'ชื่อ', ny_col_dept:'แผนก', ny_col_annual:'พักร้อน', ny_col_sick:'ลาป่วย', ny_col_personal:'ลากิจ',
     ny_status_none:'ยังไม่ได้ตั้งเวลาย้ายข้อมูล', ny_status_pending:'ตั้งเวลาไว้: จะใช้โควตาปี {y} ในวันที่ {d} เวลา 00:01 น.',
@@ -4168,8 +4168,13 @@ const I18N = {
     "set_prevannual_desc": "ONの場合、社員は繰り越した年次有給休暇（最大3日、「来年の計画」または「残日数を編集」で設定）を使用できます。下で設定する締切日（デフォルト：3月31日）の前日までのみ使用でき、その後は失効します。",
     "ny_col_prevannual": "前年からの年休（最大3）",
     "ny_col_annual_y": "年休 {y}",
+    "msg_ny_fill_done": "✅ 今年の付与から {n} 個の空欄を補完しました（「前年からの年休」は対象外）",
+    "msg_ny_fill_none": "補完できる空欄はありません",
+    "msg_ny_fill_nosrc": "空欄はありますが、コピー元の今年の付与がありません",
     "ny_col_prev_y": "{y}年からの年休（最大3）",
-    "btn_ny_carry": "年休の残りから繰越を計算",
+    "btn_ny_carry": "前年からの年休・病気休暇・私用休暇を準備",
+    "cf_ny_zero": "表内の全員の「年休」欄を 0日 0時間 00分 に置き換えますか？",
+    "msg_ny_zero_done": "✅ {n} 人の年休欄を 0日 0時間 00分 に設定しました — 確認してから保存を押してください",
     "cf_ny_carry": "「前年からの年休」の欄を計算した繰越日数で上書きし、表内の全員の病気休暇を30日、私用休暇を4日に設定しますか？",
     "msg_ny_carry_done": "✅ 計算しました（繰越は最大3日、病気休暇30日、私用休暇4日）— 確認してから保存を押してください",
     "eb_prev_max": "前年からの年次有給休暇は最大3日までです",
@@ -4190,7 +4195,7 @@ const I18N = {
     "btn_ny_confirm": "✅ 移行を確定",
     "btn_ny_cancel": "予約した移行を取り消す",
     "btn_ny_save": "💾 付与日数を保存",
-    "btn_ny_fill": "空欄を今年の値で埋める",
+    "btn_ny_fill": "年休データを準備",
     "ph_ny_search": "コード、氏名、部署で検索",
     "hint_ny_table": "グレーの数字は今年の付与日数です。空欄のままにすると、その社員の付与日数は変更されません。",
     "ny_col_code": "コード",
@@ -7586,13 +7591,14 @@ function filterNextYearRows(){
   });
 }
 
+// "เตรียมข้อมูลลาพักร้อน": แทนที่ช่อง "พักร้อน" ของทุกคนในตารางเป็น 0 วัน 0 ชม. 00 นาที (ล้างค่าเดิมทิ้ง แล้วค่อยกรอก/นำเข้าใหม่) — ยังไม่บันทึกจนกว่าจะกด Save
 function fillNextYearFromCurrent(){
-  document.querySelectorAll('#nyBody .ny-cell').forEach(td=>{
-    if(td.dataset.type==='annual_prev') return;   // annual_prev ไม่คัดลอกจากปีนี้ (ใช้ปุ่มคำนวณแยก)
-    if(nyRead(td)!==null) return;                 // เติมเฉพาะช่องที่ว่าง
-    const v = nyState.cur[td.dataset.emp+'|'+td.dataset.type];
-    if(v!==undefined) nyWrite(td, v);
-  });
+  const cells = [...document.querySelectorAll('#nyBody .ny-cell[data-type="annual"]')];
+  if(!cells.length){ showToast(t('tk_none'),'err'); return; }
+  if(cells.some(td=>{ const v = nyRead(td); return v!==null && v!==0; }) && !confirm(t('cf_ny_zero'))) return;
+  cells.forEach(td=>nyWrite(td, 0));
+  nyMarkFrac();
+  showToast(t('msg_ny_zero_done').replace('{n}', cells.length));
 }
 
 // คำนวณ "ลาพักร้อนจากปีที่แล้ว" = min(3, พักร้อนคงเหลือของปีนี้) ให้ทุกคน (admin ไม่อยู่ในรายการ)
