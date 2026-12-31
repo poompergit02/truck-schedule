@@ -1322,18 +1322,28 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
         </table></div>
       </div>
 
-      <div class="card ny-transfer-card">
+      <div class="card danger-card">
+<h3 data-i18n="rc_title">Deduct booked leave</h3>
+<p class="hint" data-i18n="rc_hint"></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select id="rcYear" style="width:auto"></select>
+<button class="btn btn-sm btn-outline" onclick="rcLoad()" data-i18n="rc_load">Show</button>
+<label style="margin:0"><input type="checkbox" onchange="document.querySelectorAll('.rcSel:not(:disabled)').forEach(c=>c.checked=this.checked)"/> <span data-i18n="rc_all">Select all</span></label>
+<button class="btn btn-sm btn-primary" onclick="rcApply()" data-i18n="rc_apply">Deduct booked leave</button></div>
+<div style="overflow-x:auto"><table><tbody id="rcBody"></tbody></table></div>
+</div>
+<div class="card ny-transfer-card">
         <h3 data-i18n="h3_ny_transfer">🔄 Transfer to live quotas</h3>
-        <p class="hint" data-i18n="hint_ny_transfer">At 00:01 (Thai time) on the effective date, the quotas below replace the employees' live quotas for that year. Days already used are kept. Employees with no quota entered here are left unchanged.</p>
+        <p class="hint" data-i18n="hint_ny_transfer">At the chosen date and time (Thai time), the quotas below replace the employees' live quotas for that year. Days already used are kept. Employees with no quota entered here are left unchanged.</p>
         <div class="form-grid">
           <div class="field"><label data-i18n="lbl_ny_target">Transfer into the quotas of year</label><select id="nyTargetYear" onchange="nyTargetTouched=true;nyUpdateHeads()"></select></div>
         </div>
         <div class="ny-mode">
-          <label><input type="radio" name="nyWhen" value="schedule" checked onchange="renderNyWhen()"/><span data-i18n="ny_when_sched">Schedule — runs at 00:01 (Thai time) on the date below</span></label>
-          <label><input type="radio" name="nyWhen" value="now" onchange="renderNyWhen()"/><span data-i18n="ny_when_now">Transfer NOW — takes effect immediately, no waiting for 00:01</span></label>
+          <label><input type="radio" name="nyWhen" value="schedule" checked onchange="renderNyWhen()"/><span data-i18n="ny_when_sched">Schedule — runs at the chosen time (Thai time) on the date below</span></label>
+          <label><input type="radio" name="nyWhen" value="now" onchange="renderNyWhen()"/><span data-i18n="ny_when_now">Transfer NOW — takes effect immediately, no waiting</span></label>
         </div>
         <div class="form-grid" id="nyDateWrap">
           <div class="field"><label data-i18n="lbl_ny_date">Effective date</label><input type="date" id="nyEffectiveDate" onchange="syncNyTargetYear()"/></div>
+<div class="field"><label data-i18n="lbl_ny_time">Time (Thai time)</label><input type="time" id="nyEffectiveTime" value="00:01"/></div>
         </div>
         <div class="ny-mode">
           <label><input type="radio" name="nyScope" value="all" checked onchange="renderNyPick()"/><span data-i18n="ny_scope_all">Transfer for everyone</span></label>
@@ -1457,14 +1467,14 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
 <!-- MODAL: CHANGE PASSWORD (forced on first login) -->
 <div class="modal-bg" id="pwModal">
   <div class="modal">
-    <h3>🔐 Set New Password</h3>
+    <h3 data-i18n="pw_title">🔐 Set New Password</h3>
     <p class="hint">For your security, please set a new password before continuing.</p>
-    <div class="field" style="margin-bottom:12px"><label>Current / Temporary Password</label><input type="password" id="pwOld"/></div>
-    <div class="field" style="margin-bottom:12px"><label>New Password</label><input type="password" id="pwNew"/></div>
-    <div class="field"><label>Confirm New Password</label><input type="password" id="pwConfirm"/></div>
+    <div class="field" style="margin-bottom:12px"><label data-i18n="pw_cur">Current / Temporary Password</label><input type="password" id="pwOld"/></div>
+    <div class="field" style="margin-bottom:12px"><label data-i18n="pw_new">New Password</label><input type="password" id="pwNew"/></div>
+    <div class="field"><label data-i18n="pw_conf">Confirm New Password</label><input type="password" id="pwConfirm"/></div>
     <div class="err-text" id="pwErr"></div>
     <div class="modal-actions">
-      <button class="btn btn-primary" onclick="submitChangePassword()">Update Password</button>
+      <button class="btn btn-primary" onclick="submitChangePassword()" data-i18n="pw_save">Update Password</button>
     </div>
   </div>
 </div>
@@ -1477,8 +1487,8 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
     <div class="field"><label data-i18n="lbl_comment_optional">Comment (optional)</label><textarea id="decisionComment"></textarea></div>
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeModal('decisionModal')">Cancel</button>
-      <button class="btn btn-danger" onclick="submitDecision('reject')">Reject</button>
-      <button class="btn btn-primary" onclick="submitDecision('approve')">Approve</button>
+      <button class="btn btn-danger" onclick="submitDecision('reject')" data-i18n="btn_reject">Reject</button>
+      <button class="btn btn-primary" onclick="submitDecision('approve')" data-i18n="btn_approve">Approve</button>
     </div>
   </div>
 </div>
@@ -1533,6 +1543,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
 <div class="modal-bg" id="editLeaveListModal">
   <div class="modal wide">
     <h3 id="editLeaveListTitle">📝 Leave Requests</h3>
+<select id="editLeaveYear" style="width:auto;margin-bottom:8px" onchange="renderEditLeaveList()"></select>
     <p class="hint" data-i18n="el_hint">Editing here does not automatically adjust the employee's leave balance — use Edit Balances separately if needed. Every edit is logged.</p>
     <div class="table-wrap" style="max-height:360px;overflow-y:auto">
       <table>
@@ -2256,12 +2267,12 @@ async function submitChangePassword(){
   const confP=document.getElementById('pwConfirm').value;
   const errEl=document.getElementById('pwErr');
   errEl.textContent='';
-  if(newP.length<4){ errEl.textContent='New password must be at least 4 characters'; return; }
-  if(newP!==confP){ errEl.textContent='Passwords do not match'; return; }
+  if(newP.length<4){ errEl.textContent=t('pw_short'); return; }
+  if(newP!==confP){ errEl.textContent=t('pw_nomatch'); return; }
   try{
     await callApi('change_password', { old_password: oldP, new_password: newP });
     closeModal('pwModal');
-    showToast('✅ Password updated');
+    showToast(t('pw_done'));
     enterApp();
   }catch(e){ errEl.textContent = e.message; }
 }
@@ -3246,7 +3257,7 @@ const I18N = {
     set_pattach_title:'Require an attachment for personal leave', set_pattach_desc:'When ON, every personal leave (ลากิจ) request must attach a file (image or PDF).',
     cal_legend_approved:'Approved (solid)', cal_legend_pending:'Pending approval (hollow)',
     h3_dotcolors:'🎨 Leave type dot colors', hint_dotcolors:'The dot color of each leave type on everyone\'s calendar. Change it if two colors look too similar.', btn_dotcolors_reset:'Reset to default colors',
-    lbl_ny_target:'Transfer into the quotas of year', ny_when_sched:'Schedule — runs at 00:01 (Thai time) on the date below', ny_when_now:'Transfer NOW — takes effect immediately, no waiting for 00:01',
+    lbl_ny_target:'Transfer into the quotas of year', ny_when_sched:'Schedule — runs at the chosen time (Thai time) on the date below', ny_when_now:'Transfer NOW — takes effect immediately, no waiting',
     ny_scope_all:'Transfer for everyone', ny_scope_some:'Transfer only selected employees', ny_pick_count:'{n} selected', msg_ny_pick_none:'Select at least one employee', cf_ny_pick_note:'Only {n} selected employee(s) will be transferred.', ny_scope_tag:'(selected {n} people)',
     btn_nyq_delete:'🗑️ Delete ALL leave quotas of this year', hint_nyq_delete:'For clearing test data. Leave requests are kept; only quota rows of the selected year are removed.', cf_nyq_delete:'This deletes ALL leave quotas of year {y} for every employee. Leave requests are not deleted.\nType {y} to confirm:', msg_nyq_delete_mismatch:'Year does not match — nothing was deleted', msg_nyq_deleted:'✅ Deleted {n} quota row(s) of {y}', loading_nyq_delete:'Deleting quotas…',
     h3_nyq:'📊 Leave quotas for year', nyq_visible:'Show next year\'s quotas to employees', nyq_visible_hint:'Employees see next year\'s quota table (below their current one) on My Leave only in the months ticked here. Leave dated next year is deducted from it; with no data it counts as 0 and goes negative once approved.', msg_nyq_saved:'✅ Saved',
@@ -3307,16 +3318,16 @@ const I18N = {
     tab_nextyear:'🗓️ Next Year Planning', pg_ny_title:'🗓️ Next Year Planning',
     pg_ny_sub:'Prepare next year\'s leave quotas now. Employees are loaded automatically; the quotas below replace the live quotas on the date you choose.',
     h3_ny_transfer:'🔄 Transfer to live quotas',
-    hint_ny_transfer:'At 00:01 (Thai time) on the effective date, the quotas below replace the employees\' live quotas for that year. Days already used are kept. Employees with no quota entered here are left unchanged.',
+    hint_ny_transfer:'At the chosen date and time (Thai time), the quotas below replace the employees\' live quotas for that year. Days already used are kept. Employees with no quota entered here are left unchanged.',
     lbl_ny_date:'Effective date', btn_ny_confirm:'✅ Confirm transfer', btn_ny_cancel:'Cancel scheduled transfer',
     btn_ny_save:'💾 Save quotas', btn_ny_fill:'Prepare Annual leave data', cf_ny_zero:'Replace the Annual column of everyone in the table with 0 days 0 hrs 00 min?', msg_ny_zero_done:'✅ Annual column set to 0 days 0 hrs 00 min for {n} people — review, then press Save', ph_ny_search:'Search code, name or department',
     hint_ny_table:'Grey numbers show this year\'s quota. Leave a cell empty to keep that employee\'s quota unchanged.',
     ny_col_code:'Code', ny_col_name:'Name', ny_col_dept:'Department', ny_col_annual:'Annual', ny_col_sick:'Sick', ny_col_personal:'Personal',
-    ny_status_none:'No transfer is scheduled.', ny_status_pending:'Scheduled: quotas for {y} will be applied on {d} at 00:01.',
+    ny_status_none:'No transfer is scheduled.', ny_status_pending:'Scheduled: quotas for {y} will be applied on {d}.',
     ny_status_done:'Last transfer: year {y}, {n} quota(s) applied on {d}.', ny_status_failed:'Last transfer for {y} failed: {e}',
     msg_ny_saved:'✅ Quotas saved', msg_ny_nochange:'Nothing changed', msg_ny_pick_date:'⚠️ Please pick the effective date',
-    msg_ny_sched_ok:'✅ Scheduled for {d} at 00:01', msg_ny_done_ok:'✅ Transferred {n} quota(s) into year {y}', msg_ny_cancelled:'✅ Scheduled transfer cancelled',
-    cf_ny_sched:'Schedule the transfer for {d} (00:01)? The saved quotas will replace the live quotas for year {y} at that time.',
+    msg_ny_sched_ok:'✅ Scheduled for {d} at {h}', msg_ny_done_ok:'✅ Transferred {n} quota(s) into year {y}', msg_ny_cancelled:'✅ Scheduled transfer cancelled',
+    cf_ny_sched:'Schedule the transfer for {d} ({h})? The saved quotas will replace the live quotas for year {y} at that time.',
     cf_ny_now:'The date {d} has already arrived, so the transfer runs NOW and replaces the live quotas for year {y} immediately. Continue?',
     cf_ny_cancel:'Cancel the scheduled transfer?', loading_ny:'Saving...',
     bg_title:'🎨 Background Art', bg_hint:'Choose the animal swimming in the background of LOI for everyone. People see a change the next time they sign in or reload.',
@@ -3452,7 +3463,7 @@ const I18N = {
     set_pattach_title:'ลากิจต้องแนบไฟล์', set_pattach_desc:'เมื่อเปิด คำขอลากิจทุกครั้งต้องแนบไฟล์ (รูปภาพหรือ PDF)',
     cal_legend_approved:'อนุมัติแล้ว (ทึบ)', cal_legend_pending:'รออนุมัติ (กลวง)',
     h3_dotcolors:'🎨 สีจุดประเภทการลา', hint_dotcolors:'สีจุดของแต่ละประเภทการลาในปฏิทินของทุกคน เปลี่ยนได้หากสีใกล้เคียงกันจนสับสน', btn_dotcolors_reset:'คืนค่าสีเริ่มต้น',
-    lbl_ny_target:'ย้ายไปเป็นโควตาของปี', ny_when_sched:'ตั้งเวลา — ย้ายตอน 00:01 น. (เวลาไทย) ของวันที่ด้านล่าง', ny_when_now:'ย้ายทันที — มีผลเดี๋ยวนี้ ไม่ต้องรอ 00:01',
+    lbl_ny_target:'ย้ายไปเป็นโควตาของปี', ny_when_sched:'ตั้งเวลา — ย้ายตอนเวลาที่เลือก (เวลาไทย) ของวันที่ด้านล่าง', ny_when_now:'ย้ายทันที — มีผลเดี๋ยวนี้ ไม่ต้องรอเวลา',
     ny_scope_all:'ย้ายให้ทุกคน', ny_scope_some:'ย้ายเฉพาะคนที่เลือก', ny_pick_count:'เลือกแล้ว {n} คน', msg_ny_pick_none:'กรุณาเลือกพนักงานอย่างน้อย 1 คน', cf_ny_pick_note:'จะย้ายเฉพาะพนักงานที่เลือก {n} คน', ny_scope_tag:'(เฉพาะที่เลือก {n} คน)',
     btn_nyq_delete:'🗑️ ลบโควตาวันลาทั้งหมดของปีนี้', hint_nyq_delete:'ไว้ล้างข้อมูลตอนเทส ใบลาไม่ถูกลบ ลบเฉพาะโควตาของปีที่เลือก', cf_nyq_delete:'จะลบโควตาวันลาของ "ทุกคน" ในปี {y} ทั้งหมด (ใบลาไม่ถูกลบ)\nพิมพ์ {y} เพื่อยืนยัน:', msg_nyq_delete_mismatch:'ปีไม่ตรงกัน — ยังไม่ได้ลบอะไร', msg_nyq_deleted:'✅ ลบโควตาปี {y} แล้ว {n} รายการ', loading_nyq_delete:'กำลังลบโควตา…',
     h3_nyq:'📊 โควตาวันลาปี', nyq_visible:'แสดงโควตาปีหน้าให้พนักงานเห็น', nyq_visible_hint:'พนักงานจะเห็นตารางโควตาปีหน้า (ต่อจากตารางปีปัจจุบัน) ในหน้า วันลาของฉัน เฉพาะเดือนที่ติ๊กไว้ การลาที่ตกปีหน้าจะหักจากตารางนี้ ถ้ายังไม่มีข้อมูลจะเป็น 0 และติดลบเมื่ออนุมัติ', msg_nyq_saved:'✅ บันทึกแล้ว',
@@ -3513,16 +3524,16 @@ const I18N = {
     tab_nextyear:'🗓️ เตรียมข้อมูลปีหน้า', pg_ny_title:'🗓️ เตรียมข้อมูลปีหน้า',
     pg_ny_sub:'เตรียมโควตาวันลาปีหน้าไว้ล่วงหน้า ระบบดึงรายชื่อพนักงานให้อัตโนมัติ และโควตาด้านล่างจะไปแทนที่โควตาจริงตามวันที่คุณเลือก',
     h3_ny_transfer:'🔄 ย้ายไปเป็นโควตาจริง',
-    hint_ny_transfer:'เวลา 00:01 น. (เวลาไทย) ของวันที่กำหนด โควตาด้านล่างจะไปแทนที่โควตาจริงของปีนั้น โดยวันที่ใช้ไปแล้วยังคงอยู่ พนักงานที่ไม่ได้กรอกโควตาไว้จะไม่ถูกเปลี่ยนแปลง',
+    hint_ny_transfer:'ตามวันและเวลาที่กำหนด (เวลาไทย) โควตาด้านล่างจะไปแทนที่โควตาจริงของปีนั้น โดยวันที่ใช้ไปแล้วยังคงอยู่ พนักงานที่ไม่ได้กรอกโควตาไว้จะไม่ถูกเปลี่ยนแปลง',
     lbl_ny_date:'วันที่มีผล', btn_ny_confirm:'✅ ยืนยันย้ายข้อมูล', btn_ny_cancel:'ยกเลิกการตั้งเวลาย้ายข้อมูล',
     btn_ny_save:'💾 บันทึกโควตา', btn_ny_fill:'เตรียมข้อมูลลาพักร้อน', cf_ny_zero:'แทนที่ข้อมูลช่อง "พักร้อน" ของทุกคนในตารางเป็น 0 วัน 0 ชม. 00 นาที ใช่หรือไม่?', msg_ny_zero_done:'✅ ตั้งช่องพักร้อนเป็น 0 วัน 0 ชม. 00 นาที ให้ {n} คนแล้ว — ตรวจสอบแล้วกดบันทึก', ph_ny_search:'ค้นหารหัส ชื่อ หรือแผนก',
     hint_ny_table:'ตัวเลขสีเทาคือโควตาปีนี้ เว้นช่องว่างไว้ = ไม่เปลี่ยนโควตาของพนักงานคนนั้น',
     ny_col_code:'รหัส', ny_col_name:'ชื่อ', ny_col_dept:'แผนก', ny_col_annual:'พักร้อน', ny_col_sick:'ลาป่วย', ny_col_personal:'ลากิจ',
-    ny_status_none:'ยังไม่ได้ตั้งเวลาย้ายข้อมูล', ny_status_pending:'ตั้งเวลาไว้: จะใช้โควตาปี {y} ในวันที่ {d} เวลา 00:01 น.',
+    ny_status_none:'ยังไม่ได้ตั้งเวลาย้ายข้อมูล', ny_status_pending:'ตั้งเวลาไว้: จะใช้โควตาปี {y} ในวันที่ {d} น.',
     ny_status_done:'ย้ายล่าสุด: ปี {y} จำนวน {n} รายการ เมื่อ {d}', ny_status_failed:'การย้ายข้อมูลปี {y} ล่าสุดไม่สำเร็จ: {e}',
     msg_ny_saved:'✅ บันทึกโควตาแล้ว', msg_ny_nochange:'ไม่มีการเปลี่ยนแปลง', msg_ny_pick_date:'⚠️ กรุณาเลือกวันที่มีผล',
-    msg_ny_sched_ok:'✅ ตั้งเวลาไว้วันที่ {d} เวลา 00:01 น.', msg_ny_done_ok:'✅ ย้ายโควตา {n} รายการเข้าปี {y} แล้ว', msg_ny_cancelled:'✅ ยกเลิกการตั้งเวลาแล้ว',
-    cf_ny_sched:'ตั้งเวลาย้ายข้อมูลวันที่ {d} (00:01 น.)? โควตาที่บันทึกไว้จะไปแทนที่โควตาจริงของปี {y} ตอนนั้น',
+    msg_ny_sched_ok:'✅ ตั้งเวลาไว้วันที่ {d} เวลา {h} น.', msg_ny_done_ok:'✅ ย้ายโควตา {n} รายการเข้าปี {y} แล้ว', msg_ny_cancelled:'✅ ยกเลิกการตั้งเวลาแล้ว',
+    cf_ny_sched:'ตั้งเวลาย้ายข้อมูลวันที่ {d} ({h} น.)? โควตาที่บันทึกไว้จะไปแทนที่โควตาจริงของปี {y} ตอนนั้น',
     cf_ny_now:'วันที่ {d} มาถึงแล้ว ระบบจะย้ายข้อมูล "ทันที" และแทนที่โควตาจริงของปี {y} ทันที ต้องการดำเนินการต่อหรือไม่?',
     cf_ny_cancel:'ยกเลิกการตั้งเวลาย้ายข้อมูล?', loading_ny:'กำลังบันทึก...',
     bg_title:'🎨 ภาพพื้นหลัง', bg_hint:'เลือกสัตว์ที่ว่ายเป็นพื้นหลังของ LOI สำหรับทุกคน ผู้ใช้จะเห็นการเปลี่ยนแปลงเมื่อเข้าสู่ระบบหรือโหลดหน้าใหม่ครั้งถัดไป',
@@ -3971,8 +3982,8 @@ const I18N = {
     "hint_dotcolors": "全員のカレンダーに表示される休暇種別ごとのドットの色です。2つの色が似ていて見分けにくい場合は変更してください。",
     "btn_dotcolors_reset": "デフォルトの色に戻す",
     "lbl_ny_target": "付与日数の移行先の年",
-    "ny_when_sched": "スケジュール — 下記の日付のタイ時間 00:01 に実行",
-    "ny_when_now": "今すぐ移行 — 00:01 を待たずに即時反映",
+    "ny_when_sched": "スケジュール — 下記の日付の指定した時刻（タイ時間）に実行",
+    "ny_when_now": "今すぐ移行 — 予約時刻を待たずに即時反映",
     "ny_scope_all": "全員を移行",
     "ny_scope_some": "選択した社員のみ移行",
     "ny_pick_count": "{n} 名選択中",
@@ -4191,7 +4202,7 @@ const I18N = {
     "pg_ny_title": "🗓️ 来年の計画",
     "pg_ny_sub": "来年の休暇付与日数を今から準備します。社員は自動で読み込まれ、下の付与日数は指定した日に現行の付与日数と置き換わります。",
     "h3_ny_transfer": "🔄 現行の付与日数へ移行",
-    "hint_ny_transfer": "発効日のタイ時間 00:01 に、下の付与日数がその年の社員の現行付与日数と置き換わります。使用済みの日数は保持されます。ここに付与日数を入力していない社員は変更されません。",
+    "hint_ny_transfer": "指定した日時（タイ時間）に、下の付与日数がその年の社員の現行付与日数と置き換わります。使用済みの日数は保持されます。ここに付与日数を入力していない社員は変更されません。",
     "lbl_ny_date": "発効日",
     "btn_ny_confirm": "✅ 移行を確定",
     "btn_ny_cancel": "予約した移行を取り消す",
@@ -4206,16 +4217,16 @@ const I18N = {
     "ny_col_sick": "病気",
     "ny_col_personal": "私用",
     "ny_status_none": "予約された移行はありません。",
-    "ny_status_pending": "予約済み：{y} 年の付与日数を {d} の 00:01 に適用します。",
+    "ny_status_pending": "予約済み：{y} 年の付与日数を {d} に適用します。",
     "ny_status_done": "前回の移行：{y} 年、付与日数 {n} 件を {d} に適用しました。",
     "ny_status_failed": "{y} 年の前回の移行に失敗しました：{e}",
     "msg_ny_saved": "✅ 付与日数を保存しました",
     "msg_ny_nochange": "変更はありません",
     "msg_ny_pick_date": "⚠️ 発効日を選択してください",
-    "msg_ny_sched_ok": "✅ {d} の 00:01 に予約しました",
+    "msg_ny_sched_ok": "✅ {d} の {h} に予約しました",
     "msg_ny_done_ok": "✅ {y} 年へ付与日数 {n} 件を移行しました",
     "msg_ny_cancelled": "✅ 予約した移行を取り消しました",
-    "cf_ny_sched": "{d}（00:01）に移行を予約しますか？その時点で、保存された付与日数が {y} 年の現行付与日数と置き換わります。",
+    "cf_ny_sched": "{d}（{h}）に移行を予約しますか？その時点で、保存された付与日数が {y} 年の現行付与日数と置き換わります。",
     "cf_ny_now": "{d} はすでに到来しているため、移行は今すぐ実行され、{y} 年の現行付与日数がただちに置き換わります。続行しますか？",
     "cf_ny_cancel": "予約した移行を取り消しますか？",
     "loading_ny": "保存中...",
@@ -4282,6 +4293,31 @@ function monthShort(){
 }
 function syncMyLang(){}   // ไม่ใช้แล้ว: ภาษาอีเมลส่งไปกับทุกคำขอ (lang) แทน
 
+
+Object.entries({"en": ["Time (Thai time)", "Transferring EVERYONE at once may leave data incomplete. Recommended: 20 people at a time. Continue?", "Deduct booked leave", "Recalculates used days from approved and pending leave in the chosen year. Check the preview first.", "Show", "Select all", "Deduct booked leave", "No booked leave", "Recalculate used days for {n} people?", "Updated {n} people", "No quota yet", "Cross-year leave, check manually", "🔐 Set New Password", "Current / Temporary Password", "New Password", "Confirm New Password", "Save", "New password must be at least 4 characters", "Passwords do not match", "✅ Password updated", "Approving...", "Rejecting...", "✅ Request approved", "❌ Request rejected", "✅ Approved {n}", "✅ Rejected {n}", "{n} failed", "Review"], "th": ["เวลา (เวลาไทย)", "การย้ายทุกคนพร้อมกัน ข้อมูลอาจผิดพลาดหรือไม่ครบ ระบบแนะนำให้ย้ายทีละ 20 คน ต้องการทำต่อหรือไม่?", "หักลบวันลาที่ลาไว้", "คำนวณวันที่ใช้ไปใหม่จากใบลาที่อนุมัติแล้วและรออนุมัติของปีที่เลือก ตรวจตัวอย่างก่อนกดหักลบ", "แสดง", "เลือกทั้งหมด", "หักลบวันลาที่ลาไว้", "ไม่มีใครลาไว้", "ยืนยันหักลบวันลาของ {n} คน?", "หักลบแล้ว {n} คน", "ยังไม่มีโควตา", "ลาคร่อมปี ตรวจเอง", "🔐 ตั้งรหัสผ่านใหม่", "รหัสผ่านปัจจุบัน / ชั่วคราว", "รหัสผ่านใหม่", "ยืนยันรหัสผ่านใหม่", "บันทึก", "รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร", "รหัสผ่านไม่ตรงกัน", "✅ เปลี่ยนรหัสผ่านแล้ว", "กำลังอนุมัติ...", "กำลังปฏิเสธ...", "✅ อนุมัติแล้ว", "❌ ปฏิเสธแล้ว", "✅ อนุมัติ {n} รายการ", "✅ ปฏิเสธ {n} รายการ", "ไม่สำเร็จ {n}", "พิจารณา"], "ja": ["時刻（タイ時間）", "全員を一度に移行するとデータが不完全になる恐れがあります。20人ずつを推奨します。続行しますか？", "予約済み休暇の差し引き", "選択した年の承認済み・承認待ちの休暇から使用日数を再計算します。先に内容を確認してください。", "表示", "すべて選択", "差し引く", "対象者はいません", "{n}人の使用日数を再計算しますか？", "{n}人を更新しました", "付与日数未設定", "年またぎのため要確認", "🔐 新しいパスワードの設定", "現在／仮パスワード", "新しいパスワード", "新しいパスワード（確認）", "保存", "新しいパスワードは4文字以上にしてください", "パスワードが一致しません", "✅ パスワードを変更しました", "承認中...", "却下中...", "✅ 承認しました", "❌ 却下しました", "✅ {n}件承認しました", "✅ {n}件却下しました", "{n}件失敗", "確認"]}).forEach(([l,v])=>["lbl_ny_time", "cf_ny_all_warn", "rc_title", "rc_hint", "rc_load", "rc_all", "rc_apply", "rc_none", "rc_confirm", "rc_done", "rc_noquota", "rc_cross", "pw_title", "pw_cur", "pw_new", "pw_conf", "pw_save", "pw_short", "pw_nomatch", "pw_done", "ap_ing", "rj_ing", "ap_done", "rj_done", "ap_many", "rj_many", "ap_fail", "rv_title"].forEach((k,i)=>{ I18N[l][k]=v[i]; }));
+function fillEditLeaveYears(){
+  const cy=String(new Date().getFullYear());
+  const ys=[...new Set([cy,String(+cy+1),...editLeaveRequestsCache.map(r=>String(r.start_date).slice(0,4))])].sort().reverse();
+  document.getElementById('editLeaveYear').innerHTML=ys.map(y=>`<option ${y===cy?'selected':''}>${y}</option>`).join('');
+}
+let rcYearShown=null;
+document.addEventListener("DOMContentLoaded",function(){ const y=new Date().getFullYear(); document.getElementById('rcYear').innerHTML=[y-1,y,y+1].map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join(''); });
+async function rcLoad(){
+  try{
+    const year=Number(document.getElementById('rcYear').value);
+    const d=await withLoading(()=>callApi('recalc_year_leaves',{year}), '...');
+    rcYearShown=year;
+    document.getElementById('rcBody').innerHTML=d.rows.map(r=>`<tr><td><input type="checkbox" class="rcSel" data-id="${r.id}" ${r.problem?'disabled':''}/></td><td>${escHtml(r.employee_code)} ${escHtml(r.name)}</td><td>${r.items.map(x=>`${getLeaveTypeLabel(x.type)}: ${fmtSignedDH(x.total-x.used).full} → <b>${fmtSignedDH(x.total-x.new_used).full}</b>`).join('<br>')}${r.problem?`<br>⚠️ ${t(r.problem==='no_quota'?'rc_noquota':'rc_cross')}`:''}</td></tr>`).join('') || `<tr><td>${t('rc_none')}</td></tr>`;
+  }catch(e){ showToast(e.message,'err'); }
+}
+async function rcApply(){
+  const ids=[...document.querySelectorAll('.rcSel:checked')].map(c=>c.dataset.id);
+  if(!ids.length || !confirm(t('rc_confirm').replace('{n}',ids.length))) return;
+  try{
+    const d=await withLoading(()=>callApi('recalc_year_leaves',{year:rcYearShown,employee_ids:ids,apply:true}), '...');
+    showToast(t('rc_done').replace('{n}',d.applied)); rcLoad();
+  }catch(e){ showToast(e.message,'err'); }
+}
 function t(key){
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
 }
@@ -5430,14 +5466,14 @@ async function submitBulkDecision(){
         okCount++;
       }catch(e){ failCount++; }
     }
-  }, decision==='approve' ? 'Approving...' : 'Rejecting...');
-  showToast(`✅ ${decision==='approve'?'Approved':'Rejected'} ${okCount} request(s)${failCount?` — ${failCount} failed`:''}`, failCount?'err':'ok');
+  }, t(decision==='approve' ? 'ap_ing' : 'rj_ing'));
+  showToast(t(decision==='approve'?'ap_many':'rj_many').replace('{n}',okCount)+(failCount?' — '+t('ap_fail').replace('{n}',failCount):''), failCount?'err':'ok');
   loadApprovals();
 }
 
 function openDecisionModal(requestId, empName, start, end, groupN){
   pendingDecision = requestId;
-  document.getElementById('decisionTitle').textContent = `Review — ${empName}`;
+  document.getElementById('decisionTitle').textContent = `${t('rv_title')} — ${empName}`;
   document.getElementById('decisionSub').textContent = groupN>1 ? `${groupN} ${t('tk_unit_days')} (${t('grp_all_apply')})` : `${start} → ${end}`;
   document.getElementById('decisionComment').value='';
   openModal('decisionModal');
@@ -5448,9 +5484,9 @@ async function submitDecision(decision){
   try{
     await withLoading(()=>callApi('approve_reject_request', {
       request_id: pendingDecision, decision, comment: document.getElementById('decisionComment').value.trim()
-    }), decision==='approve' ? 'Approving...' : 'Rejecting...');
+    }), t(decision==='approve' ? 'ap_ing' : 'rj_ing'));
     closeModal('decisionModal');
-    showToast(decision==='approve' ? '✅ Request approved' : '❌ Request rejected');
+    showToast(t(decision==='approve' ? 'ap_done' : 'rj_done'));
     pendingDecision=null;
     loadApprovals();
   }catch(e){ showToast(e.message,'err'); }
@@ -6594,14 +6630,17 @@ async function openEditLeaveRequestsModal(){
   try{
     const data = await callApi('get_employee_requests', { employee_id: editingEmployeeId });
     editLeaveRequestsCache = data.requests || [];
-    renderEditLeaveList();
+    fillEditLeaveYears();
+renderEditLeaveList();
   }catch(e){ showToast(e.message,'err'); }
 }
 
 function renderEditLeaveList(){
   const body = document.getElementById('editLeaveListBody');
-  if(!editLeaveRequestsCache.length){ body.innerHTML = `<tr><td colspan="6" class="empty-msg">${escHtml(t('el_none'))}</td></tr>`; updateEditLeaveSelCount(); return; }
-  body.innerHTML = editLeaveRequestsCache.map(r=>{
+const yr = document.getElementById('editLeaveYear').value;
+const list = editLeaveRequestsCache.filter(r=>String(r.start_date).slice(0,4)===yr);
+  if(!list.length){ body.innerHTML = `<tr><td colspan="6" class="empty-msg">${escHtml(t('el_none'))}</td></tr>`; updateEditLeaveSelCount(); return; }
+  body.innerHTML = list.map(r=>{
     const st = STATUS_LABEL[r.status]||{label:r.status,cls:'badge-pending'};
     return `<tr>
       <td><input type="checkbox" class="editLeaveSel" data-id="${r.id}" onchange="updateEditLeaveSelCount()"/></td>
@@ -7655,7 +7694,7 @@ function renderTransferStatus(){
   const pending = nyState.transfers.find(x=>x.status==='pending');
   const last = nyState.transfers.find(x=>x.status==='done'||x.status==='failed');
   const lines = [];
-  if(pending) lines.push(`⏳ ${t('ny_status_pending').replace('{d}', formatDMY(pending.effective_date)).replace('{y}', pending.target_year)}${pending.mode==='offset' ? ' '+t('ny_mode_tag') : ''}${pending.employee_ids ? ' '+t('ny_scope_tag').replace('{n}', (()=>{ try{ return JSON.parse(pending.employee_ids).length; }catch(e){ return '?'; } })()) : ''}`);
+  if(pending) lines.push(`⏳ ${t('ny_status_pending').replace('{d}', formatDMY(pending.effective_date)+' '+(pending.effective_time||'00:01')).replace('{y}', pending.target_year)}${pending.mode==='offset' ? ' '+t('ny_mode_tag') : ''}${pending.employee_ids ? ' '+t('ny_scope_tag').replace('{n}', (()=>{ try{ return JSON.parse(pending.employee_ids).length; }catch(e){ return '?'; } })()) : ''}`);
   else lines.push(`${t('ny_status_none')}`);
   if(last){
     const when = last.executed_at ? formatDMY(String(last.executed_at).slice(0,10)) : '';
@@ -7702,14 +7741,17 @@ async function confirmYearTransfer(){
   const year = document.getElementById('nyTargetYear').value || date.slice(0,4);
   const pickedIds = nyScope()==='some' ? [...nyPickSel] : null;
   if(nyScope()==='some' && !pickedIds.length){ showToast(t('msg_ny_pick_none'),'err'); return; }
-  const immediate = nowMode || date <= todayLocalIso();
-  const msg = (immediate ? t('cf_ny_now') : t('cf_ny_sched')).replace('{y}', year).replace('{d}', formatDMY(date)) + (pickedIds ? '\n' + t('cf_ny_pick_note').replace('{n}', pickedIds.length) : '');
+  const time = document.getElementById('nyEffectiveTime').value || '00:01';
+if(nyScope()==='all' && !confirm(t('cf_ny_all_warn'))) return;
+const bkk = new Date(Date.now()+7*3600*1000).toISOString();
+const immediate = nowMode || date < bkk.slice(0,10) || (date === bkk.slice(0,10) && time <= bkk.slice(11,16));
+  const msg = (immediate ? t('cf_ny_now') : t('cf_ny_sched')).replace('{y}', year).replace('{d}', formatDMY(date)).replace('{h}', time) + (pickedIds ? '\n' + t('cf_ny_pick_note').replace('{n}', pickedIds.length) : '');
   if(!confirm(msg)) return;
   try{
     if(!(await saveNextYearPlan(true))) return;
-    const res = await withLoading(()=>callApi('schedule_year_transfer', { effective_date: date, target_year: Number(year), immediate: nowMode, employee_ids: pickedIds, mode: (document.querySelector('input[name="nyMode"]:checked')||{}).value || 'replace' }), t('loading_ny'));
+    const res = await withLoading(()=>callApi('schedule_year_transfer', { effective_date: date, effective_time: time, target_year: Number(year), immediate: nowMode, employee_ids: pickedIds, mode: (document.querySelector('input[name="nyMode"]:checked')||{}).value || 'replace' }), t('loading_ny'));
     showToast(res.executed ? t('msg_ny_done_ok').replace('{n}', res.applied).replace('{y}', res.target_year)
-                           : t('msg_ny_sched_ok').replace('{d}', formatDMY(date)));
+                           : t('msg_ny_sched_ok').replace('{d}', formatDMY(date)).replace('{h}', time));
     loadNextYearPlan();
     if(typeof nyqState!=='undefined' && nyqState.ready) loadYearQuotas();   // รีเฟรชตาราง "โควตาวันลาปี" ให้เห็นค่าหลังย้ายทันที
   }catch(e){ showToast(e.message,'err'); loadNextYearPlan(); }
