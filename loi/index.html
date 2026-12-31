@@ -424,9 +424,9 @@ tr:hover td{background:var(--cream)}
 .cal-face{--dc:var(--plum-600);width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:2.5px solid var(--dc);box-shadow:0 2px 3px rgba(0,0,0,.4);overflow:hidden;flex:0 0 auto;background:var(--dc);display:inline-flex;align-items:center;justify-content:center}
 .cal-face .avatar-img,.cal-face .avatar-ini{width:100%!important;height:100%!important;border-radius:50%;font-size:9px!important}
 .cal-face.cal-face-pending{border-style:dashed;opacity:.62}
-#calendarGrid .cal-dots-face{gap:3px}
-#calendarGrid .cal-dots-face.cal-faces-sm .cal-face{width:20px;height:20px}
-#calendarGrid .cal-dots-face.cal-faces-xs .cal-face{width:15px;height:15px;border-width:2px}
+#calendarGrid .cal-dots-face,#specialCalGrid .cal-dots-face{gap:3px}
+#calendarGrid .cal-dots-face.cal-faces-sm .cal-face,#specialCalGrid .cal-dots-face.cal-faces-sm .cal-face{width:20px;height:20px}
+#calendarGrid .cal-dots-face.cal-faces-xs .cal-face,#specialCalGrid .cal-dots-face.cal-faces-xs .cal-face{width:15px;height:15px;border-width:2px}
 .cal-view-sw{display:inline-flex;gap:4px;background:var(--line-soft);padding:3px;border-radius:999px;margin-left:14px;vertical-align:middle}
 .cal-view-sw button{all:unset;cursor:pointer;font-size:.76rem;font-weight:600;padding:5px 12px;border-radius:999px;color:var(--text-dim)}
 .cal-view-sw button.on{background:var(--plum-600);color:#fff}
@@ -1265,6 +1265,7 @@ details.setting-details .setting-subrow{padding:3px 0;font-size:.8rem;border-bot
           <select id="specialCalUser" onchange="applySpecialCalFilters()" style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:'Inter',sans-serif;font-size:.86rem;max-width:220px">
             <option value="all" data-i18n="sc_all_users">All employees</option>
           </select>
+          <span class="cal-view-sw" style="margin-left:0"><button type="button" data-v="dot" onclick="setCalView('dot')" data-i18n="cal_view_dot">● Dots</button><button type="button" data-v="face" onclick="setCalView('face')" data-i18n="cal_view_face">🙂 Faces</button></span>
           <button class="btn btn-sm btn-outline" onclick="exportSpecialCalExcel()" data-i18n="btn_export_special">📥 Export Excel</button>
         </div>
         <div class="ls-switch-row" style="margin:12px 0 0"><div class="vsw" id="scViewSwitch" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0" aria-orientation="vertical">
@@ -4820,13 +4821,12 @@ async function toggleNotifyPanel(){
   }
   drawNotifyPanel();
 }
-function drawNotifyPanel(){
-  const panel = document.getElementById('nfPanel'); if(!panel || !NF.open || !NF.dir) return;
+function nfBallsHtml(){
   const q = NF.q.trim().toLowerCase();
   let list = NF.dir.filter(p=>!q || (p.name||'').toLowerCase().includes(q) || String(p.employee_code).toLowerCase().includes(q) || (p.department||'').toLowerCase().includes(q));
   let balls = '';
   if(NF.mode==='freq'){
-    const order = NF.freq; list = order.map(c=>list.find(p=>p.employee_code===c)).filter(Boolean);
+    list = NF.freq.map(c=>list.find(p=>p.employee_code===c)).filter(Boolean);
     balls = list.length ? list.map(p=>nfBallHtml(p)).join('') : `<div class="nf-hint">${escHtml(t('nf_no_freq'))}</div>`;
   } else if(NF.mode==='dept'){
     const g = {}; list.forEach(p=>{ (g[p.department||'—'] = g[p.department||'—'] || []).push(p); });
@@ -4836,16 +4836,24 @@ function drawNotifyPanel(){
     balls = list.map(p=>nfBallHtml(p)).join('');
   }
   if(!list.length && NF.mode!=='freq') balls = `<div class="nf-hint">${escHtml(t('nf_none'))}</div>`;
+  return balls;
+}
+// พิมพ์ค้นหา: อัปเดตเฉพาะลูกบอล ไม่สร้างช่องค้นหาใหม่ (เดิมสร้างใหม่ทุกตัวอักษรทำให้เคอร์เซอร์เด้งไปต้นช่อง พิมพ์ dog กลายเป็น god)
+function nfSearch(v){ NF.q = v; const b = document.querySelector('#nfPanel .nf-balls'); if(b) b.innerHTML = nfBallsHtml(); }
+function drawNotifyPanel(){
+  const panel = document.getElementById('nfPanel'); if(!panel || !NF.open || !NF.dir) return;
   const box = NF.codes.map(c=>nfPerson(c)).filter(Boolean).map(p=>nfBallHtml(p,true)).join('');
+  const hadFocus = document.activeElement && document.activeElement.id==='nfSearch';
   panel.innerHTML = `<p class="nf-hint">${escHtml(t('nf_hint'))}</p>
     <div class="nf-bar">
-      <input class="exp-select" style="min-width:150px;flex:1" placeholder="${escAttr(t('nf_search'))}" value="${escAttr(NF.q)}" oninput="NF.q=this.value;drawNotifyPanel();document.querySelector('#nfPanel input').focus()"/>
-      <div class="nf-tabs">${[['freq','nf_tab_freq'],['az','nf_tab_az'],['dept','nf_tab_dept']].map(([m,k])=>`<button type="button" class="${NF.mode===m?'on':''}" onclick="NF.mode='${m}';drawNotifyPanel()">${escHtml(t(k))}</button>`).join('')}</div>
+      <input id="nfSearch" class="exp-select" style="min-width:150px;flex:1" placeholder="${escAttr(t('nf_search'))}" value="${escAttr(NF.q)}" oninput="nfSearch(this.value)" autocomplete="off"/>
+      <div class="nf-tabs">${[['freq','nf_tab_freq'],['az','nf_tab_az'],['dept','nf_tab_dept']].map(([m,k])=>`<button type="button" class="${NF.mode===m?'on':''}" onclick="NF.mode='${m}';drawNotifyPanel()">${escHtml(t(k))}</button>`).join('')}
     </div>
-    <div class="nf-balls">${balls}</div>
+    </div>
+    <div class="nf-balls">${nfBallsHtml()}</div>
     <div class="nf-basket" id="nfBasket">${box || `<span class="nf-basket-empty">🧺 ${escHtml(t('nf_box_empty'))}</span>`}</div>
     <div class="nf-foot"><span>${escHtml(t('nf_count').replace('{n}', NF.codes.length))}</span>${NF.codes.length?`<button type="button" class="btn btn-sm btn-outline" onclick="nfClear()">${escHtml(t('nf_clear'))}</button>`:''}</div>`;
-  const qi = panel.querySelector('input'); if(qi && document.activeElement===document.body && NF.q) { /* keep focus handled in oninput */ }
+  if(hadFocus){ const el = document.getElementById('nfSearch'); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
   nfUpdateBadge();
 }
 function nfUpdateBadge(){ const b = document.getElementById('nfBadge'); if(!b) return; b.textContent = NF.codes.length; b.style.display = NF.codes.length ? '' : 'none'; }
@@ -6102,7 +6110,8 @@ async function loadSpecialCalendar(){
       specialCalDeptPopulated = true;
     }catch(e){ /* non-fatal */ }
   }
-  syncViewSwitch();
+  syncViewSwitch(); syncCalViewSw();
+  if(calView==='face') await ensureCalPhotos();
   const dept = document.getElementById('specialCalDept').value;
   try{
     const key = `${specialCalYear}|${dept}|${specialPendingOn()}`;
@@ -6383,8 +6392,7 @@ function renderSpecialCalendar(requests){
     people.sort((a,b)=>(a.pending?1:0)-(b.pending?1:0));   // ลำดับเดียวกันทั้งจุดและรายชื่อใน tooltip
     const hasInfo = !!(holiday || evTitles.length || people.length);
     if(hasInfo) scDayInfo[dateStr] = { holiday: holiday ? holiday.label : '', ev: evTitles.slice(), people: people.slice() };
-    const DOT_CAP = 80, dotSz = people.length>40 ? ' cal-dots-xs' : people.length>16 ? ' cal-dots-sm' : '';   // เกิน 8 คนก็แสดงทุกจุด (ย่อจุดอัตโนมัติเมื่อคนเยอะ)
-    const dots = people.slice(0,DOT_CAP).map(p=>`<span class="cal-dot cal-dot-${p.leaveType}${p.pending?' cal-dot-pending':''}"></span>`).join('') + (people.length>DOT_CAP ? `<span class="cal-more">+${people.length-DOT_CAP}</span>` : '');
+    const pd = calPeopleDots(people), dots = pd.html, dotSz = pd.cls;
     const holidayCls = holiday ? ' cal-cell-holiday' : '';
     const cx = cellExtra(holiday, dateStr);
     html += `<div class="cal-cell${holidayCls}${cx.cls}${scPanelDay===dateStr?' sc-sel':''}"${cx.style}${hasInfo?` data-day="${dateStr}"`:''}>
@@ -8284,8 +8292,19 @@ async function loadLeaveCalendar(){
 let calRequestsCache = [];
 // ปฏิทินทีม: เลือกแสดงเป็น "จุด" หรือ "หน้าคน" (รูปลูกน้อง) — จำค่าไว้ในเครื่อง
 let calView = 'dot', calPhotoMap = {}, calPhotosLoaded = false;
+// สร้างจุด/หน้าคนของ 1 ช่องวัน (ใช้ทั้งปฏิทินทีมและปฏิทินลาพิเศษ) → {html, cls}
+function calPeopleDots(people){
+  if(calView==='face'){
+    const FACE_CAP = 60;
+    return { cls:' cal-dots-face' + (people.length>24 ? ' cal-faces-xs' : people.length>10 ? ' cal-faces-sm' : ''),
+      html: people.slice(0,FACE_CAP).map(p=>`<span class="cal-face cal-face-${p.leaveType}${p.pending?' cal-face-pending':''}">${avatarHtml({name:p.name, photo:calPhotoMap[p.code]}, 26)}</span>`).join('') + (people.length>FACE_CAP ? `<span class="cal-more">+${people.length-FACE_CAP}</span>` : '') };
+  }
+  const DOT_CAP = 80;
+  return { cls: people.length>40 ? ' cal-dots-xs' : people.length>16 ? ' cal-dots-sm' : '',
+    html: people.slice(0,DOT_CAP).map(p=>`<span class="cal-dot cal-dot-${p.leaveType}${p.pending?' cal-dot-pending':''}"></span>`).join('') + (people.length>DOT_CAP ? `<span class="cal-more">+${people.length-DOT_CAP}</span>` : '') };
+}
 try{ calView = localStorage.getItem('loi_cal_view')==='face' ? 'face' : 'dot'; }catch(e){}
-function syncCalViewSw(){ document.querySelectorAll('#calViewSw button').forEach(b=>b.classList.toggle('on', b.dataset.v===calView)); }
+function syncCalViewSw(){ document.querySelectorAll('.cal-view-sw button').forEach(b=>b.classList.toggle('on', b.dataset.v===calView)); }
 async function ensureCalPhotos(){
   (myApprovees||[]).forEach(a=>{ if(a.employee_code && a.photo) calPhotoMap[a.employee_code] = a.photo; });
   if(calPhotosLoaded) return; calPhotosLoaded = true;
@@ -8299,6 +8318,7 @@ async function setCalView(v){
   syncCalViewSw();
   if(calView==='face') await ensureCalPhotos();
   renderCalendar(calPendingOn() ? calRequestsCache : calRequestsCache.filter(r=>!r.status || r.status==='approved'));
+  try{ if(specialCalRequests && specialCalRequests.length) applySpecialCalFilters(); }catch(e){}
 }
 function calPendingOn(){ return document.getElementById('calShowPending')?.getAttribute('aria-checked')!=='false'; }
 function toggleCalPending(){
@@ -8348,14 +8368,7 @@ function renderCalendar(requests){
     });
     const allNames = [...(holiday ? [`🏖️ ${holiday.label}`] : []), ...evTitles, ...peopleNames];
     const names = allNames.join('\n');
-    let dots, dotsCls;
-    if(calView==='face'){
-      const FACE_CAP = 60; dotsCls = ' cal-dots-face' + (people.length>24 ? ' cal-faces-xs' : people.length>10 ? ' cal-faces-sm' : '');
-      dots = people.slice(0,FACE_CAP).map(p=>`<span class="cal-face cal-face-${p.leaveType}${p.pending?' cal-face-pending':''}">${avatarHtml({name:p.name, photo:calPhotoMap[p.code]}, 26)}</span>`).join('') + (people.length>FACE_CAP ? `<span class="cal-more">+${people.length-FACE_CAP}</span>` : '');
-    } else {
-      const DOT_CAP = 80; dotsCls = people.length>40 ? ' cal-dots-xs' : people.length>16 ? ' cal-dots-sm' : '';   // เกิน 8 คนก็แสดงทุกจุด ย่อจุดอัตโนมัติเมื่อคนเยอะ
-      dots = people.slice(0,DOT_CAP).map(p=>`<span class="cal-dot cal-dot-${p.leaveType}${p.pending?' cal-dot-pending':''}"></span>`).join('') + (people.length>DOT_CAP ? `<span class="cal-more">+${people.length-DOT_CAP}</span>` : '');
-    }
+    const pd = calPeopleDots(people), dots = pd.html, dotsCls = pd.cls;
     const holidayCls = holiday ? ' cal-cell-holiday' : '';
     const cx = cellExtra(holiday, dateStr);
     html += `<div class="cal-cell${holidayCls}${cx.cls}"${cx.style}${allNames.length?` data-names="${escAttr(names)}"`:''}>
